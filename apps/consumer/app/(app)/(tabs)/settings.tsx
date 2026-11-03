@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
-import { useAuth } from "../../lib/auth-context";
+import { useAuth } from "../../../lib/auth-context";
 
-import BackChevronIcon from "../../assets/request-pickup/back-chevron.svg";
+import BackChevronIcon from "../../../assets/request-pickup/back-chevron.svg";
 
 export default function SettingsScreen() {
   const { signOut, deleteAccount } = useAuth();

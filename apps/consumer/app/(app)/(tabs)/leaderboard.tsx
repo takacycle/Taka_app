@@ -1,11 +1,11 @@
 import { useCallback, useState } from "react";
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
-import { useAuth } from "../../lib/auth-context";
-import { getZoneLeaderboard, type LeaderboardEntry, type LeaderboardWindow } from "../../lib/leaderboard";
-import { Avatar } from "../../components/avatar";
+import { useAuth } from "../../../lib/auth-context";
+import { getZoneLeaderboard, type LeaderboardEntry, type LeaderboardWindow } from "../../../lib/leaderboard";
+import { Avatar } from "../../../components/avatar";
 
-import BackChevronIcon from "../../assets/request-pickup/back-chevron.svg";
+import BackChevronIcon from "../../../assets/request-pickup/back-chevron.svg";
 
 const MEDAL_COLOR = ["#ffd700", "#c0c0c0", "#cd7f32"];
 

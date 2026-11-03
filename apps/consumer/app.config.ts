@@ -46,16 +46,14 @@ const config: ExpoConfig = {
     favicon: "./assets/favicon.png",
     bundler: "metro",
   },
-  // From `eas init` (@sirsams-team/consumer). Not a secret — it's a public project
-  // identifier, not a credential — so it's safe to hardcode as the fallback here;
-  // EAS_PROJECT_ID_CONSUMER in .env can still override it for other environments.
-  // Hardcoded (not env-only) because `eas build`/`eas init` source-scan this file
-  // for a literal projectId rather than evaluating it through Expo's env loading.
-  extra: {
-    eas: {
-      projectId: process.env.EAS_PROJECT_ID_CONSUMER ?? "5826e96e-0766-44b0-b03e-e18b6b110d9b",
-    },
-  },
+  // EAS project ID (from `eas init`, @sirsams-team/consumer). Local dev runs
+  // WITHOUT it on purpose: Expo Go's unverified-app gate refuses to load a
+  // project whose EAS ID belongs to an account the tester isn't logged into,
+  // which loops the "log in before proceeding" prompt on-device. Restoring
+  // EAS_PROJECT_ID_CONSUMER in .env (or `eas build`) re-enables it.
+  ...(process.env.EAS_PROJECT_ID_CONSUMER
+    ? { extra: { eas: { projectId: process.env.EAS_PROJECT_ID_CONSUMER } } }
+    : {}),
 };
 
 export default config;

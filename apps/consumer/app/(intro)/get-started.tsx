@@ -1,0 +1,74 @@
+/**
+ * Get Started (Figma: "Get Started") — REAL photo build.
+ */
+import { View, Text, StyleSheet, Pressable } from "react-native";
+import { router } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { colors, spacing, type } from "../../lib/theme";
+import { PhotoBackdrop } from "../../components/intro/photo-backdrop";
+import { IntroTopBar } from "../../components/intro/intro-top-bar";
+import { PillButton } from "../../components/ui/pill-button";
+
+export default function GetStarted() {
+  const insets = useSafeAreaInsets();
+
+  return (
+    <PhotoBackdrop source={require("../../assets/intro/get-started.jpg")}>
+      <View
+        style={[
+          styles.chrome,
+          {
+            position: "absolute",
+            top: insets.top,
+            bottom: insets.bottom + spacing(6),
+            left: 0,
+            right: 0,
+          },
+        ]}
+      >
+        <IntroTopBar />
+
+        <View style={{ flex: 1 }} />
+
+        <Text style={styles.headline}>{"Turn your plastic into points,\nand points into power."}</Text>
+
+        <PillButton
+          label="Get Started ›"
+          variant="photo"
+          onPress={() => router.push("/(auth)/sign-up")}
+          style={styles.cta}
+        />
+
+        <Text style={styles.loginLine}>
+          Already have an account?{" "}
+          <Text style={styles.loginLink} onPress={() => router.push("/(auth)/sign-in")}>
+            Login
+          </Text>
+        </Text>
+      </View>
+    </PhotoBackdrop>
+  );
+}
+
+const styles = StyleSheet.create({
+  chrome: {
+    flex: 1,
+    paddingHorizontal: 24,
+  },
+  headline: {
+    ...type.heroOnPhoto,
+    textAlign: "center",
+    marginBottom: spacing(8),
+  },
+  cta: {
+    marginBottom: spacing(4),
+  },
+  loginLine: {
+    ...type.bodyOnPhoto,
+    textAlign: "center",
+  },
+  loginLink: {
+    color: colors.accentHighlight,
+    fontWeight: "600",
+  },
+});

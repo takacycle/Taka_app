@@ -1,12 +1,12 @@
 import { useCallback, useMemo, useState } from "react";
 import { ActivityIndicator, FlatList, Modal, Pressable, StyleSheet, Text, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
-import { useAuth } from "../../lib/auth-context";
-import { getPointsSummary } from "../../lib/points";
-import { listActiveRewards, redeemReward, type Reward } from "../../lib/rewards";
-import { RewardImage } from "../../components/reward-image";
+import { useAuth } from "../../../lib/auth-context";
+import { getPointsSummary } from "../../../lib/points";
+import { listActiveRewards, redeemReward, type Reward } from "../../../lib/rewards";
+import { RewardImage } from "../../../components/reward-image";
 
-import BackChevronIcon from "../../assets/request-pickup/back-chevron.svg";
+import BackChevronIcon from "../../../assets/request-pickup/back-chevron.svg";
 
 const CATEGORY_LABEL: Record<string, string> = {
   airtime: "Airtime",

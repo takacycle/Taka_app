@@ -1,10 +1,10 @@
 import { useCallback, useState } from "react";
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
-import { useAuth } from "../../lib/auth-context";
-import { listMyPickups, type MyPickup } from "../../lib/my-pickups";
+import { useAuth } from "../../../lib/auth-context";
+import { listMyPickups, type MyPickup } from "../../../lib/my-pickups";
 
-import BackChevronIcon from "../../assets/request-pickup/back-chevron.svg";
+import BackChevronIcon from "../../../assets/request-pickup/back-chevron.svg";
 
 const STATUS_STYLE: Record<string, { label: string; color: string; bg: string }> = {
   requested: { label: "Awaiting assignment", color: "#005be4", bg: "rgba(0,102,255,0.1)" },
