@@ -17,6 +17,7 @@ const config: ExpoConfig = {
       },
     ],
     "expo-notifications",
+    "expo-status-bar",
   ],
   ios: {
     supportsTablet: true,

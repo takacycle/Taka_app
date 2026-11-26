@@ -31,20 +31,20 @@ const TAB_META: Record<string, { label: string; Outline: NavIcon; Fill: NavIcon 
   settings: { label: "Profile", Outline: ProfileOutline, Fill: ProfileFill },
 };
 
-/* Minimal local contract — matches what the tab navigator passes us while
- * staying independent from its internal type plumbing. */
+/* Minimal local contract for the SDK 58 tabBar render-prop shape. */
 interface AppTabBarProps {
   state: {
     routes: Array<{ key: string; name: string; params?: object }>;
     index: number;
   };
-  navigation: {
-    navigate: (name: string, params?: object) => void;
-    // emit returns an EventArg whose defaultPrevented only exists for
-    // preventable events — treat opaquely here.
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    emit: (event: any) => unknown;
+  emitter: {
+    emit: (event: {
+      type: "tabPress";
+      target?: string;
+      canPreventDefault: true;
+    }) => unknown;
   };
+  navigateToTab: (routeKey: string) => void;
 }
 
 function AppTabBar(props: AppTabBarProps) {
@@ -57,16 +57,15 @@ function AppTabBar(props: AppTabBarProps) {
       name: route.name,
       label: meta?.label ?? route.name,
       icon: Icon ? (
-        <Icon color={focused ? colors.primary : colors.textMuted} size={22} />
+        <Icon color={focused ? colors.primary : colors.textMuted} size={26} />
       ) : undefined,
       onPress: () => {
-        const event = props.navigation.emit({
+        const event = props.emitter.emit({
           type: "tabPress",
           target: route.key,
           canPreventDefault: true,
-        }) as { defaultPrevented?: boolean };
-        if (!focused && !event?.defaultPrevented) {
-          props.navigation.navigate(route.name, route.params);
+        }) as { defaultPrevented?: boolean } | undefined;        if (!focused && !event?.defaultPrevented) {
+          props.navigateToTab(route.key);
         }
       },
     };

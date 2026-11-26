@@ -1,3 +1,4 @@
+import { colors } from "../lib/theme";
 import { StyleSheet } from "react-native";
 import MapView, { Marker, type Region } from "react-native-maps";
 
@@ -14,7 +15,7 @@ export function PickupMap({ region, destination, agent }: PickupMapProps) {
         <Marker
           coordinate={{ latitude: destination.lat, longitude: destination.lng }}
           title="Pickup location"
-          pinColor="#3ea35f"
+          pinColor={colors.primary}
         />
       )}
       {agent && (

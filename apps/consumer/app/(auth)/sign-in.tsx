@@ -1,13 +1,33 @@
+/**
+ * Sign In — phone → OTP. The OTP sheet now rises over this page (no
+ * separate verify route). Restyled to tokens (was littered with raw hexes)
+ * with the big full-pill CTA used across the auth flow.
+ */
 import { useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import {
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { router } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "../../lib/auth-context";
+import { colors, layout, radii, spacing, textField, type } from "../../lib/theme";
+import { OtpVerifySheet } from "../../components/auth/otp-verify-sheet";
+import { PopIn } from "../../components/ui/pop-in";
+import { AppTextField } from "../../components/ui/text-field";
 
 export default function SignInScreen() {
   const { signInWithOtp } = useAuth();
+  const insets = useSafeAreaInsets();
   const [phone, setPhone] = useState("+233");
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [otpOpen, setOtpOpen] = useState(false);
 
   async function handleSendCode() {
     setError(null);
@@ -27,52 +47,98 @@ export default function SignInScreen() {
       return;
     }
 
-    router.push({ pathname: "/(auth)/verify", params: { phone: normalized } });
+    // OTP sheet rises over THIS page — there is no separate verify route.
+    setOtpOpen(true);
   }
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Takacycle</Text>
-      <Text style={styles.subtitle}>Enter your phone number to request pickups and earn Taka Points.</Text>
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+    >
+      <View style={[styles.body, { paddingTop: insets.top + spacing(3) }]}>
+        <PopIn>
+          <Text style={styles.title}>Takacycle</Text>
+          <Text style={styles.subtitle}>
+            Enter your phone number to request pickups and earn Taka Points.
+          </Text>
 
-      <TextInput
-        style={styles.input}
-        value={phone}
-        onChangeText={setPhone}
-        placeholder="+233241234567"
-        keyboardType="phone-pad"
-        autoComplete="tel"
-        autoFocus
-      />
+          <AppTextField
+            value={phone}
+            onChangeText={setPhone}
+            placeholder="+233241234567"
+            keyboardType="phone-pad"
+            autoComplete="tel"
+            style={styles.input}
+            autoFocus
+          />
 
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+          {error ? <Text style={styles.error}>{error}</Text> : null}
 
-      <Pressable style={styles.button} onPress={handleSendCode} disabled={isSubmitting}>
-        {isSubmitting ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Send code</Text>}
-      </Pressable>
-    </View>
+          <Pressable
+            style={[styles.button, { marginBottom: spacing(6) + insets.bottom }]}
+            onPress={() => void handleSendCode()}
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? (
+              <ActivityIndicator color={colors.surface} />
+            ) : (
+              <Text style={styles.buttonText}>Send code</Text>
+            )}
+          </Pressable>
+        </PopIn>
+      </View>
+
+      {otpOpen ? (
+        <OtpVerifySheet
+          phone={phone.trim()}
+          onDismiss={() => setOtpOpen(false)}
+          onVerified={() => router.replace("/(app)")}
+        />
+      ) : null}
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: "center", padding: 24, gap: 12 },
-  title: { fontSize: 28, fontWeight: "700" },
-  subtitle: { fontSize: 15, color: "#555", marginBottom: 12 },
+  container: {
+    flex: 1,
+    backgroundColor: colors.surface,
+  },
+  body: {
+    flex: 1,
+    justifyContent: "center" as const,
+    paddingHorizontal: layout.screenPaddingH,
+    gap: spacing(3),
+  },
+  title: {
+    ...type.screenTitle,
+    fontSize: 28,
+    fontWeight: "700" as const,
+  },
+  subtitle: {
+    ...type.body,
+    marginBottom: spacing(3),
+  },
   input: {
-    borderWidth: 1,
-    borderColor: "#ccc",
-    borderRadius: 8,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    fontSize: 16,
+    ...textField, // app-wide input standard (min height, border, focus)
   },
-  error: { color: "#c0392b" },
+  error: {
+    color: colors.statusDanger,
+  },
+  /* standard button height per the app-wide token (42pt);
+     auth CTAs no longer override to 58pt unless a specific screen needs it */
   button: {
-    backgroundColor: "#1f9d55",
-    borderRadius: 8,
-    paddingVertical: 14,
-    alignItems: "center",
-    marginTop: 8,
+    minHeight: layout.buttonHeight,
+    borderRadius: radii.pill,
+    backgroundColor: colors.primary,
+    alignItems: "center" as const,
+    justifyContent: "center" as const,
+    marginBottom: spacing(6),
   },
-  buttonText: { color: "#fff", fontSize: 16, fontWeight: "600" },
+  buttonText: {
+    color: colors.surface,
+    fontSize: 18,
+    fontWeight: "600" as const,
+  },
 });

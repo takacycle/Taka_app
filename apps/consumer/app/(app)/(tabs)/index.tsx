@@ -11,7 +11,7 @@
  * All values pixel-sampled from the 2x render (design-exports/scan-home.js);
  * colors live in lib/theme.ts only. Fonts pending API — system weight match.
  */
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator, Image, ImageBackground, Pressable, ScrollView, StyleSheet, Text, View,
 } from "react-native";
@@ -25,7 +25,10 @@ import { getBadgeProgress, currentTier, type BadgeProgress } from "../../../lib/
 import { getActiveChallenge, type ActiveChallenge } from "../../../lib/challenges";
 import { getZoneLeaderboard, type LeaderboardEntry } from "../../../lib/leaderboard";
 import { getZone } from "../../../lib/zones";
-import { colors, spacing, radii } from "../../../lib/theme";
+import { colors, spacing, radii, layout } from "../../../lib/theme";
+import { getAvatarSeed } from "../../../lib/avatar-settings";
+import { getUnreadCount, subscribeNotifs } from "../../../lib/notifications";
+import { Blobatar } from "../../../components/ui/blobatar";
 import {
   BellIcon, ChatBubbleIcon, ChevronRightIcon, ClockIcon,
   CrownIcon, FlameIcon, MapPinIcon, PlusIcon, SackBagIcon,
@@ -97,13 +100,31 @@ export default function HomeScreen() {
   const [badges, setBadges] = useState<BadgeProgress[]>([]);
   const [zoneLabel, setZoneLabel] = useState("");
   const [isLoading, setIsLoading] = useState(true);
+  /* Blobatar seed chosen during sign-up — null falls back to the PNG */
+  const [avatarSeed, setAvatarSeed] = useState<string | null>(null);
+
+  useEffect(() => {
+    void getAvatarSeed().then(setAvatarSeed);
+  }, []);
+
+  /* home bell dot — unread notifications (same store the page uses) */
+  const [bellDot, setBellDot] = useState(false);
+  useFocusEffect(
+    useCallback(() => {
+      void getUnreadCount().then((c) => setBellDot(c > 0));
+      return subscribeNotifs(() => void getUnreadCount().then((c) => setBellDot(c > 0)));
+    }, []),
+  );
 
   const load = useCallback(() => {
-    if (!session) return;
     let active = true;
     setIsLoading(true);
     (async () => {
       try {
+        if (!session) {
+          if (active) setIsLoading(false);
+          return;
+        }
         const pointsSummary = await getPointsSummary(session.user.id);
         const [pickups, zone,
           badgeProgress,
@@ -147,60 +168,87 @@ export default function HomeScreen() {
   return (
     <View style={styles.screen}>
       <ScrollView
-        contentContainerStyle={{ paddingBottom: spacing(24), paddingTop: insets.top + spacing(2) }}
+        contentContainerStyle={{
+          paddingHorizontal: layout.screenPaddingH,
+          paddingBottom: spacing(24),
+          paddingTop: insets.top + spacing(2),
+        }}
         showsVerticalScrollIndicator={false}
       >
         {/* header */}
         <View style={styles.header}>
-          <Image source={avatarUser} style={styles.headerAvatar} />
-          <View style={styles.headerText}>
-            <Text style={styles.headerGreeting} numberOfLines={1}>
-              Hello {(profile?.fullName ?? "there").split(" ")[0]},
-            </Text>
-            <Text style={styles.headerSub} numberOfLines={1}>
-              {zoneLabel || (profile?.zoneId ? "Your zone" : "Set up your zone")}
-            </Text>
+          {/* Left: avatar + name + zone */}
+          <View style={styles.headerLeft}>
+            {avatarSeed ? (
+              <Blobatar name={avatarSeed} animate="hover" size={44} />
+            ) : (
+              <Image source={avatarUser} style={styles.headerAvatar} />
+            )}
+            <View>
+              <Text style={styles.headerGreeting} numberOfLines={1}>
+                Hello {(profile?.fullName ?? "there").split(" ")[0]},
+              </Text>
+              <Text style={styles.headerSub} numberOfLines={1}>
+                {zoneLabel || (profile?.zoneId ? "Your zone" : "Set up your zone")}
+              </Text>
+            </View>
           </View>
-          <Pressable style={styles.headerIcon} onPress={() => router.push("/(app)/support")} accessibilityLabel="Messages">
-            <ChatBubbleIcon color={colors.textStrong} size={19} />
-          </Pressable>
-          <Pressable style={styles.headerIcon} onPress={() => router.push("/(app)/(tabs)/settings")} accessibilityLabel="Notifications">
-            <BellIcon color={colors.textStrong} size={19} />
-          </Pressable>
+          {/* Right: message + notification icons */}
+          <View style={styles.headerRight}>
+            <Pressable style={styles.headerIcon} onPress={() => router.push("/(app)/support")} accessibilityLabel="Messages">
+              <ChatBubbleIcon color={colors.textStrong} size={24} />
+            </Pressable>
+            <Pressable style={styles.headerIcon} onPress={() => router.push("/(app)/notifications")} accessibilityLabel="Notifications">
+              <BellIcon color={colors.textStrong} size={24} />
+              {bellDot && <View style={styles.bellDot} />}
+            </Pressable>
+          </View>
         </View>
 
         {isLoading ? (
           <ActivityIndicator style={{ marginTop: 40 }} color={colors.primary} />
         ) : (
           <>
-            {/* ---- Total Taka Points card ---- */}
-            <View style={styles.pointsCard}>
-              <View style={styles.pointsTopRow}>
-                <Text style={styles.pointsLabel}>TOTAL TAKA POINTS</Text>
-                {tier && (
-                  <View style={styles.tierPill}>
-                    <CrownIcon color={colors.textMuted} size={13} />
-                    <Text style={styles.tierPillText}>{tier.toUpperCase()}</Text>
-                  </View>
-                )}
-              </View>
-              <Text style={styles.pointsBalance}>{summary ? summary.balance.toLocaleString("en-US") : "0"}</Text>
-              <Text style={styles.pointsLifetime}>
-                Lifetime earned: {summary ? summary.totalEarned.toLocaleString("en-US") : "0"}
-              </Text>
+            {/* ---- Total Taka Points card (two-layer depth, no absolute/zIndex) ---- */}
+            <View style={styles.pointsWrapper}>
+              {/* PEEKING BACK LAYER — rendered FIRST */}
+              <View style={styles.pointsBackLip} />
+              {/* MAIN FRONT CARD — rendered SECOND, paints on top naturally */}
+              <View style={styles.pointsCard}>
+                <View style={styles.pointsTopRow}>
+                  <Text style={styles.pointsLabel}>TOTAL TAKA POINTS</Text>
+                  {tier && (
+                    <View style={styles.tierPill}>
+                      <View style={styles.tierPillIcon}>
+                        <CrownIcon color={colors.textMuted} size={10} />
+                      </View>
+                      <Text style={styles.tierPillText}>{tier.toUpperCase()}</Text>
+                    </View>
+                  )}
+                </View>
+                <Text style={styles.pointsBalance}>
+                  {summary ? summary.balance.toLocaleString("en-US") : "0"}
+                </Text>
+                <Text style={styles.pointsLifetime}>
+                  Lifetime earned: {summary ? summary.totalEarned.toLocaleString("en-US") : "0"}
+                </Text>
 
-              <View style={styles.statRow}>
-                <Stat value={summary ? formatKg(summary.kgRecycled) : "0.0"} label="KG RECYCLED" />
-                <View style={styles.statDivider} />
-                <Stat value={String(summary?.verifiedPickupCount ?? 0)} label="PICKUPS" />
-                <View style={styles.statDivider} />
-                <Stat value={summary ? summary.balance.toLocaleString("en-US") : "0"} label="POINTS" />
-              </View>
+                <View style={styles.statRow}>
+                  <Stat value={summary ? formatKg(summary.kgRecycled) : "0.0"} label="KG RECYCLED" />
+                  <View style={styles.statDivider} />
+                  <Stat value={String(summary?.verifiedPickupCount ?? 0)} label="PICKUPS" />
+                  <View style={styles.statDivider} />
+                  <Stat value={summary ? summary.balance.toLocaleString("en-US") : "0"} label="POINTS" />
+                </View>
 
-              <Pressable style={styles.requestPill} onPress={() => router.push("/(app)/request-pickup")}>
-                <PlusIcon color={colors.textStrong} size={15} />
-                <Text style={styles.requestPillText}> Request Pickup</Text>
-              </Pressable>
+                <Pressable
+                  style={styles.requestPill}
+                  onPress={() => router.push("/(app)/request-pickup")}
+                >
+                  <PlusIcon color="#111111" size={15} />
+                  <Text style={styles.requestPillText}> Request Pickup</Text>
+                </Pressable>
+              </View>
             </View>
 
             {/* ---- Upcoming Pickup ---- */}
@@ -359,69 +407,137 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.surfaceAlt,
   },
-  content: { paddingHorizontal: 18 },
+  content: { paddingHorizontal: layout.screenPaddingH },
   header: {
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: 18,
-    paddingBottom: spacing(2.5),
+    justifyContent: "space-between",
+    paddingHorizontal: layout.screenPaddingH,
+    paddingTop: spacing(3),
+    paddingBottom: spacing(3.5),
   },
-  headerAvatar: { width: 56, height: 56 },
-  headerText: { flex: 1, marginLeft: spacing(2.5) },
+  headerLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing(3),
+  },
+  headerRight: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing(3),
+  },
+  headerAvatar: { width: 44, height: 44 },
+  headerText: { marginLeft: 0 },
   headerGreeting: { fontSize: 20, fontWeight: "700", color: colors.textStrong },
   headerSub: { fontSize: 13, fontWeight: "500", color: colors.textMuted, marginTop: 2 },
   headerIcon: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     backgroundColor: colors.surface,
     alignItems: "center",
     justifyContent: "center",
     marginLeft: spacing(1.5),
   },
-
-  /* points card */
-  pointsCard: {
+  bellDot: {
+    position: "absolute" as const,
+    top: 3,
+    right: 3,
+    width: 7,
+    height: 7,
+    borderRadius: radii.pill,
     backgroundColor: colors.primary,
-    borderRadius: radii.card,
-    padding: 18,
+    borderWidth: 1.5,
+    borderColor: colors.surface,
   },
-  pointsTopRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  pointsLabel: { color: colors.surface, fontSize: 10, fontWeight: "700", letterSpacing: 0.4 },
+
+  /* points card — two-layer depth, no absolute/zIndex */
+  pointsWrapper: {
+    alignItems: "center" as const,
+    width: "100%",
+  },
+  pointsBackLip: {
+    /* PEEKING BACK LAYER — rendered FIRST */
+    width: "90%",
+    height: 20,
+    marginBottom: -11,
+    backgroundColor: "rgba(48, 168, 86, 0.35)",
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
+  },
+  pointsCard: {
+    /* MAIN FRONT CARD — rendered SECOND, paints on top naturally */
+    width: "100%",
+    backgroundColor: "#30A856",
+    borderRadius: 24,
+    padding: 20,
+    overflow: "hidden",
+  },
+  pointsTopRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
+  },
+  pointsLabel: {
+    color: colors.surface,
+    fontSize: 12,
+    fontWeight: "600" as const,
+    letterSpacing: 0.5,
+    textTransform: "uppercase",
+  },
   tierPill: {
+    backgroundColor: colors.surface,
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: colors.surface,
-    borderRadius: radii.pill,
-    paddingVertical: 5,
-    paddingHorizontal: 10,
-    gap: 4,
+    gap: 6,
   },
-  tierPillText: { color: colors.textMuted, fontSize: 11, fontWeight: "700" },
-  pointsBalance: { color: colors.surface, fontSize: 38, fontWeight: "800", marginTop: spacing(1) },
-  pointsLifetime: { color: colors.surface, fontSize: 12, fontWeight: "500", marginTop: spacing(0.5), opacity: 0.95 },
+  tierPillIcon: {
+    width: 16,
+    height: 16,
+    borderRadius: 8,
+    backgroundColor: "#F0F0F0",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  tierPillText: { color: "#666666", fontSize: 13, fontWeight: "600" as const },
+  pointsBalance: {
+    color: colors.surface,
+    fontSize: 44,
+    fontWeight: "700" as const,
+    lineHeight: 50,
+    marginVertical: 2,
+  },
+  pointsLifetime: {
+    color: "rgba(255,255,255,0.9)",
+    fontSize: 13,
+    fontWeight: "400" as const,
+  },
   statRow: {
+    marginTop: spacing(3.5),
+    backgroundColor: "rgba(0, 0, 0, 0.12)",
+    borderRadius: 16,
+    paddingVertical: 14,
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: colors.primaryDeep,
-    borderRadius: radii.input,
-    paddingVertical: spacing(3),
-    marginTop: spacing(3.5),
   },
-  statItem: { flex: 1, alignItems: "center", gap: 2 },
-  statValue: { color: colors.surface, fontSize: 17, fontWeight: "800" },
-  statLabel: { color: colors.surface, fontSize: 8.5, fontWeight: "600", letterSpacing: 0.3 },
-  statDivider: { width: 1.5, height: 22, backgroundColor: colors.accentLime },
+  statItem: { flex: 1, alignItems: "center" },
+  statValue: { color: colors.surface, fontSize: 20, fontWeight: "700" as const },
+  statLabel: { color: colors.surface, fontSize: 10, fontWeight: "600" as const, opacity: 0.85, textTransform: "uppercase" },
+  statDivider: { width: 1.5, height: 24, backgroundColor: "#D4FF00" },
   requestPill: {
+    marginTop: spacing(3.5),
     backgroundColor: colors.surface,
-    borderRadius: radii.pill,
-    height: 38,
+    height: 52,
+    borderRadius: 999,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    marginTop: spacing(3.5),
+    gap: 8,
   },
-  requestPillText: { color: colors.textStrong, fontSize: 15, fontWeight: "600" },
+  requestPillText: { color: "#111111", fontSize: 16, fontWeight: "600" as const },
 
   /* section heading row */
   sectionHead: {

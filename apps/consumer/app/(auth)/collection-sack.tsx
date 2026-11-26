@@ -1,19 +1,19 @@
 /**
  * Sign Up — Collection Sack (Figma frame " Collection Sack").
  * Informational screen introducing the branded reusable sack + deposit,
- * ending the pre-auth flow: "Let's Go!" triggers the SMS OTP send and
- * routes into the verify step (using the existing auth-context).
+ * shown after OTP verify. "Let's Go!" takes you straight home — no second
+ * OTP, no repeated steps.
  *
- * Sack glyph / icons placeholder pending custom-icons.tsx.
+ * Flow: Pick Avatar → Collection Sack → Home.
+ *
+ * Sack glyph uses the real sack icon (assets/auth/sack.svg).
  */
-import { useState } from "react";
-import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
-import { router, useLocalSearchParams } from "expo-router";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useAuth } from "../../lib/auth-context";
 import { colors, helperText, layout, radii, spacing, type } from "../../lib/theme";
 import BackChevronIcon from "../../assets/request-pickup/back-chevron.svg";
-import { ActivityIndicator } from "react-native";
+import SackIcon from "../../assets/auth/sack.svg";
 
 const STEPS = [
   "Collect your sack at registration point",
@@ -23,42 +23,24 @@ const STEPS = [
 
 export default function CollectionSack() {
   const insets = useSafeAreaInsets();
-  const { phone, fullName } = useLocalSearchParams<{ phone: string; fullName: string }>();
-  const { signInWithOtp } = useAuth();
-  const [sending, setSending] = useState(false);
 
-  const letsGo = async () => {
-    if (!phone) {
-      Alert.alert("Missing phone", "Go back and re-enter your phone number.");
-      return;
-    }
-    setSending(true);
-    const { error } = await signInWithOtp(phone);
-    setSending(false);
-    if (error) {
-      Alert.alert("Could not send code", error);
-      return;
-    }
-    router.replace({
-      pathname: "/(auth)/verify",
-      params: { phone, fullName: fullName ?? "" },
-    });
+  const letsGo = () => {
+    router.replace("/(app)");
   };
 
   return (
     <View style={styles.screen}>
-      <View style={[styles.body, { paddingTop: insets.top }]}>
+      <View style={[styles.body, { paddingTop: insets.top + spacing(3) }]}>
         <View style={styles.headerRow}>
           <Pressable hitSlop={12} style={styles.backCircle} onPress={() => router.back()}>
-            <BackChevronIcon width={20} height={20} color={colors.textStrong} />
+            <BackChevronIcon width={22} height={22} color={colors.textStrong} />
           </Pressable>
           <Text style={styles.screenTitle}>Collection Sack</Text>
-          <View style={styles.backCircle} />
         </View>
 
-        {/* sack glyph in pale circle — placeholder glyph pending icons */}
+        {/* hero — sack glyph in a pale green circle */}
         <View style={styles.sackHero}>
-          <Text style={styles.sackGlyph}>🛍️</Text>
+          <SackIcon width={64} height={64} color={colors.primary} />
         </View>
 
         <Text style={styles.heading}>Your Takacycle Sack</Text>
@@ -86,12 +68,8 @@ export default function CollectionSack() {
 
         <View style={{ flex: 1 }} />
 
-        <Pressable style={styles.cta} onPress={() => void letsGo()}>
-          {sending ? (
-            <ActivityIndicator color={colors.surface} />
-          ) : (
-            <Text style={styles.ctaText}>Let's Go!</Text>
-          )}
+        <Pressable style={[styles.cta, { marginBottom: spacing(2) + insets.bottom }]} onPress={() => void letsGo()}>
+          <Text style={styles.ctaText}>Let's Go!</Text>
         </Pressable>
       </View>
     </View>
@@ -110,18 +88,22 @@ const styles = StyleSheet.create({
   headerRow: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: spacing(4),
+    justifyContent: "flex-start" as const,
+    gap: spacing(4),
+    marginBottom: spacing(6),
   },
   backCircle: {
-    width: 40,
-    height: 40,
+    width: 48,
+    height: 48,
     borderRadius: radii.pill,
     alignItems: "center" as const,
     justifyContent: "center" as const,
+    backgroundColor: colors.surfaceAlt,
   },
   screenTitle: {
     ...type.screenTitle,
+    fontSize: 28,
+    fontWeight: "700" as const,
   },
   sackHero: {
     width: 168,
@@ -132,9 +114,6 @@ const styles = StyleSheet.create({
     justifyContent: "center" as const,
     alignSelf: "center" as const,
     marginVertical: spacing(4),
-  },
-  sackGlyph: {
-    fontSize: 64,
   },
   heading: {
     ...type.screenTitle,

@@ -39,7 +39,7 @@ export const colors = {
   accentHighlight: "#F3D413", // yellow "Login" link on Get Started — TBD exact hex
 
   /* Status chips (sampled from the Figma Status component-set render) */
-  chipWarnBg: "#FFF3E6", // "In Transit"
+  chipWarnBg: "#FFCA90", // "In Transit" — sampled from home render chip pill
   chipWarnFg: "#FF8800",
   chipWarnDot: "#FF8800",
   chipInfoBg: "#E5EEFF", // "Schedule"
@@ -48,6 +48,7 @@ export const colors = {
   chipSuccessBg: "#F0FFF5", // "Completed" (= primarySoft family)
   chipSuccessFg: "#3EA35F",
   chipSuccessDot: "#3EA35F",
+  chipDangerBg: "#FFEBEB", // "Under review" / danger tints (no Figma sample — tint of statusDanger)
 
   /* Home widgets (sampled from the 2x home render) */
   primaryDeep: "#369655", // darker green fill of the points-card stat row
@@ -57,6 +58,10 @@ export const colors = {
   bannerGoldFg: "#FFA700",
   bannerLaurel: "#FFBA57",
   rowHighlight: "#F1FFF6", // "You" row tint in the leaderboard
+  medalGold: "#FFD700", // leaderboard podium / rank 1
+  medalSilver: "#C0C0C0", // rank 2
+  medalBronze: "#CD7F32", // rank 3
+  scrim: "#0C2A40", // dim layer behind sheets/photo overlays (challenge shade, spring sheet)
 } as const;
 
 /** Spacing scale (4pt grid). */
@@ -72,8 +77,11 @@ export const radii = {
 
 export const layout = {
   screenPaddingH: 24,
-  buttonHeight: 38, // Figma "Button" component set: pills are 38pt, text 15
-  fieldHeight: 48,
+  /** Figma "Button" component: Fill 353 × Hug 42, radius 30, 12px v-padding,
+   * 10px gap between label and trailing icon. Big action CTAs override
+   * taller (58) per the flow's primary-action decision. */
+  buttonHeight: 42,
+  fieldHeight: 56, // input standard minimum — matches textField token
 } as const;
 
 /* ---------- Shared building blocks (extend as screens arrive) ---------- */
@@ -86,6 +94,7 @@ export const pillButton = (disabled?: boolean) =>
     alignItems: "center" as const,
     justifyContent: "center" as const,
     paddingHorizontal: spacing(6),
+    columnGap: 10, // Figma Button: 10px between label and trailing icon
   });
 
 export const pillButtonText = {
@@ -94,15 +103,26 @@ export const pillButtonText = {
   fontWeight: "600" as const,
 };
 
+/**
+ * TextInput standard (app-wide minimum) — sampled from the Figma v1.1
+ * input spec + the user's "fuller and richer" direction:
+ *   minHeight 56, 1.6pt border in ozone gray, 12pt radius.
+ * Even untouched usages of this token meet the standard; the shared
+ * <AppTextField /> component (components/ui/text-field.tsx) adds the
+ * focus wake-up (green border, white fill) on top. NO password fields
+ * anywhere — auth is phone + SMS-OTP only.
+ */
 export const textField = {
-  minHeight: layout.fieldHeight,
+  minHeight: 56,
   borderRadius: radii.input,
   backgroundColor: colors.surfaceAlt,
+  borderWidth: 1.6,
+  borderColor: colors.ozoneGray,
   paddingHorizontal: spacing(4),
-  paddingVertical: spacing(3),
+  paddingVertical: spacing(3.5),
   fontSize: 16,
   color: colors.textStrong,
-};
+} as const;
 
 export const fieldLabel = {
   fontSize: 17,

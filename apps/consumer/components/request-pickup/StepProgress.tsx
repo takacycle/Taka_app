@@ -1,3 +1,4 @@
+import { colors } from "../../lib/theme";
 import { StyleSheet, Text, View } from "react-native";
 
 interface StepProgressProps {
@@ -30,13 +31,13 @@ export function StepProgress({ label, currentStep }: StepProgressProps) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: "#fff",
+    backgroundColor: colors.surface,
     borderRadius: 14,
     paddingHorizontal: 16,
     paddingVertical: 14,
     gap: 12,
   },
-  label: { fontSize: 12, fontWeight: "600", color: "#3ea35f", textTransform: "uppercase" },
+  label: { fontSize: 12, fontWeight: "600", color: colors.primary, textTransform: "uppercase" },
   track: { height: 20, justifyContent: "center" },
   trackBg: {
     position: "absolute",
@@ -44,25 +45,25 @@ const styles = StyleSheet.create({
     right: 0,
     height: 6,
     borderRadius: 80,
-    backgroundColor: "#fafafa",
+    backgroundColor: colors.surfaceAlt,
   },
   trackFill: {
     position: "absolute",
     left: 0,
     height: 6,
     borderRadius: 80,
-    backgroundColor: "#3ea35f",
+    backgroundColor: colors.primary,
   },
   badgeRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   badge: {
     width: 20,
     height: 20,
     borderRadius: 12,
-    backgroundColor: "#fafafa",
+    backgroundColor: colors.surfaceAlt,
     alignItems: "center",
     justifyContent: "center",
   },
-  badgeActive: { backgroundColor: "#3ea35f" },
-  badgeText: { fontSize: 12, fontWeight: "600", color: "#c4c4c4" },
-  badgeTextActive: { color: "#fff" },
+  badgeActive: { backgroundColor: colors.primary },
+  badgeText: { fontSize: 12, fontWeight: "600", color: colors.ozoneGray },
+  badgeTextActive: { color: colors.surface },
 });

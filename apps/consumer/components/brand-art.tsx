@@ -9,8 +9,11 @@ import { colors } from "../lib/theme";
 
 const logoMark = require("../assets/intro/logo-mark.png");
 
-/** The real Takacycle leaf-t logo mark (splash, headers). */
-export function LogoMark({ size = 96, style }: { size?: number; style?: StyleProp<ImageStyle> }) {
+/** The real Takacycle leaf-t logo mark (splash, headers).
+ * `size` is the MARK width in pt; display is capped so the tender never
+ * exceeds ~900 device px on the tallest-density screens (up to 3x). */
+export function LogoMark({ size: requested = 96, style }: { size?: number; style?: StyleProp<ImageStyle> }) {
+  const size = Math.min(requested, 240); // 240pt × 1.255 aspect ≈ 300pt tall ≈ 900px @3x
   return (
     <Image
       source={logoMark}

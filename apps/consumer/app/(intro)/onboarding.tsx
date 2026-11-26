@@ -4,8 +4,9 @@
  * Figma renders; text-free bands), with wordmark, skip, copy, dots and
  * CTA as fixed chrome above the pager.
  */
-import { useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  Animated,
   View,
   Text,
   StyleSheet,
@@ -14,6 +15,7 @@ import {
   useWindowDimensions,
   type NativeSyntheticEvent,
   type NativeScrollEvent,
+  type ScrollViewInstance,
 } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -23,6 +25,7 @@ import { PhotoBackdrop } from "../../components/intro/photo-backdrop";
 import { IntroTopBar } from "../../components/intro/intro-top-bar";
 import { IntroDots } from "../../components/intro/intro-dots";
 import { PillButton } from "../../components/ui/pill-button";
+import { PopIn } from "../../components/ui/pop-in";
 
 /* Copy — exact from the Figma frames (frame names don't match dot order;
  * the visual run order is authoritative). */
@@ -46,9 +49,14 @@ const SLIDES: Array<{ headline: string; body: string; photo: ImageSourcePropType
 
 export default function Onboarding() {
   const insets = useSafeAreaInsets();
-  const { width: pageWidth } = useWindowDimensions();
-  const pager = useRef<ScrollView>(null);
+  const { width: pageWidth, height: pageHeight } = useWindowDimensions();
+  const pager = useRef<ScrollViewInstance | null>(null);
   const [index, setIndex] = useState(0);
+  const indexRef = useRef(0);
+  const pageCount = SLIDES.length;
+
+  /* live scroll position → photo parallax + slide pop (native driven) */
+  const scrollX = useRef(new Animated.Value(0)).current;
 
   const finish = () => {
     void markIntroComplete();
@@ -56,18 +64,33 @@ export default function Onboarding() {
   };
 
   const goNext = () => {
-    if (index >= SLIDES.length - 1) return finish();
+    if (index >= pageCount - 1) return finish();
     pager.current?.scrollTo({ x: (index + 1) * pageWidth, animated: true });
   };
 
-  const onScrollEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    setIndex(
-      Math.min(
-        SLIDES.length - 1,
-        Math.max(0, Math.round(e.nativeEvent.contentOffset.x / pageWidth))
-      )
-    );
-  };
+  /* JS-side: updates headline/dots/CTA the moment the rounded page changes.
+   * GUARDED — setState only fires on an actual page change, not on every
+   * scroll event (60 wakeups/sec starves the JS thread on Android dev and
+   * stutters the whole screen). The Animated.event itself is memoized once
+   * so the ScrollView's native event mapping is never re-attached mid-drag
+   * (re-attach = one-frame jump = visible glitch). */
+  const onScroll = useMemo(
+    () =>
+      Animated.event([{ nativeEvent: { contentOffset: { x: scrollX } } }], {
+        useNativeDriver: true,
+        listener: (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+          const next = Math.min(
+            pageCount - 1,
+            Math.max(0, Math.round(e.nativeEvent.contentOffset.x / Math.max(1, pageWidth))),
+          );
+          if (next !== indexRef.current) {
+            indexRef.current = next;
+            setIndex(next);
+          }
+        },
+      }),
+    [scrollX, pageCount, pageWidth],
+  );
 
   return (
     <View style={styles.screen}>
@@ -75,11 +98,22 @@ export default function Onboarding() {
         horizontal
         pagingEnabled
         showsHorizontalScrollIndicator={false}
-        onMomentumScrollEnd={onScrollEnd}
-        scrollEventThrottle={32}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
       >
+        {/* Slides get explicit dims — a flex quirk inside horizontal pagers
+            on Android leaves flex-children heightless and jumpy. Each slide
+            pops (scale) and parallaxes (translateX) toward/away from center
+            while scrolling — the deliberate "lift" from the design language. */}
         {SLIDES.map((slide, i) => (
-          <PhotoBackdrop key={i} source={slide.photo} style={{ width: pageWidth }} />
+          <AnimatedSlide
+            key={i}
+            slide={slide}
+            index={i}
+            scrollX={scrollX}
+            pageWidth={pageWidth}
+            pageHeight={pageHeight}
+          />
         ))}
       </ScrollView>
 
@@ -100,8 +134,7 @@ export default function Onboarding() {
 
         <View style={{ flex: 1 }} />
 
-        <Text style={styles.headline}>{SLIDES[index].headline}</Text>
-        <Text style={styles.body}>{SLIDES[index].body}</Text>
+        <SlideCopy key={index} headline={SLIDES[index].headline} body={SLIDES[index].body} />
 
         <IntroDots count={SLIDES.length} active={index} />
 
@@ -115,10 +148,72 @@ export default function Onboarding() {
   );
 }
 
+/* ---------------- motion pieces ---------------- */
+
+/** One pager page: pops toward focus (scale/opacity) and drifts slower
+ * than the pager (parallax translateX) — the deliberate spring lift. */
+function AnimatedSlide({
+  slide,
+  index,
+  scrollX,
+  pageWidth,
+  pageHeight,
+}: {
+  slide: { headline: string; body: string; photo: ImageSourcePropType };
+  index: number;
+  scrollX: Animated.Value;
+  pageWidth: number;
+  pageHeight: number;
+}) {
+  const range = [(index - 1) * pageWidth, index * pageWidth, (index + 1) * pageWidth];
+
+  const scale = scrollX.interpolate({
+    inputRange: range,
+    outputRange: [0.94, 1.05, 0.94],
+    extrapolate: "clamp",
+  });
+  const opacity = scrollX.interpolate({
+    inputRange: range,
+    outputRange: [0.55, 1, 0.55],
+    extrapolate: "clamp",
+  });
+  const parallax = scrollX.interpolate({
+    inputRange: range,
+    outputRange: [14, 0, -14],
+    extrapolate: "clamp",
+  });
+
+  return (
+    <Animated.View
+      style={{
+        width: pageWidth,
+        height: pageHeight,
+        opacity,
+        transform: [{ scale }, { translateX: parallax }],
+      }}
+    >
+      <PhotoBackdrop source={slide.photo} style={{ flex: 1 }} />
+    </Animated.View>
+  );
+}
+
+/** The bottom copy band — typed from the shared PopIn (same spring family
+ * as the tab bar content): rises + pops on every slide change. */
+function SlideCopy({ headline, body }: { headline: string; body: string }) {
+  return (
+    <PopIn>
+      <Text style={styles.headline}>{headline}</Text>
+      <Text style={styles.body}>{body}</Text>
+    </PopIn>
+  );
+}
+
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: colors.primaryDark,
+    /* All slides share one white base — the design's page background.
+     * The slide pops (scale dips <1) reveal it cleanly at the edges. */
+    backgroundColor: colors.surface,
   },
   chrome: {
     paddingHorizontal: layout.screenPaddingH,

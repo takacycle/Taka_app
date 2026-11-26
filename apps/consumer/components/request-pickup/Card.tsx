@@ -1,3 +1,4 @@
+import { colors } from "../../lib/theme";
 import { StyleSheet, View, type ViewProps } from "react-native";
 
 export function Card({ style, ...props }: ViewProps) {
@@ -6,7 +7,7 @@ export function Card({ style, ...props }: ViewProps) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: "#fff",
+    backgroundColor: colors.surface,
     borderRadius: 14,
     padding: 16,
   },

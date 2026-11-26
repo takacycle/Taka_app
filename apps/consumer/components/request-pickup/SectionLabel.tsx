@@ -1,3 +1,4 @@
+import { colors } from "../../lib/theme";
 import type { FC } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import type { SvgProps } from "react-native-svg";
@@ -18,5 +19,5 @@ export function SectionLabel({ icon: Icon, children }: SectionLabelProps) {
 
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 6 },
-  label: { fontSize: 10, fontWeight: "600", color: "#868686", textTransform: "uppercase" },
+  label: { fontSize: 10, fontWeight: "600", color: colors.textMuted, textTransform: "uppercase" },
 });

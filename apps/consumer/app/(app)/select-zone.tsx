@@ -1,3 +1,4 @@
+import { colors, spacing, layout } from "../../lib/theme";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
@@ -85,18 +86,18 @@ const styles = StyleSheet.create({
   container: { flex: 1, padding: 24, gap: 12 },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
   title: { fontSize: 22, fontWeight: "700" },
-  subtitle: { fontSize: 14, color: "#555", marginBottom: 8 },
-  error: { color: "#c0392b" },
+  subtitle: { fontSize: 14, color: colors.textBody, marginBottom: 8 },
+  error: { color: colors.statusDanger },
   row: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: "#fafafa",
+    backgroundColor: colors.surfaceAlt,
     borderRadius: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 14,
+    paddingHorizontal: layout.screenPaddingH,
+    paddingVertical: spacing(3.5),
   },
-  rowSelected: { borderWidth: 1, borderColor: "#3ea35f" },
-  rowTitle: { fontSize: 14, fontWeight: "600", color: "#272727" },
-  rowSubtitle: { fontSize: 12, color: "#868686", marginTop: 2 },
+  rowSelected: { borderWidth: 1, borderColor: colors.primary },
+  rowTitle: { fontSize: 14, fontWeight: "600", color: colors.textStrong },
+  rowSubtitle: { fontSize: 12, color: colors.textMuted, marginTop: 2 },
 });

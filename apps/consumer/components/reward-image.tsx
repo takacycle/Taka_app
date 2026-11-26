@@ -1,3 +1,4 @@
+import { colors } from "../lib/theme";
 import { Image, StyleSheet, View, type ImageStyle, type StyleProp } from "react-native";
 
 // Static promotional images bundled with the app (download_assets exports from
@@ -23,5 +24,5 @@ export function RewardImage({ imageKey, style }: RewardImageProps) {
 }
 
 const styles = StyleSheet.create({
-  placeholder: { backgroundColor: "#fafafa" },
+  placeholder: { backgroundColor: colors.surfaceAlt },
 });

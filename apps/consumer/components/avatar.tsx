@@ -1,3 +1,4 @@
+import { colors } from "../lib/theme";
 import { Image, StyleSheet, View } from "react-native";
 
 // Flattened exports (download_assets, not get_design_context — that tool decomposes
@@ -37,5 +38,5 @@ export function Avatar({ userId, size = 40 }: AvatarProps) {
 }
 
 const styles = StyleSheet.create({
-  container: { overflow: "hidden", backgroundColor: "#fafafa" },
+  container: { overflow: "hidden", backgroundColor: colors.surfaceAlt },
 });

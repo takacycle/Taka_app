@@ -1,13 +1,14 @@
-import { useCallback, useState } from "react";
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from "react-native";
+import React, { useCallback, useState } from "react";
+import { ActivityIndicator, FlatList, Pressable, Text, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "../../../lib/auth-context";
 import { getZoneLeaderboard, type LeaderboardEntry, type LeaderboardWindow } from "../../../lib/leaderboard";
 import { Avatar } from "../../../components/avatar";
+import { colors } from "../../../lib/theme";
 
-import BackChevronIcon from "../../../assets/request-pickup/back-chevron.svg";
 
-const MEDAL_COLOR = ["#ffd700", "#c0c0c0", "#cd7f32"];
+const MEDAL_COLOR = [colors.medalGold, colors.medalSilver, colors.medalBronze];
 
 export default function LeaderboardScreen() {
   const { profile, session } = useAuth();
@@ -32,114 +33,69 @@ export default function LeaderboardScreen() {
   const rest = entries.slice(3);
 
   return (
-    <View style={styles.screen}>
-      <View style={styles.header}>
-        <Pressable onPress={() => router.back()} hitSlop={8}>
-          <BackChevronIcon width={36} height={36} />
-        </Pressable>
-        <Text style={styles.headerTitle}>Community</Text>
-        <View style={{ width: 36 }} />
-      </View>
-
-      <View style={styles.filterRow}>
-        <View style={styles.filterChip}>
-          <Text style={styles.filterChipText}>My Zone</Text>
-        </View>
+    <View className="flex-1 bg-[#F9FAFB]">
+      <View className="flex-row items-center justify-between px-[12px] pt-3 pb-5 bg-white">
         <Pressable
-          style={styles.filterChip}
-          onPress={() => setWindow((w) => (w === "all_time" ? "this_week" : "all_time"))}
+          onPress={() => router.back()}
+          hitSlop={12}
+          className="w-8 h-8 items-center justify-center"
         >
-          <Text style={styles.filterChipText}>{window === "all_time" ? "All Time" : "This Week"}</Text>
+          <Ionicons name="chevron-back" size={24} color="#111827" />
         </Pressable>
+        <Text className="text-[18px] font-semibold text-[#111827]">Community</Text>
+        <View className="w-8 h-8" />
       </View>
 
-      {!profile?.zoneId ? (
-        <View style={styles.center}>
-          <Text style={styles.emptyText}>Set your zone to see your community leaderboard.</Text>
+      <View className="px-[12px] py-4 gap-3">
+        <View className="flex-row items-center gap-3">
+          <View className="flex-row items-center bg-[#EFF6FF] rounded-[26px] px-4 py-2 gap-1.5">
+            <Text className="text-[12px] font-medium text-[#3B82F6]">My Zone</Text>
+          </View>
+          <Pressable
+            onPress={() => setWindow((w) => (w === "all_time" ? "this_week" : "all_time"))}
+            className="flex-row items-center rounded-[26px] px-4 py-2 gap-1.5 bg-transparent"
+          >
+            <Text className={`text-[13px] ${window === "all_time" ? "font-medium text-[#4B5563]" : "font-semibold text-[#2E9E5B]"}`}>
+              {window === "all_time" ? "All Time" : "This Week"}
+            </Text>
+          </Pressable>
         </View>
-      ) : isLoading ? (
-        <ActivityIndicator style={{ marginTop: 40 }} />
-      ) : entries.length === 0 ? (
-        <View style={styles.center}>
-          <Text style={styles.emptyText}>No verified pickups in your zone yet.</Text>
-        </View>
-      ) : (
-        <FlatList
-          data={rest}
-          keyExtractor={(item) => item.userId}
-          contentContainerStyle={styles.list}
-          ListHeaderComponent={
-            <View style={styles.podiumRow}>
-              {top3.map((entry, index) => (
-                <View key={entry.userId} style={[styles.podiumItem, index === 0 && styles.podiumItemFirst]}>
-                  <View style={[styles.avatarRing, { borderColor: MEDAL_COLOR[index] }]}>
-                    <Avatar userId={entry.userId} size={56} />
+
+        {!profile?.zoneId ? (
+          <View className="flex-1 items-center justify-center py-20">
+            <Text className="text-[14px] text-[#6B7280]">Set your zone to see your community leaderboard.</Text>
+          </View>
+        ) : isLoading ? (
+          <ActivityIndicator className="self-center" color="#3EA35F" />
+        ) : entries.length === 0 ? (
+          <View className="flex-1 items-center justify-center py-20">
+            <Text className="text-[14px] text-[#6B7280]">No verified pickups in your zone yet.</Text>
+          </View>
+        ) : (
+          <FlatList
+            data={rest}
+            keyExtractor={(item) => item.userId}
+            contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: 20 }}
+            ListHeaderComponent={
+              <View className="flex-row justify-content-around items-center flex-end mb-4">
+                {top3.map((entry, index) => (
+                  <View key={entry.userId} className="items-center gap-2">
+                    <View className="border-2 p-1 rounded-full items-center justify-center">
+                      <Avatar userId={entry.userId} size={56} />
+                    </View>
+                    <Text className="text-[11px] font-semibold text-[#6B7280]">#{entry.rank}</Text>
+                    <Text className="text-[12px] font-semibold text-[#111827] numberOfLines={1}">
+                      {entry.fullName}
+                      {entry.userId === session?.user.id ? " (You)" : ""}
+                    </Text>
+                    <Text className="text-[12px] font-bold text-[#111827]">{entry.totalKg.toFixed(1)} kg</Text>
                   </View>
-                  <Text style={styles.podiumRank}>#{entry.rank}</Text>
-                  <Text style={styles.podiumName} numberOfLines={1}>
-                    {entry.fullName}
-                    {entry.userId === session?.user.id ? " (You)" : ""}
-                  </Text>
-                  <Text style={styles.podiumKg}>{entry.totalKg.toFixed(1)} kg</Text>
-                </View>
-              ))}
-            </View>
-          }
-          renderItem={({ item }) => {
-            const isMe = item.userId === session?.user.id;
-            return (
-              <View style={[styles.row, isMe && styles.rowMe]}>
-                <Text style={styles.rowRank}>#{item.rank}</Text>
-                <Avatar userId={item.userId} size={30} />
-                <Text style={styles.rowName} numberOfLines={1}>
-                  {item.fullName}
-                  {isMe ? " (You)" : ""}
-                </Text>
-                <Text style={styles.rowKg}>{item.totalKg.toFixed(1)} kg</Text>
+                ))}
               </View>
-            );
-          }}
-        />
-      )}
+            }
+          />
+        )}
+      </View>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#fafafa" },
-  center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24 },
-  emptyText: { color: "#868686", textAlign: "center" },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    backgroundColor: "#fff",
-    paddingHorizontal: 20,
-    paddingTop: 50,
-    paddingBottom: 16,
-  },
-  headerTitle: { fontSize: 16, fontWeight: "600", color: "#272727" },
-  filterRow: { flexDirection: "row", gap: 8, padding: 20, paddingBottom: 0 },
-  filterChip: { backgroundColor: "#fff", borderRadius: 25, paddingHorizontal: 14, paddingVertical: 8 },
-  filterChipText: { fontSize: 12, color: "#272727", fontWeight: "500" },
-  list: { padding: 20, gap: 10 },
-  podiumRow: { flexDirection: "row", justifyContent: "space-around", alignItems: "flex-end", marginBottom: 20 },
-  podiumItem: { alignItems: "center", gap: 4, width: 90 },
-  podiumItemFirst: { marginBottom: 16 },
-  avatarRing: { borderWidth: 3, borderRadius: 32, padding: 2 },
-  podiumRank: { fontSize: 11, color: "#868686", fontWeight: "600" },
-  podiumName: { fontSize: 13, fontWeight: "600", color: "#272727" },
-  podiumKg: { fontSize: 12, color: "#868686" },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    backgroundColor: "#fff",
-    borderRadius: 14,
-    padding: 12,
-  },
-  rowMe: { borderWidth: 1, borderColor: "#3ea35f" },
-  rowRank: { fontSize: 12, color: "#868686", width: 24 },
-  rowName: { fontSize: 13, color: "#272727", flex: 1 },
-  rowKg: { fontSize: 12, color: "#868686", fontWeight: "600" },
-});

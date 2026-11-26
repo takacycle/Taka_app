@@ -4,10 +4,11 @@
  * or straight home — see app/index.tsx routing).
  */
 import { Stack } from "expo-router";
+import { colors } from "../../lib/theme";
 
 export default function IntroLayout() {
   return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: "#00000000" } }}>
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.surface } }}>
       <Stack.Screen name="onboarding" />
       <Stack.Screen name="get-started" />
     </Stack>

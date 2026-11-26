@@ -4,10 +4,11 @@
 import { View, Text, StyleSheet, Pressable } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { colors, spacing, type } from "../../lib/theme";
+import { colors, spacing, layout, type } from "../../lib/theme";
 import { PhotoBackdrop } from "../../components/intro/photo-backdrop";
 import { IntroTopBar } from "../../components/intro/intro-top-bar";
 import { PillButton } from "../../components/ui/pill-button";
+import { PopIn } from "../../components/ui/pop-in";
 
 export default function GetStarted() {
   const insets = useSafeAreaInsets();
@@ -30,21 +31,28 @@ export default function GetStarted() {
 
         <View style={{ flex: 1 }} />
 
-        <Text style={styles.headline}>{"Turn your plastic into points,\nand points into power."}</Text>
+        {/* staggered arrival: headline → CTA → login line */}
+        <PopIn>
+          <Text style={styles.headline}>{"Turn your plastic into points,\nand points into power."}</Text>
+        </PopIn>
 
-        <PillButton
-          label="Get Started ›"
-          variant="photo"
-          onPress={() => router.push("/(auth)/sign-up")}
-          style={styles.cta}
-        />
+        <PopIn delay={90}>
+          <PillButton
+            label="Get Started ›"
+            variant="photo"
+            onPress={() => router.push("/(auth)/account-type")}
+            style={styles.cta}
+          />
+        </PopIn>
 
-        <Text style={styles.loginLine}>
-          Already have an account?{" "}
-          <Text style={styles.loginLink} onPress={() => router.push("/(auth)/sign-in")}>
-            Login
+        <PopIn delay={160}>
+          <Text style={styles.loginLine}>
+            Already have an account?{" "}
+            <Text style={styles.loginLink} onPress={() => router.push("/(auth)/sign-in")}>
+              Login
+            </Text>
           </Text>
-        </Text>
+        </PopIn>
       </View>
     </PhotoBackdrop>
   );

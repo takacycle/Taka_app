@@ -1,9 +1,10 @@
-import { useState } from "react";
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from "react-native";
+import React, { useState } from "react";
+import { ActivityIndicator, Alert, Pressable, Text, View } from "react-native";
 import { router } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "../../../lib/auth-context";
+import { colors } from "../../../lib/theme";
 
-import BackChevronIcon from "../../../assets/request-pickup/back-chevron.svg";
 
 export default function SettingsScreen() {
   const { signOut, deleteAccount } = useAuth();
@@ -32,46 +33,32 @@ export default function SettingsScreen() {
   }
 
   return (
-    <View style={styles.screen}>
-      <View style={styles.header}>
-        <Pressable onPress={() => router.back()} hitSlop={8}>
-          <BackChevronIcon width={36} height={36} />
+    <View className="flex-1 bg-[#F9FAFB]">
+      <View className="flex-row items-center justify-between px-[12px] pt-3 pb-5 bg-white">
+        <Pressable
+          onPress={() => router.back()}
+          hitSlop={12}
+          className="w-8 h-8 items-center justify-center"
+        >
+          <Ionicons name="chevron-back" size={24} color="#111827" />
         </Pressable>
-        <Text style={styles.headerTitle}>Settings</Text>
-        <View style={{ width: 36 }} />
+        <Text className="text-[18px] font-semibold text-[#111827]">Settings</Text>
+        <View className="w-8 h-8" />
       </View>
 
-      <View style={styles.content}>
-        <Pressable style={styles.row} onPress={() => router.push("/(app)/support")}>
-          <Text style={styles.rowText}>Contact support</Text>
+      <View className="px-[12px] py-4 gap-3">
+        <Pressable className="bg-white border-radius-16 p-4 items-center" onPress={() => router.push("/(app)/support")}>
+          <Text className="text-[14px] font-semibold text-[#111827]">Contact support</Text>
         </Pressable>
 
-        <Pressable style={styles.row} onPress={signOut}>
-          <Text style={styles.rowText}>Sign out</Text>
+        <Pressable className="bg-white border-radius-16 p-4 items-center" onPress={signOut}>
+          <Text className="text-[14px] font-semibold text-[#111827]">Sign out</Text>
         </Pressable>
 
-        <Pressable style={styles.row} onPress={confirmDelete} disabled={isDeleting}>
-          {isDeleting ? <ActivityIndicator color="#c0392b" /> : <Text style={styles.rowTextDanger}>Delete my account</Text>}
+        <Pressable className="bg-white border-radius-16 p-4 items-center" onPress={confirmDelete} disabled={isDeleting}>
+          {isDeleting ? <ActivityIndicator color={colors.statusDanger} /> : <Text className="text-[14px] font-semibold text-[#DC2626]">Delete my account</Text>}
         </Pressable>
       </View>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#fafafa" },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    backgroundColor: "#fff",
-    paddingHorizontal: 20,
-    paddingTop: 50,
-    paddingBottom: 16,
-  },
-  headerTitle: { fontSize: 16, fontWeight: "600", color: "#272727" },
-  content: { padding: 20, gap: 12 },
-  row: { backgroundColor: "#fff", borderRadius: 16, padding: 16, alignItems: "center" },
-  rowText: { fontSize: 14, fontWeight: "600", color: "#272727" },
-  rowTextDanger: { fontSize: 14, fontWeight: "600", color: "#c0392b" },
-});

@@ -1,3 +1,4 @@
+import { colors } from "../lib/theme";
 import { StyleSheet, Text, View } from "react-native";
 import type { PickupMapProps } from "./pickup-map";
 
@@ -15,5 +16,5 @@ export function PickupMap(_props: PickupMapProps) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24 },
-  text: { textAlign: "center", color: "#868686", fontSize: 13 },
+  text: { textAlign: "center", color: colors.textMuted, fontSize: 13 },
 });

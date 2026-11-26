@@ -1,12 +1,14 @@
 import { useCallback, useState } from "react";
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
+import { ScreenHeader } from "../../components/ui/screen-header";
+import { AppTextField } from "../../components/ui/text-field";
 import { useAuth } from "../../lib/auth-context";
+import { colors, spacing, layout, textField } from "../../lib/theme";
 import { createSupportTicket, listMySupportTickets, type SupportTicket } from "../../lib/support";
 
-import BackChevronIcon from "../../assets/request-pickup/back-chevron.svg";
 
-const GREEN = "#3ea35f";
+const GREEN = colors.primary;
 
 const CATEGORIES: { value: string; label: string }[] = [
   { value: "pickup_issue", label: "Pickup issue" },
@@ -53,13 +55,7 @@ export default function SupportScreen() {
 
   return (
     <View style={styles.screen}>
-      <View style={styles.header}>
-        <Pressable onPress={() => router.back()} hitSlop={8}>
-          <BackChevronIcon width={36} height={36} />
-        </Pressable>
-        <Text style={styles.headerTitle}>Contact Support</Text>
-        <View style={{ width: 36 }} />
-      </View>
+      <ScreenHeader title="Contact Support" />
 
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.card}>
@@ -77,11 +73,10 @@ export default function SupportScreen() {
               </Pressable>
             ))}
           </View>
-          <TextInput
+          <AppTextField
             value={description}
             onChangeText={setDescription}
             placeholder="Describe your issue"
-            placeholderTextColor="#868686"
             multiline
             numberOfLines={4}
             style={styles.input}
@@ -91,7 +86,7 @@ export default function SupportScreen() {
             onPress={handleSubmit}
             disabled={!description.trim() || isSubmitting}
           >
-            {isSubmitting ? <ActivityIndicator color="#fff" /> : <Text style={styles.submitButtonText}>Submit</Text>}
+            {isSubmitting ? <ActivityIndicator color={colors.surface} /> : <Text style={styles.submitButtonText}>Submit</Text>}
           </Pressable>
         </View>
 
@@ -129,34 +124,31 @@ export default function SupportScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#fafafa" },
+  screen: { flex: 1, backgroundColor: colors.surfaceAlt },
   header: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: "#fff",
-    paddingHorizontal: 20,
+    backgroundColor: colors.surface,
+    paddingHorizontal: layout.screenPaddingH,
     paddingTop: 50,
     paddingBottom: 16,
   },
-  headerTitle: { fontSize: 16, fontWeight: "600", color: "#272727" },
-  content: { padding: 20, gap: 16 },
-  card: { backgroundColor: "#fff", borderRadius: 20, padding: 16, gap: 12 },
-  sectionLabel: { fontSize: 10, color: "#868686", fontWeight: "600", textTransform: "uppercase" },
-  sectionTitle: { fontSize: 14, fontWeight: "600", color: "#272727" },
+  headerTitle: { fontSize: 16, fontWeight: "600", color: colors.textStrong },
+  content: { paddingHorizontal: layout.screenPaddingH, paddingVertical: spacing(5), gap: 16 },
+  card: { backgroundColor: colors.surface, borderRadius: 20, padding: 16, gap: 12 },
+  sectionLabel: { fontSize: 10, color: colors.textMuted, fontWeight: "600", textTransform: "uppercase" },
+  sectionTitle: { fontSize: 14, fontWeight: "600", color: colors.textStrong },
   filterRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  filterChip: { backgroundColor: "#f8f8f8", borderRadius: 26, paddingHorizontal: 14, paddingVertical: 8 },
+  filterChip: { backgroundColor: colors.surfaceAlt, borderRadius: 26, paddingHorizontal: 14, paddingVertical: 8 },
   filterChipActive: { backgroundColor: "rgba(62,163,95,0.1)" },
-  filterChipText: { fontSize: 12, color: "#3a3a3a", fontWeight: "500" },
+  filterChipText: { fontSize: 12, color: colors.textBody, fontWeight: "500" },
   filterChipTextActive: { color: GREEN },
   input: {
-    fontSize: 14,
-    color: "#272727",
+    ...textField, // app-wide input standard (min height, border, focus)
+    minHeight: 96, // description textarea override
     textAlignVertical: "top",
-    minHeight: 90,
-    backgroundColor: "#fafafa",
-    borderRadius: 10,
-    padding: 12,
+    padding: spacing(3),
   },
   submitButton: {
     backgroundColor: GREEN,
@@ -165,19 +157,19 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   submitButtonDisabled: { opacity: 0.5 },
-  submitButtonText: { color: "#fff", fontSize: 14, fontWeight: "600" },
-  emptyText: { fontSize: 13, color: "#868686" },
-  ticketCard: { backgroundColor: "#fff", borderRadius: 16, padding: 14, gap: 6 },
+  submitButtonText: { color: colors.surface, fontSize: 14, fontWeight: "600" },
+  emptyText: { fontSize: 13, color: colors.textMuted },
+  ticketCard: { backgroundColor: colors.surface, borderRadius: 16, padding: 14, gap: 6 },
   ticketHeaderRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  ticketCategory: { fontSize: 13, fontWeight: "600", color: "#272727" },
+  ticketCategory: { fontSize: 13, fontWeight: "600", color: colors.textStrong },
   statusBadge: { borderRadius: 20, paddingHorizontal: 8, paddingVertical: 3 },
   statusOpen: { backgroundColor: "rgba(255,146,146,0.15)" },
   statusResolved: { backgroundColor: "rgba(62,163,95,0.1)" },
   statusBadgeText: { fontSize: 10, fontWeight: "600" },
-  statusOpenText: { color: "#ff3535" },
+  statusOpenText: { color: colors.statusDanger },
   statusResolvedText: { color: GREEN },
-  ticketDescription: { fontSize: 13, color: "#515050" },
-  resolutionBox: { backgroundColor: "#fafafa", borderRadius: 10, padding: 10, gap: 2 },
-  resolutionLabel: { fontSize: 9, color: "#868686", fontWeight: "600", textTransform: "uppercase" },
-  resolutionText: { fontSize: 13, color: "#272727" },
+  ticketDescription: { fontSize: 13, color: colors.textBody },
+  resolutionBox: { backgroundColor: colors.surfaceAlt, borderRadius: 10, padding: 10, gap: 2 },
+  resolutionLabel: { fontSize: 9, color: colors.textMuted, fontWeight: "600", textTransform: "uppercase" },
+  resolutionText: { fontSize: 13, color: colors.textStrong },
 });

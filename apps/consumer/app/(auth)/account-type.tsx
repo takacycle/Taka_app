@@ -1,91 +1,122 @@
 /**
  * Sign Up — Account Type (Figma: "Who are you recycling for?").
- * Radio cards: Individual/Household vs School/Office/Institution.
- * UI-only for v1.1 (product decision: no schema change — see requirements
- * Q2); selection currently isn't persisted, it just gates the flow.
  *
- * Icons: circle glyphs (⌂ building) are placeholders pending
- * custom-icons.tsx.
+ * Own page again (user decision: it comes BEFORE personal details, as its
+ * own screen): Get Started → Who-for → Personal Details → Sack → OTP sheet.
+ *
+ * Icons: school.svg is the user-supplied building icon
+ * (design-exports/school-01.svg) with strokes optimized to
+ * stroke="currentColor" so the token color drives the active/inactive
+ * states. Individual uses the Figma "Group 20226" icon
+ * (assets/auth/individual.svg — the user confirmed it belongs to the
+ * Individual/Household card); person.svg is retired from this page.
+ *
+ * Selection isn't persisted for v1.1 (no schema change — requirements Q2);
+ * it travels as a route param and gates the flow.
  */
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { router, useLocalSearchParams } from "expo-router";
+import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, layout, radii, spacing, type } from "../../lib/theme";
 import BackChevronIcon from "../../assets/request-pickup/back-chevron.svg";
+import SchoolIcon from "../../assets/auth/school.svg";
+import IndividualIcon from "../../assets/auth/individual.svg";
+import { PopIn } from "../../components/ui/pop-in";
 
 type AccountKind = "individual" | "institution";
 
-const OPTIONS: Array<{ key: AccountKind; title: string; sub: string; glyph: string }> = [
+const OPTIONS: Array<{ key: AccountKind; title: string; sub: string; icon: "individual" | "school" }> = [
   {
     key: "individual",
     title: "Individual / Household",
     sub: "I recycle for myself or for my home",
-    glyph: "⌂", // TODO custom-icons.tsx: home glyph
+    icon: "individual",
   },
   {
     key: "institution",
     title: "School / Office / Institution",
-    sub: "I recycle for myself or for my School / Office / Institution",
-    glyph: "🏢", // TODO custom-icons.tsx: building glyph
+    sub: "I recycle for my School / Office / Institution",
+    icon: "school",
   },
 ];
 
 export default function AccountType() {
   const insets = useSafeAreaInsets();
-  const params = useLocalSearchParams<{ fullName: string; phone: string }>();
   const [selected, setSelected] = useState<AccountKind>("individual");
 
   const continueFlow = () => {
     router.push({
-      pathname: "/(auth)/collection-sack",
-      params: { ...params, accountType: selected },
+      pathname: "/(auth)/sign-up",
+      params: { accountType: selected },
     });
   };
 
   return (
     <View style={styles.screen}>
-      <View style={[styles.body, { paddingTop: insets.top }]}>
+      <View style={[styles.body, { paddingTop: insets.top + spacing(3) }]}>
         <View style={styles.headerRow}>
           <Pressable hitSlop={12} style={styles.backCircle} onPress={() => router.back()}>
-            <BackChevronIcon width={20} height={20} color={colors.textStrong} />
+            <BackChevronIcon width={22} height={22} color={colors.textStrong} />
           </Pressable>
           <Text style={styles.screenTitle}>Sign Up</Text>
-          <View style={styles.backCircle} />
         </View>
 
-        <Text style={styles.sectionHeading}>Who are you recycling for?</Text>
+        {/* staggered arrival: heading → cards → CTA */}
+        <PopIn>
+          <Text style={styles.sectionHeading}>Who are you recycling for?</Text>
+        </PopIn>
 
-        <View style={{ gap: spacing(3) }}>
-          {OPTIONS.map((opt) => {
-            const active = selected === opt.key;
-            return (
-              <Pressable
-                key={opt.key}
-                onPress={() => setSelected(opt.key)}
-                style={[styles.option, active ? styles.optionActive : styles.optionInactive]}
-              >
-                <View style={[styles.glyphCircle, active ? styles.glyphActive : styles.glyphMuted]}>
-                  <Text style={styles.glyphText}>{opt.glyph}</Text>
-                </View>
-                <View style={styles.optionCopy}>
-                  <Text style={styles.optionTitle}>{opt.title}</Text>
-                  <Text style={styles.optionSub}>{opt.sub}</Text>
-                </View>
-                {/* radio indicator: filled check badge vs empty ring */}
-                <View style={active ? styles.radioCheck : styles.radioEmpty}>
-                  {active && <Text style={styles.radioCheckMark}>✓</Text>}
-                </View>
-              </Pressable>
-            );
-          })}
-        </View>
+        <PopIn delay={80}>
+          <View style={{ gap: spacing(3) }}>
+            {OPTIONS.map((opt) => {
+              const active = selected === opt.key;
+              return (
+                <Pressable
+                  key={opt.key}
+                  onPress={() => setSelected(opt.key)}
+                  style={[styles.option, active ? styles.optionActive : styles.optionInactive]}
+                >
+                  <View style={[styles.glyphCircle, active ? styles.glyphActive : styles.glyphMuted]}>
+                    {opt.icon === "school" ? (
+                      <SchoolIcon
+                        width={28}
+                        height={28}
+                        color={active ? colors.primary : colors.textBody}
+                      />
+                    ) : (
+                      <IndividualIcon
+                        width={28}
+                        height={28}
+                        color={active ? colors.primary : colors.textBody}
+                      />
+                    )}
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={[styles.optionTitle, active ? styles.optionTitleActive : null]}>
+                      {opt.title}
+                    </Text>
+                    <Text style={styles.optionSub}>{opt.sub}</Text>
+                  </View>
+                  <View style={[styles.radioDot, active ? styles.radioDotActive : null]}>
+                    {active ? <View style={styles.radioDotInner} /> : null}
+                  </View>
+                </Pressable>
+              );
+            })}
+          </View>
+        </PopIn>
 
         <View style={{ flex: 1 }} />
 
-        <Pressable style={styles.cta} onPress={continueFlow}>
-          <Text style={styles.ctaText}>Continue</Text>
-        </Pressable>
+        <PopIn delay={150}>
+          <Pressable
+            style={[styles.cta, { marginBottom: spacing(6) + insets.bottom }]}
+            onPress={continueFlow}
+          >
+            <Text style={styles.ctaText}>Continue</Text>
+          </Pressable>
+        </PopIn>
       </View>
     </View>
   );
@@ -103,38 +134,43 @@ const styles = StyleSheet.create({
   headerRow: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: spacing(5),
+    justifyContent: "flex-start" as const,
+    gap: spacing(4),
+    marginBottom: spacing(6),
   },
   backCircle: {
-    width: 40,
-    height: 40,
+    width: 48,
+    height: 48,
     borderRadius: radii.pill,
     alignItems: "center" as const,
     justifyContent: "center" as const,
+    backgroundColor: colors.surfaceAlt,
   },
   screenTitle: {
     ...type.screenTitle,
+    fontSize: 28,
+    fontWeight: "700" as const,
   },
   sectionHeading: {
     ...type.sectionHeading,
-    marginBottom: spacing(4),
+    marginBottom: spacing(5),
   },
   option: {
     flexDirection: "row" as const,
     alignItems: "center" as const,
     gap: spacing(3),
-    borderRadius: radii.card,
-    borderWidth: 1,
-    padding: spacing(3.5),
+    borderRadius: radii.input,
+    padding: spacing(3),
   },
   optionActive: {
     backgroundColor: colors.primarySoft,
+    borderWidth: 1.6,
     borderColor: colors.primaryBorder,
   },
   optionInactive: {
     backgroundColor: colors.surfaceAlt,
-    borderColor: colors.surfaceAlt,
+    borderWidth: 1.6,
+    borderColor: colors.ozoneGray,
   },
   glyphCircle: {
     width: 48,
@@ -144,57 +180,51 @@ const styles = StyleSheet.create({
     justifyContent: "center" as const,
   },
   glyphActive: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.surface,
   },
   glyphMuted: {
-    backgroundColor: colors.surfaceAlt,
-  },
-  glyphText: {
-    fontSize: 22,
-    color: colors.surface,
-  },
-  optionCopy: {
-    flex: 1,
-    gap: 2,
+    backgroundColor: colors.ozoneGray,
   },
   optionTitle: {
     ...type.cardHeading,
+    fontSize: 16,
+  },
+  optionTitleActive: {
+    color: colors.primary,
   },
   optionSub: {
-    ...type.body,
-    fontSize: 14,
+    ...type.labelSmall,
+    marginTop: spacing(0.5),
   },
-  radioCheck: {
-    width: 28,
-    height: 28,
+  radioDot: {
+    width: 20,
+    height: 20,
     borderRadius: radii.pill,
-    backgroundColor: colors.primary,
+    borderWidth: 1.6,
     alignItems: "center" as const,
     justifyContent: "center" as const,
   },
-  radioCheckMark: {
-    color: colors.surface,
-    fontSize: 14,
-    fontWeight: "700" as const,
+  radioDotActive: {
+    borderColor: colors.primary,
   },
-  radioEmpty: {
-    width: 28,
-    height: 28,
+  radioDotInner: {
+    width: 10,
+    height: 10,
     borderRadius: radii.pill,
-    borderWidth: 1.5,
-    borderColor: colors.textMuted,
+    backgroundColor: colors.primary,
   },
+  /* big, full pill — standard button height per the app-wide token (42pt);
+     auth CTAs no longer override to 58pt unless a specific screen needs it */
   cta: {
     minHeight: layout.buttonHeight,
     borderRadius: radii.pill,
     backgroundColor: colors.primary,
     alignItems: "center" as const,
     justifyContent: "center" as const,
-    marginBottom: spacing(2),
   },
   ctaText: {
     color: colors.surface,
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: "600" as const,
   },
 });

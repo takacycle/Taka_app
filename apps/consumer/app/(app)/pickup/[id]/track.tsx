@@ -1,11 +1,12 @@
+import { colors, spacing, layout } from "../../../../lib/theme";
 import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { ScreenHeader } from "../../../..//components/ui/screen-header";
 import { getMyPickup, type MyPickup } from "../../../../lib/my-pickups";
 import { getPickupAgentLocation, type AgentTrackingInfo } from "../../../../lib/tracking";
 import { PickupMap } from "../../../../components/pickup-map";
 
-import BackChevronIcon from "../../../../assets/request-pickup/back-chevron.svg";
 
 const AGENT_POLL_INTERVAL_MS = 15_000;
 
@@ -90,13 +91,7 @@ export default function TrackPickupScreen() {
 
   return (
     <View style={styles.screen}>
-      <View style={styles.header}>
-        <Pressable onPress={() => router.back()} hitSlop={8}>
-          <BackChevronIcon width={36} height={36} />
-        </Pressable>
-        <Text style={styles.headerTitle}>Track Pickup</Text>
-        <View style={{ width: 36 }} />
-      </View>
+      <ScreenHeader title="Track Pickup" />
 
       <View style={styles.mapContainer}>
         {region ? (
@@ -150,28 +145,28 @@ function formatAge(iso: string): string {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#fafafa" },
+  screen: { flex: 1, backgroundColor: colors.surfaceAlt },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
-  emptyText: { color: "#868686" },
+  emptyText: { color: colors.textMuted },
   header: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: "#fff",
-    paddingHorizontal: 20,
+    backgroundColor: colors.surface,
+    paddingHorizontal: layout.screenPaddingH,
     paddingTop: 50,
     paddingBottom: 16,
   },
-  headerTitle: { fontSize: 16, fontWeight: "600", color: "#272727" },
-  mapContainer: { height: 260, backgroundColor: "#e9e9e9" },
-  content: { padding: 20, gap: 14 },
-  card: { backgroundColor: "#fff", borderRadius: 14, padding: 16, gap: 4 },
-  sectionLabel: { fontSize: 10, color: "#868686", fontWeight: "600", textTransform: "uppercase" },
-  addressText: { fontSize: 14, fontWeight: "600", color: "#272727" },
-  metaText: { fontSize: 12, color: "#868686" },
+  headerTitle: { fontSize: 16, fontWeight: "600", color: colors.textStrong },
+  mapContainer: { height: 260, backgroundColor: colors.ozoneGray },
+  content: { paddingHorizontal: layout.screenPaddingH, paddingVertical: spacing(5), gap: 14 },
+  card: { backgroundColor: colors.surface, borderRadius: 14, padding: 16, gap: 4 },
+  sectionLabel: { fontSize: 10, color: colors.textMuted, fontWeight: "600", textTransform: "uppercase" },
+  addressText: { fontSize: 14, fontWeight: "600", color: colors.textStrong },
+  metaText: { fontSize: 12, color: colors.textMuted },
   stageRow: { flexDirection: "row", alignItems: "center", gap: 10 },
-  stageDot: { width: 12, height: 12, borderRadius: 6, backgroundColor: "#e9e9e9" },
-  stageDotReached: { backgroundColor: "#3ea35f" },
-  stageLabel: { fontSize: 13, color: "#868686" },
-  stageLabelReached: { color: "#272727", fontWeight: "600" },
+  stageDot: { width: 12, height: 12, borderRadius: 6, backgroundColor: colors.ozoneGray },
+  stageDotReached: { backgroundColor: colors.primary },
+  stageLabel: { fontSize: 13, color: colors.textMuted },
+  stageLabelReached: { color: colors.textStrong, fontWeight: "600" },
 });

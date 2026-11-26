@@ -1,42 +1,72 @@
 /**
  * Sign Up — Personal Details (Figma: "Personal Details").
- * First screen of the new-user flow after Get Started. Collects full name
- * + phone (E.164), then continues through Account Type and Collection Sack
- * before the OTP send (backend auth is SMS-OTP only — passwords dropped for
- * v1.1 by product decision; see docs/consumer-v1.1-requirements.md Q1).
  *
- * Icon note: back chevron reuses the existing bundled asset; the exact Figma
- * icon swaps in via custom-icons.tsx once exported.
+ * Flow: Get Started → Account Type → Personal Details → Create Account
+ * → OTP sheet → Pick Avatar (name pre-filled, inline) → Collection Sack → Home.
+ *
+ * Phone is typed raw — no fixed "233" prefix stuck in the field. You type
+ * whatever digits you want; the back end normalizes/stores it. Client-side
+ * we only require something was entered.
+ *
+ * Name is asked ONCE — on this screen. After OTP verify, Pick Avatar renders
+ * inline with your name pre-filled; it is never asked again.
  */
 import { useState } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } from "react-native";
-import { router } from "expo-router";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { router, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { colors, helperText, layout, radii, spacing, textField, fieldLabel, type } from "../../lib/theme";
+import { useAuth } from "../../lib/auth-context";
+import { saveAvatarSeed } from "../../lib/avatar-settings";
+import { colors, helperText, layout, radii, spacing, fieldLabel, type } from "../../lib/theme";
 import BackChevronIcon from "../../assets/request-pickup/back-chevron.svg";
+import { PopIn } from "../../components/ui/pop-in";
+import { AppTextField } from "../../components/ui/text-field";
+import { OtpVerifySheet } from "../../components/auth/otp-verify-sheet";
+import PickAvatar from "./pick-avatar";
 
 export default function SignUpPersonalDetails() {
   const insets = useSafeAreaInsets();
+  const params = useLocalSearchParams<{ accountType?: string }>();
+  const { signInWithOtp, completeProfile } = useAuth();
   const [fullName, setFullName] = useState("");
-  const [phone, setPhone] = useState("+233");
+  const [phone, setPhone] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [otpOpen, setOtpOpen] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [showAvatarPicker, setShowAvatarPicker] = useState(false);
 
-  const isValidPhone = (p: string) => /^\+\d{10,14}$/.test(p.trim());
-
-  const createAccount = () => {
+  const createAccount = async () => {
     if (fullName.trim().length < 2) {
       setError("Enter your full name to continue.");
       return;
     }
-    if (!isValidPhone(phone)) {
-      setError("Enter a full phone number in international format, e.g. +233241234567");
+    const digits = phone.replace(/\D/g, "");
+    if (digits.length < 6) {
+      setError("Enter a phone number.");
       return;
     }
     setError(null);
-    router.push({
-      pathname: "/(auth)/account-type",
-      params: { fullName: fullName.trim(), phone: phone.trim() },
-    });
+    setSending(true);
+    const { error: otpError } = await signInWithOtp(phone.trim());
+    setSending(false);
+    if (otpError) {
+      setError(otpError);
+      return;
+    }
+    // OTP sheet rises over this page — name + account type travel with it.
+    setOtpOpen(true);
+  };
+
+  const handleVerified = async () => {
+    setOtpOpen(false);
+    // Persist the chosen avatar seed + name to the profile, then go home.
+    await saveAvatarSeed(`${fullName.toLowerCase().split(/\s+/)[0] || "taka"}-1`);
+    await completeProfile(fullName);
+    setShowAvatarPicker(true);
+  };
+
+  const handleAvatarComplete = () => {
+    router.replace("/(app)");
   };
 
   return (
@@ -44,84 +74,89 @@ export default function SignUpPersonalDetails() {
       style={styles.screen}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
-      <View style={[styles.body, { paddingTop: insets.top }]}>
-        {/* header: back circle + centered title */}
+      <View style={[styles.body, { paddingTop: insets.top + spacing(3) }]}>
+        {/* header: big back button beside a big top-left title */}
         <View style={styles.headerRow}>
           <Pressable hitSlop={12} style={styles.backCircle} onPress={() => router.back()}>
-            <BackChevronIcon width={20} height={20} color={colors.textStrong} />
+            <BackChevronIcon width={22} height={22} color={colors.textStrong} />
           </Pressable>
           <Text style={styles.screenTitle}>Sign Up</Text>
-          {/* spacer keeps the title optically centered */}
-          <View style={styles.backCircle} />
         </View>
 
-        <Text style={styles.sectionHeading}>Personal Details</Text>
+        {/* staggered arrival: heading → fields → CTA */}
+        <PopIn>
+          <Text style={styles.sectionHeading}>Personal Details</Text>
+        </PopIn>
 
-        <Text style={fieldLabel}>Full name</Text>
-        <TextCField
-          placeholder="Enter full name"
-          value={fullName}
-          onChangeText={setFullName}
-          autoCapitalize="words"
-          autoComplete="name"
-        />
+        <PopIn delay={80}>
+          <View style={styles.fieldGroup}>
+            <Text style={fieldLabel}>Full name</Text>
+            <AppTextField
+              placeholder="Enter full name"
+              value={fullName}
+              onChangeText={setFullName}
+              autoCapitalize="words"
+              autoComplete="name"
+            />
+          </View>
 
-        <Text style={fieldLabel}>Phone number</Text>
-        <TextCField
-          placeholder="+233241234567"
-          value={phone}
-          onChangeText={setPhone}
-          keyboardType="phone-pad"
-          autoComplete="tel"
-        />
+          <View style={styles.fieldGroup}>
+            <Text style={fieldLabel}>Phone number</Text>
+            <AppTextField
+              placeholder="0241234567"
+              value={phone}
+              onChangeText={setPhone}
+              keyboardType="phone-pad"
+              autoComplete="tel"
+            />
+          </View>
+        </PopIn>
 
         {error && <Text style={styles.errorText}>{error}</Text>}
 
-        <View style={{ flex: 1 }} />
-
-        {/* green pill CTA */}
-        <Pressable
-          style={styles.cta}
-          onPress={createAccount}
-        >
-          <Text style={styles.ctaText}>Create Account</Text>
-        </Pressable>
+        {/* big, full Create Account pill right after the fields */}
+        <PopIn delay={150}>
+          <Pressable
+            style={[styles.cta, { marginTop: spacing(8), marginBottom: spacing(6) + insets.bottom }]}
+            onPress={() => void createAccount()}
+            disabled={sending}
+          >
+            {sending ? (
+              <ActivityIndicator color={colors.surface} />
+            ) : (
+              <Text style={styles.ctaText}>Create Account</Text>
+            )}
+          </Pressable>
+        </PopIn>
       </View>
+
+      {/* OTP sheet rises over this page — name + account type travel with it */}
+      {otpOpen ? (
+        <OtpVerifySheet
+          phone={phone.trim()}
+          fullName={fullName.trim()}
+          accountType={params.accountType ?? "individual"}
+          onDismiss={() => setOtpOpen(false)}
+          onVerified={handleVerified}
+        />
+      ) : null}
+
+      {/* Pick Avatar renders inline after verify — name pre-filled, never asked again */}
+      {showAvatarPicker ? (
+        <PickAvatar
+          fullName={fullName.trim()}
+          phone={phone.trim()}
+          accountType={params.accountType ?? "individual"}
+          onComplete={handleAvatarComplete}
+        />
+      ) : null}
     </KeyboardAvoidingView>
   );
 }
 
-/* Shared styled TextField until the real Figma field component is exported. */
-function TextCField({
-  placeholder,
-  value,
-  onChangeText,
-  keyboardType,
-  autoCapitalize,
-  autoComplete,
-}: {
-  placeholder: string;
-  value: string;
-  onChangeText: (v: string) => void;
-  keyboardType?: "phone-pad" | "default";
-  autoCapitalize?: "none" | "words";
-  autoComplete?: string;
-}) {
-  return (
-    <TextInputCpp
-      placeholder={placeholder}
-      value={value}
-      onChangeText={onChangeText}
-      keyboardType={keyboardType}
-      autoCapitalize={autoCapitalize}
-      autoComplete={autoComplete as never}
-      style={styles.field}
-      placeholderTextColor={colors.textMuted}
-    />
-  );
-}
-
-import { TextInput as TextInputCpp } from "react-native";
+/* Inputs are the shared <AppTextField /> standard (components/ui/text-field)
+ * — min 56pt, ozone border, green-white focus wake-up. No password fields
+ * on this page — SMS-OTP only. */
 
 const styles = StyleSheet.create({
   screen: {
@@ -135,41 +170,45 @@ const styles = StyleSheet.create({
   headerRow: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: spacing(5),
+    justifyContent: "flex-start" as const,
+    gap: spacing(4),
+    marginBottom: spacing(6),
   },
   backCircle: {
-    width: 40,
-    height: 40,
+    width: 48,
+    height: 48,
     borderRadius: radii.pill,
     alignItems: "center" as const,
     justifyContent: "center" as const,
+    backgroundColor: colors.surfaceAlt,
   },
   screenTitle: {
     ...type.screenTitle,
+    fontSize: 28,
+    fontWeight: "700" as const,
   },
   sectionHeading: {
     ...type.sectionHeading,
     marginBottom: spacing(4),
   },
-  field: {
-    ...textField,
+  fieldGroup: {
+    marginBottom: spacing(5),
   },
   errorText: {
     ...helperText,
     color: colors.statusDanger,
   },
+  /* big, full pill — standard button height per the app-wide token (42pt) */
   cta: {
     minHeight: layout.buttonHeight,
     borderRadius: radii.pill,
     backgroundColor: colors.primary,
     alignItems: "center" as const,
     justifyContent: "center" as const,
-    marginBottom: spacing(2),
   },
   ctaText: {
     color: colors.surface,
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: "600" as const,
   },
 });
