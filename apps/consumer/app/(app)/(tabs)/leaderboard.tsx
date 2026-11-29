@@ -147,9 +147,13 @@ export default function CommunityScreen() {
         </View>
       ) : segment === "challenges" ? (
         <ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 120 }} showsVerticalScrollIndicator={false}>
-          {/* Impact card */}
+          {/* Impact card — chevron opens My Impact */}
           <PopIn style={{ marginHorizontal: 20, marginTop: 16 }} delay={0}>
-            <View className="rounded-[20px] p-[16px]" style={{ backgroundColor: colors.statusInfo }}>
+            <Pressable
+              onPress={() => router.push("/(app)/impact")}
+              className="rounded-[20px] p-[16px] active:opacity-90"
+              style={{ backgroundColor: colors.statusInfo }}
+            >
               <View className="flex-row">
                 <View className="flex-1">
                   <Text className="text-[11px] font-medium tracking-widest text-white/90">
@@ -166,7 +170,7 @@ export default function CommunityScreen() {
                   <Text className="text-[34px]">♻️</Text>
                 </View>
               </View>
-            </View>
+            </Pressable>
           </PopIn>
 
           {/* Active challenges */}

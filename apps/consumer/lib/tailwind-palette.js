@@ -49,6 +49,7 @@ module.exports = {
 
   /* Home widgets */
   accentLime: "#F6FF00", // neon stat dividers inside the points card
+  chartTeal: "#3FC9BE", // My Impact monthly bar chart fill
   progressNeon: "#0DFF00", // challenge progress-bar fill
   bannerGoldBg: "#FFF3DC",
   bannerGoldFg: "#FFA700",

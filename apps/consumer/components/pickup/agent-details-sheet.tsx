@@ -57,6 +57,11 @@ export function AgentDetailsSheet({ visible, agentName, onClose, onMessage, onCa
             </View>
             <Text className="mt-[12px] text-[20px] font-bold text-strong">{agentName}</Text>
             <Text className="mt-[4px] text-[14px] text-muted">{"GT-4821-22 • ⭐ 4.5 average rating"}</Text>
+            {/* Verified agent badge (frame-agent-x render) */}
+            <View className="mt-[8px] flex-row items-center gap-[6px] self-center rounded-full bg-success-soft px-[12px] py-[5px]">
+              <Ionicons name="checkmark-circle" size={14} color={colors.primary} />
+              <Text className="text-[12px] font-semibold text-primary">Verified agent</Text>
+            </View>
           </View>
 
           <View className="mt-[16px] flex-row gap-[12px]">

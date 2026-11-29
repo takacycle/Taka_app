@@ -26,6 +26,7 @@ export declare const palette: {
   readonly chipSuccessFg: string;
   readonly chipDangerBg: string;
   readonly accentLime: string;
+  readonly chartTeal: string;
   readonly progressNeon: string;
   readonly bannerGoldBg: string;
   readonly bannerGoldFg: string;

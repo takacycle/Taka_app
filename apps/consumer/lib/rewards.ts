@@ -203,3 +203,70 @@ export async function redeemReward(rewardId: string): Promise<RedeemResult> {
     expiresAt: data.expires_at,
   };
 }
+
+/* ---------- My Redeemed Rewards (points-history-2: "Redeemed" filter) ---------- */
+
+export interface RedeemedReward {
+  id: string;
+  rewardName: string;
+  partnerName: string | null;
+  emoji: string | null;
+  imageKey: string | null;
+  pointsSpent: number;
+  code: string;
+  expiresAt: string | null;
+  redeemedAt: string;
+}
+
+const DEMO_REDEEMED: RedeemedReward[] = [
+  {
+    id: "demo-redemption-1",
+    rewardName: "Takacycle T-Shirt",
+    partnerName: "Takacycle",
+    emoji: "👕",
+    imageKey: "tshirt",
+    pointsSpent: 2840,
+    code: "TKC-9F2K-44N1",
+    expiresAt: new Date(Date.now() + 2 * 86_400_000).toISOString(),
+    redeemedAt: new Date().toISOString(),
+  },
+  {
+    id: "demo-redemption-2",
+    rewardName: "₵20 MTN Airtime",
+    partnerName: "MTN",
+    emoji: "📶",
+    imageKey: "mtn",
+    pointsSpent: 2840,
+    code: "TKC-7H1M-88Q2",
+    expiresAt: new Date(Date.now() + 12 * 86_400_000).toISOString(),
+    redeemedAt: new Date(Date.now() - 9 * 86_400_000).toISOString(),
+  },
+];
+
+/** Redemptions with their reward info + single-use code (newest first). */
+export async function getRedeemedRewards(userId: string): Promise<RedeemedReward[]> {
+  if (isOfflineMode) return DEMO_REDEEMED;
+
+  const { data, error } = await supabase
+    .from("redemptions")
+    .select("id, points_spent, code, expires_at, created_at, rewards(name, partner_name, image_key)")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+
+  return (data ?? []).map((row) => {
+    const reward = Array.isArray(row.rewards) ? row.rewards[0] : row.rewards;
+    return {
+      id: row.id,
+      rewardName: reward?.name ?? "Reward",
+      partnerName: reward?.partner_name ?? null,
+      emoji: null,
+      imageKey: reward?.image_key ?? null,
+      pointsSpent: row.points_spent,
+      code: row.code ?? "—",
+      expiresAt: row.expires_at ?? null,
+      redeemedAt: row.created_at,
+    };
+  });
+}

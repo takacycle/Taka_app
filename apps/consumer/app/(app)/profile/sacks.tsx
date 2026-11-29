@@ -7,12 +7,12 @@
  */
 import React, { useCallback, useState } from "react";
 import { Alert, Pressable, ScrollView, Text, View } from "react-native";
-import { useFocusEffect } from "expo-router";
+import { useFocusEffect, router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "../../../lib/auth-context";
 import { colors } from "../../../lib/theme";
-import { listSacks, requestSacks, reportLostSack, type Sack, type SackStatus } from "../../../lib/sacks";
+import { listSacks, reportLostSack, DEPOSIT_PER_SACK, type Sack, type SackStatus } from "../../../lib/sacks";
 import { DEMO_PROFILE } from "../../../lib/profile";
 import { SackBagIcon } from "../../../components/ui/simple-icons";
 import { CenterHeader } from "../../../components/ui/center-header";
@@ -69,7 +69,6 @@ export default function MySacksScreen() {
   const { session } = useAuth();
   const insets = useSafeAreaInsets();
   const [sacks, setSacks] = useState<Sack[]>([]);
-  const [isRequesting, setIsRequesting] = useState(false);
 
   const userId = session?.user.id ?? DEMO_PROFILE.id;
 
@@ -81,27 +80,6 @@ export default function MySacksScreen() {
     }, [userId]),
   );
 
-  async function handleRequestMore() {
-    if (isRequesting) return;
-    setIsRequesting(true);
-    // Optimistic: append a pending sack immediately, then reconcile.
-    const optimistic: Sack = {
-      id: `temp-${Date.now()}`,
-      code: `SACK-${String(sacks.length + 1).padStart(3, "0")}`,
-      status: "pending",
-      assignedAt: new Date().toISOString(),
-    };
-    setSacks((prev) => [...prev, optimistic]);
-    try {
-      const updated = await requestSacks(userId, 1);
-      setSacks(updated);
-    } catch (err) {
-      setSacks((prev) => prev.filter((s) => s.id !== optimistic.id));
-      Alert.alert("Couldn't request sacks", err instanceof Error ? err.message : "Please try again.");
-    } finally {
-      setIsRequesting(false);
-    }
-  }
 
   function handleReportLost(sack: Sack) {
     Alert.alert(
@@ -163,14 +141,11 @@ export default function MySacksScreen() {
                 </View>
 
                 <Pressable
-                  onPress={() => void handleRequestMore()}
-                  disabled={isRequesting}
+                  onPress={() => router.push("/(app)/profile/request-sacks")}
                   className="w-full h-[42px] rounded-full bg-surface flex-row items-center justify-center gap-[10px] mt-[12px] active:opacity-80"
                 >
                   <Ionicons name="add" size={20} color={colors.textStrong} />
-                  <Text className="text-[15px] font-semibold text-strong">
-                    {isRequesting ? "Requesting…" : "Request more Sacks"}
-                  </Text>
+                  <Text className="text-[15px] font-semibold text-strong">Request more Sacks</Text>
                 </Pressable>
               </View>
             </View>
@@ -203,6 +178,17 @@ export default function MySacksScreen() {
                   <Text className="flex-1 text-[15px] text-body leading-[21px] mt-[3px]">{text}</Text>
                 </View>
               ))}
+            </View>
+          </PopIn>
+
+          {/* Deposit refund notice (Figma frame-sacks-x) */}
+          <PopIn delay={150}>
+            <View className="flex-row items-center gap-[8px] rounded-[12px] bg-surface px-[14px] py-[12px]">
+              <Ionicons name="information-circle-outline" size={16} color={colors.textMuted} />
+              <Text className="flex-1 text-[11px] font-medium uppercase leading-[15px] text-muted">
+                The ₵{DEPOSIT_PER_SACK} deposit is fully refundable when you return the sack in
+                usable condition. Payment is collected on delivery.
+              </Text>
             </View>
           </PopIn>
 

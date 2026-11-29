@@ -47,7 +47,7 @@ A user-centric mobile application that gamifies plastic waste collection with we
 
 ## Design system (single source of truth)
 - **Colors**: `apps/consumer/lib/tailwind-palette.js` — consumed BOTH by `lib/theme.ts` (`colors` object) and `tailwind.config.js` (semantic NativeWind classes). **No raw hex is allowed anywhere in app code** (enforced by `apps/consumer/scripts/color-sweep.mjs`, a re-runnable codemod).
-  - Key tokens: primary `#3EA35F` · primarySoft `#F0FFF5` · primaryDeep `#369655` · surface `#FFFFFF` · surfaceAlt `#FAFAFA` · ozone `#E5E5E5` · textStrong `#272727` · textBody `#515050` · textMuted `#868686` · warn `#FF8800`/`#FFCA90` · info `#2972FE`/`#E5EEFF` · danger `#DC2626`/`#FFEBEB` · gold `#FFA700`/`#FFF3DC` · lime `#F6FF00` · neon `#0DFF00` · scrim `#0C2A40`
+  - Key tokens: primary `#3EA35F` · primarySoft `#F0FFF5` · primaryDeep `#369655` · surface `#FFFFFF` · surfaceAlt `#FAFAFA` · ozone `#E5E5E5` · textStrong `#272727` · textBody `#515050` · textMuted `#868686` · warn `#FF8800`/`#FFCA90` · info `#2972FE`/`#E5EEFF` · danger `#DC2626`/`#FFEBEB` · gold `#FFA700`/`#FFF3DC` · lime `#F6FF00` · neon `#0DFF00` · chartTeal `#3FC9BE` · scrim `#0C2A40`
   - Classes: `bg-primary bg-primary-soft bg-surface bg-surface-alt text-strong text-body text-muted text-warn text-info text-danger border-ozone …`
 - **Spacing rhythm** (from renders): 20pt screen edge padding (`px-[20px]`), 12pt header padding, 16pt card padding, card radius 16, tiles radius 12, section gap 16
 - **Headers**: detail screens = `components/ui/center-header.tsx` (36pt circular back button + centered 18pt semibold title); tab screens = plain centered title, no back
@@ -55,6 +55,7 @@ A user-centric mobile application that gamifies plastic waste collection with we
 - **Buttons**: 42pt pill, radius 999, 10px label gap; **inputs**: 56pt min, 1.6pt ozone border, 12pt radius (`components/ui/text-field.tsx`)
 - **Emoji as assets**: 👑 🔥 🏆 ⭐ 📅 ♻️ 💰 🚀 🤝 are native emoji rendered as `<Text>` — no image files needed
 - Image assets extracted from Figma renders: `assets/challenges/plastic-free-april.jpg`, `assets/challenges/school-drive.jpg` (mirrored), `assets/rewards/{mtn,shoprite,tshirt,tote-bag}.png`
+- Impact math (lib/impact.ts): 1 bottle ≈ 25 g PET → bottles = kg ÷ 0.025; CO₂ avoided = kg × 2.0 — all derived from verified ledger weight only
 
 ## Every screen (all built; ✅ = rebuilt overnight to match renders)
 
@@ -98,6 +99,17 @@ A user-centric mobile application that gamifies plastic waste collection with we
 | Screen | File | Render |
 |---|---|---|
 | Challenge detail ✅ | `app/(app)/challenge/[id].tsx` | community-2.png — photo, participants, contribution bars, top contributors, join/share |
+| My Impact ✅ | `app/(app)/impact.tsx` | community-4.png — blue impact card (kg/bottles/CO₂), monthly bar chart (chartTeal token), UN SDG tiles, community tonnes banner, share. Reached from the Community tab's impact card chevron |
+
+### Sacks & verification extras ✅
+| Screen | File | Render |
+|---|---|---|
+| Request Sacks | `app/(app)/profile/request-sacks.tsx` | my-sacks-2/3.png — counter, ₵20 deposit math, delivery address + current location, notes, "Requested sent!" sheet |
+| Phone verification sheet | inside `app/(app)/profile/edit.tsx` | edit-profile-3.png — opened from the ✏️ on phone number |
+| Redeemed rewards view | inside `app/(app)/points-history.tsx` (Redeemed filter) | points-history-2.png — "My Redeemed Rewards", Active chip, dashed CODE boxes |
+| Verified agent badge | inside `components/pickup/agent-details-sheet.tsx` | frame-agent-x.png |
+| Deposit-refund notice | inside `app/(app)/profile/sacks.tsx` | frame-sacks-x.png |
+| Locked-achievement progress bar | inside `app/(app)/achievements.tsx` detail sheet | achievements-3.png |
 
 ### Flows (already existed, now fully wired)
 - Splash → Onboarding 01–03 → Get Started → Sign-in (phone + SMS OTP, drag-to-dismiss sheet) → Account Type → Sign-up → Pick Avatar → Collection Sack → Home

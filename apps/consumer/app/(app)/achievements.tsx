@@ -177,10 +177,25 @@ function DetailSheet({
               <Text className="text-[14px] font-semibold text-strong">{a.earnedAt}</Text>
             </View>
           ) : (
-            <View className="bg-surface-alt rounded-[12px] px-[16px] py-[14px] mt-[12px] flex-row items-center justify-between">
-              <Text className="text-[13px] font-semibold text-muted tracking-wide">LOCKED</Text>
-              <Text className="text-[14px] text-muted">{a.progressLabel ?? "Keep going"}</Text>
-            </View>
+            <>
+              {/* PROGRESS bar row (achievements-3 render) */}
+              <View className="mt-[16px]">
+                <View className="flex-row items-center justify-between">
+                  <Text className="text-[12px] font-medium tracking-widest text-muted">PROGRESS</Text>
+                  <Text className="text-[15px] font-semibold text-strong">{a.progressLabel ?? ""}</Text>
+                </View>
+                <View className="mt-[8px] h-[8px] overflow-hidden rounded-full bg-primary-soft">
+                  <View
+                    className="h-full rounded-full bg-primary"
+                    style={{ width: `${Math.round((a.progress ?? 0) * 100)}%` }}
+                  />
+                </View>
+              </View>
+              <View className="bg-surface-alt rounded-[12px] px-[16px] py-[14px] mt-[12px] flex-row items-center justify-between">
+                <Text className="text-[13px] font-semibold text-muted tracking-wide">LOCKED</Text>
+                <Text className="text-[14px] text-muted">Keep going</Text>
+              </View>
+            </>
           )}
         </View>
       </View>

@@ -25,11 +25,13 @@ export default function AppLayout() {
       {/* Profile suite */}
       <Stack.Screen name="profile/edit" />
       <Stack.Screen name="profile/sacks" />
+      <Stack.Screen name="profile/request-sacks" />
       <Stack.Screen name="profile/notification-prefs" />
       <Stack.Screen name="about" />
 
       {/* Community suite */}
       <Stack.Screen name="challenge/[id]" />
+      <Stack.Screen name="impact" />
 
       {/* Pickup suite */}
       <Stack.Screen name="pickup-completion" />

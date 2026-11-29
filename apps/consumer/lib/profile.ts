@@ -32,6 +32,7 @@ export interface MyProfile {
 
 export interface ProfilePatch {
   fullName?: string;
+  phone?: string;
   area?: string;
   landmarkNotes?: string;
   zoneId?: string;
@@ -115,6 +116,7 @@ export async function updateMyProfile(userId: string, patch: ProfilePatch): Prom
     const merged: MyProfile = {
       ...current,
       fullName: patch.fullName ?? current.fullName,
+      phone: patch.phone ?? current.phone,
       area: patch.area ?? current.area,
       landmarkNotes: patch.landmarkNotes ?? current.landmarkNotes,
       zoneId: patch.zoneId ?? current.zoneId,
@@ -129,6 +131,7 @@ export async function updateMyProfile(userId: string, patch: ProfilePatch): Prom
 
   const update: Record<string, string> = {};
   if (patch.fullName !== undefined) update.full_name = patch.fullName;
+  if (patch.phone !== undefined) update.phone = patch.phone;
   if (patch.area !== undefined) update.area = patch.area;
   if (patch.landmarkNotes !== undefined) update.landmark_notes = patch.landmarkNotes;
   if (patch.zoneId !== undefined) update.zone_id = patch.zoneId;

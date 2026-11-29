@@ -12,6 +12,9 @@ import { supabase, isOfflineMode } from "./supabase";
 
 export type SackStatus = "paid" | "pending" | "waived";
 
+/** Refundable deposit per sack, ₵ (Figma my-sacks-2: ₵20/sack, collected on delivery). */
+export const DEPOSIT_PER_SACK = 20;
+
 export interface Sack {
   id: string;
   code: string;

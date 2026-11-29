@@ -18,6 +18,7 @@ import {
 import { router, useFocusEffect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ActivityIndicator, Modal } from "react-native";
 import { useAuth } from "../../../lib/auth-context";
 import { colors } from "../../../lib/theme";
 import { getMyProfile, updateMyProfile, DEMO_PROFILE, type MyProfile } from "../../../lib/profile";
@@ -45,6 +46,9 @@ export default function EditProfileScreen() {
   const [seed, setSeed] = useState("ama");
   const [isSaving, setIsSaving] = useState(false);
   const [showSaved, setShowSaved] = useState(false);
+  const [phoneSheetOpen, setPhoneSheetOpen] = useState(false);
+  const [phoneDraft, setPhoneDraft] = useState("");
+  const [isSendingCode, setIsSendingCode] = useState(false);
 
   const userId = session?.user.id ?? DEMO_PROFILE.id;
 
@@ -142,8 +146,13 @@ export default function EditProfileScreen() {
                 </FieldRow>
 
                 <FieldRow label="PHONE NUMBER">
-                  <Text className="text-[16px] text-muted">{my?.phone || "—"}</Text>
-                  <Ionicons name="create-outline" size={16} color={colors.primary} />
+                  <Pressable
+                    onPress={() => setPhoneSheetOpen(true)}
+                    className="flex-row items-center gap-[6px] active:opacity-70"
+                  >
+                    <Text className="text-[16px] text-muted">{my?.phone || "—"}</Text>
+                    <Ionicons name="create-outline" size={16} color={colors.primary} />
+                  </Pressable>
                 </FieldRow>
 
                 <FieldRow label="ZONE">
@@ -205,6 +214,67 @@ export default function EditProfileScreen() {
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
+
+      {/* ---- Phone verification sheet (edit-profile-3) ---- */}
+      <Modal visible={phoneSheetOpen} transparent animationType="slide" onRequestClose={() => setPhoneSheetOpen(false)}>
+        <View className="flex-1 justify-end" style={{ backgroundColor: "rgba(12, 42, 64, 0.5)" }}>
+          <View className="rounded-t-[28px] bg-surface px-[24px] pb-[40px] pt-[10px]">
+            {/* drag handle + close */}
+            <View className="items-center">
+              <View className="h-[4px] w-[40px] rounded-full bg-ozone" />
+            </View>
+            <View className="absolute right-[16px] top-[16px]">
+              <Pressable
+                onPress={() => setPhoneSheetOpen(false)}
+                hitSlop={10}
+                className="h-[32px] w-[32px] items-center justify-center rounded-full bg-surface-alt"
+              >
+                <Ionicons name="close" size={18} color={colors.textStrong} />
+              </Pressable>
+            </View>
+
+            <View className="mt-[28px] h-[64px] w-[64px] items-center justify-center rounded-full bg-primary-soft">
+              <Ionicons name="phone-portrait-outline" size={26} color={colors.primary} />
+            </View>
+
+            <Text className="mt-[18px] text-[20px] font-semibold text-strong">Enter your phone number</Text>
+            <Text className="mt-[4px] text-[14px] text-muted">We will send you a code to verify.</Text>
+
+            <TextInput
+              value={phoneDraft}
+              onChangeText={setPhoneDraft}
+              placeholder="0241234567"
+              placeholderTextColor={colors.textMuted}
+              keyboardType="phone-pad"
+              className="mt-[20px] rounded-[12px] bg-surface-alt px-[16px] py-[16px] text-[16px] text-strong"
+            />
+
+            <Pressable
+              onPress={async () => {
+                setIsSendingCode(true);
+                // Demo mode: OTP lands instantly; live mode sends via signInWithOtp when SMS lands.
+                await new Promise((r) => setTimeout(r, 600));
+                await updateMyProfile(userId, { phone: phoneDraft.trim() });
+                const updated = await getMyProfile(userId);
+                setMy(updated);
+                setIsSendingCode(false);
+                setPhoneDraft("");
+                setPhoneSheetOpen(false);
+              }}
+              disabled={phoneDraft.trim().length < 9 || isSendingCode}
+              className={`mt-[24px] h-[48px] flex-row items-center justify-center rounded-full bg-primary ${
+                phoneDraft.trim().length < 9 || isSendingCode ? "opacity-60" : "active:opacity-85"
+              }`}
+            >
+              {isSendingCode ? (
+                <ActivityIndicator color={colors.surface} />
+              ) : (
+                <Text className="text-[16px] font-semibold text-surface">Send Verification Code</Text>
+              )}
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }

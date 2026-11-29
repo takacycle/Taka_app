@@ -34,6 +34,7 @@ const NAMES = {
   chipSuccessFg: "success-fg",
   chipDangerBg: "danger-soft",
   accentLime: "lime",
+  chartTeal: "chart-teal",
   progressNeon: "neon",
   bannerGoldBg: "gold-soft",
   bannerGoldFg: "gold",
