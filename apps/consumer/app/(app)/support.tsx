@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
-import { ScreenHeader } from "../../components/ui/screen-header";
+import { CenterHeader } from "../../components/ui/center-header";
 import { AppTextField } from "../../components/ui/text-field";
 import { useAuth } from "../../lib/auth-context";
 import { colors, spacing, layout, textField } from "../../lib/theme";
@@ -55,7 +55,7 @@ export default function SupportScreen() {
 
   return (
     <View style={styles.screen}>
-      <ScreenHeader title="Contact Support" />
+      <CenterHeader title="Support" />
 
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.card}>

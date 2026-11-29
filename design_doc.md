@@ -105,7 +105,7 @@ A user-centric mobile application that gamifies plastic waste collection with we
 | Screen | File | Render |
 |---|---|---|
 | Request Sacks | `app/(app)/profile/request-sacks.tsx` | my-sacks-2/3.png — counter, ₵20 deposit math, delivery address + current location, notes, "Requested sent!" sheet |
-| Phone verification sheet | inside `app/(app)/profile/edit.tsx` | edit-profile-3.png — opened from the ✏️ on phone number |
+| Phone verification sheet | inside `app/(app)/profile/edit.tsx` | edit-profile-3/4.png — pencil → phone sheet → OTP stage (6 boxes + resend + Verify) |
 | Redeemed rewards view | inside `app/(app)/points-history.tsx` (Redeemed filter) | points-history-2.png — "My Redeemed Rewards", Active chip, dashed CODE boxes |
 | Verified agent badge | inside `components/pickup/agent-details-sheet.tsx` | frame-agent-x.png |
 | Deposit-refund notice | inside `app/(app)/profile/sacks.tsx` | frame-sacks-x.png |

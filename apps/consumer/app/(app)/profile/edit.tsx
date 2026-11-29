@@ -25,6 +25,7 @@ import { getMyProfile, updateMyProfile, DEMO_PROFILE, type MyProfile } from "../
 import { getAvatarSeed, saveAvatarSeed } from "../../../lib/avatar-settings";
 import { Blobatar } from "../../../components/ui/blobatar";
 import { CenterHeader } from "../../../components/ui/center-header";
+import { OtpCodeInput } from "../../../components/ui/otp-input";
 import { PopIn } from "../../../components/ui/pop-in";
 
 function FieldRow({ label, children }: { label: string; children: React.ReactNode }) {
@@ -47,7 +48,9 @@ export default function EditProfileScreen() {
   const [isSaving, setIsSaving] = useState(false);
   const [showSaved, setShowSaved] = useState(false);
   const [phoneSheetOpen, setPhoneSheetOpen] = useState(false);
+  const [phoneStage, setPhoneStage] = useState<"phone" | "otp">("phone");
   const [phoneDraft, setPhoneDraft] = useState("");
+  const [otpDraft, setOtpDraft] = useState("");
   const [isSendingCode, setIsSendingCode] = useState(false);
 
   const userId = session?.user.id ?? DEMO_PROFILE.id;
@@ -215,7 +218,7 @@ export default function EditProfileScreen() {
         </ScrollView>
       </KeyboardAvoidingView>
 
-      {/* ---- Phone verification sheet (edit-profile-3) ---- */}
+      {/* ---- Phone verification sheet, two stages (edit-profile-3 / edit-profile-4) ---- */}
       <Modal visible={phoneSheetOpen} transparent animationType="slide" onRequestClose={() => setPhoneSheetOpen(false)}>
         <View className="flex-1 justify-end" style={{ backgroundColor: "rgba(12, 42, 64, 0.5)" }}>
           <View className="rounded-t-[28px] bg-surface px-[24px] pb-[40px] pt-[10px]">
@@ -225,7 +228,11 @@ export default function EditProfileScreen() {
             </View>
             <View className="absolute right-[16px] top-[16px]">
               <Pressable
-                onPress={() => setPhoneSheetOpen(false)}
+                onPress={() => {
+                  setPhoneSheetOpen(false);
+                  setPhoneStage("phone");
+                  setOtpDraft("");
+                }}
                 hitSlop={10}
                 className="h-[32px] w-[32px] items-center justify-center rounded-full bg-surface-alt"
               >
@@ -237,41 +244,82 @@ export default function EditProfileScreen() {
               <Ionicons name="phone-portrait-outline" size={26} color={colors.primary} />
             </View>
 
-            <Text className="mt-[18px] text-[20px] font-semibold text-strong">Enter your phone number</Text>
-            <Text className="mt-[4px] text-[14px] text-muted">We will send you a code to verify.</Text>
+            {phoneStage === "phone" ? (
+              <>
+                <Text className="mt-[18px] text-[20px] font-semibold text-strong">Enter your phone number</Text>
+                <Text className="mt-[4px] text-[14px] text-muted">We will send you a code to verify.</Text>
 
-            <TextInput
-              value={phoneDraft}
-              onChangeText={setPhoneDraft}
-              placeholder="0241234567"
-              placeholderTextColor={colors.textMuted}
-              keyboardType="phone-pad"
-              className="mt-[20px] rounded-[12px] bg-surface-alt px-[16px] py-[16px] text-[16px] text-strong"
-            />
+                <TextInput
+                  value={phoneDraft}
+                  onChangeText={setPhoneDraft}
+                  placeholder="0241234567"
+                  placeholderTextColor={colors.textMuted}
+                  keyboardType="phone-pad"
+                  className="mt-[20px] rounded-[12px] bg-surface-alt px-[16px] py-[16px] text-[16px] text-strong"
+                />
 
-            <Pressable
-              onPress={async () => {
-                setIsSendingCode(true);
-                // Demo mode: OTP lands instantly; live mode sends via signInWithOtp when SMS lands.
-                await new Promise((r) => setTimeout(r, 600));
-                await updateMyProfile(userId, { phone: phoneDraft.trim() });
-                const updated = await getMyProfile(userId);
-                setMy(updated);
-                setIsSendingCode(false);
-                setPhoneDraft("");
-                setPhoneSheetOpen(false);
-              }}
-              disabled={phoneDraft.trim().length < 9 || isSendingCode}
-              className={`mt-[24px] h-[48px] flex-row items-center justify-center rounded-full bg-primary ${
-                phoneDraft.trim().length < 9 || isSendingCode ? "opacity-60" : "active:opacity-85"
-              }`}
-            >
-              {isSendingCode ? (
-                <ActivityIndicator color={colors.surface} />
-              ) : (
-                <Text className="text-[16px] font-semibold text-surface">Send Verification Code</Text>
-              )}
-            </Pressable>
+                <Pressable
+                  onPress={async () => {
+                    setIsSendingCode(true);
+                    // Demo mode: OTP lands instantly; live mode sends via SMS when the backend lands.
+                    await new Promise((r) => setTimeout(r, 600));
+                    setIsSendingCode(false);
+                    setPhoneStage("otp");
+                  }}
+                  disabled={phoneDraft.trim().length < 9 || isSendingCode}
+                  className={`mt-[24px] h-[48px] flex-row items-center justify-center rounded-full bg-primary ${
+                    phoneDraft.trim().length < 9 || isSendingCode ? "opacity-60" : "active:opacity-85"
+                  }`}
+                >
+                  {isSendingCode ? (
+                    <ActivityIndicator color={colors.surface} />
+                  ) : (
+                    <Text className="text-[16px] font-semibold text-surface">Send Verification Code</Text>
+                  )}
+                </Pressable>
+              </>
+            ) : (
+              <>
+                <Text className="mt-[18px] text-[20px] font-semibold text-strong">Enter OTP Code</Text>
+                <Text className="mt-[4px] text-[14px] leading-[20px] text-muted">
+                  We've sent you a 6-digit code to +233 {phoneDraft.replace(/^0/, "").trim()}. Enter it below.
+                </Text>
+
+                <View className="mt-[20px]">
+                  <OtpCodeInput value={otpDraft} onChange={setOtpDraft} length={6} />
+                </View>
+
+                <Text className="mt-[16px] text-center text-[14px]">
+                  <Text className="font-medium text-primary">Resend code in </Text>
+                  <Text className="text-muted">0:59</Text>
+                </Text>
+
+                <Pressable
+                  onPress={async () => {
+                    setIsSendingCode(true);
+                    // Demo mode: any 6 digits verify; live mode verifies via Supabase OTP.
+                    await new Promise((r) => setTimeout(r, 600));
+                    await updateMyProfile(userId, { phone: phoneDraft.trim() });
+                    const updated = await getMyProfile(userId);
+                    setMy(updated);
+                    setIsSendingCode(false);
+                    setPhoneSheetOpen(false);
+                    setPhoneStage("phone");
+                    setOtpDraft("");
+                  }}
+                  disabled={otpDraft.length < 6 || isSendingCode}
+                  className={`mt-[20px] h-[48px] flex-row items-center justify-center rounded-full bg-primary ${
+                    otpDraft.length < 6 || isSendingCode ? "opacity-60" : "active:opacity-85"
+                  }`}
+                >
+                  {isSendingCode ? (
+                    <ActivityIndicator color={colors.surface} />
+                  ) : (
+                    <Text className="text-[16px] font-semibold text-surface">Verify</Text>
+                  )}
+                </Pressable>
+              </>
+            )}
           </View>
         </View>
       </Modal>
