@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import { colors } from "./../../lib/theme";
+import React, { useMemo, useState } from "react";
 import {
   View,
   Text,
@@ -10,53 +11,49 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons, Feather } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
+import { nextPickupDates } from "../../lib/dates";
 
-type DateOption = {
-  id: string;
-  day: string;
-  date: string;
-};
+/** Zone pickup days Tue & Fri → the next 5 real calendar options (24h notice). */
+const AVAILABLE_DATES = nextPickupDates([2, 5], 5).map((d, i) => ({
+  id: String(i + 1),
+  day: d.weekdayLabel.toUpperCase(),
+  date: String(d.dayOfMonth),
+  isoDate: d.isoDate,
+}));
 
-const AVAILABLE_DATES: DateOption[] = [
-  { id: "1", day: "TUE", date: "24" },
-  { id: "2", day: "FRI", date: "27" },
-  { id: "3", day: "TUE", date: "01" },
-  { id: "4", day: "FRI", date: "04" },
-  { id: "5", day: "TUE", date: "08" },
-];
-
-export default function RequestPickupScreen({
-  onBack,
-  onEditZone,
-  onUseCurrentLocation,
-  onNext,
-}: {
-  onBack?: () => void;
-  onEditZone?: () => void;
-  onUseCurrentLocation?: () => void;
-  onNext?: (payload: {
-    address: string;
-    selectedDateId: string;
-    notes: string;
-  }) => void;
-}) {
+export default function RequestPickupScreen() {
+  const router = useRouter();
   const [address, setAddress] = useState("House 14, Ring Rd East, Cape Coast");
-  const [selectedDateId, setSelectedDateId] = useState(AVAILABLE_DATES[0].id);
+  const [selectedDateId, setSelectedDateId] = useState(AVAILABLE_DATES[0]?.id ?? "1");
   const [notes, setNotes] = useState("");
 
+  const handleNext = () => {
+    const date = AVAILABLE_DATES.find((d) => d.id === selectedDateId) ?? AVAILABLE_DATES[0];
+    router.push({
+      pathname: "/request-pickup-step-2",
+      params: {
+        address,
+        dateLabel: date ? `${date.day}, ${date.date}` : "",
+        dateIso: date?.isoDate ?? "",
+        notes,
+      },
+    });
+  };
+
   return (
-    <SafeAreaView className="flex-1 bg-[#F9FAFB]" edges={["top", "bottom"]}>
+    <SafeAreaView className="flex-1 bg-surface-alt" edges={["top", "bottom"]}>
       {/* Header */}
       <View className="flex-row items-center justify-between bg-white px-5 pt-3 pb-4">
         <Pressable
-          onPress={onBack}
+          onPress={() => router.back()}
           hitSlop={12}
           className="w-8 h-8 items-start justify-center"
         >
-          <Ionicons name="chevron-back" size={24} color="#111827" />
+          <Ionicons name="chevron-back" size={24} color={colors.textStrong} />
         </Pressable>
 
-        <Text className="text-[18px] font-semibold text-[#111827]">
+        <Text className="text-[18px] font-semibold text-strong">
           Request Pickup
         </Text>
 
@@ -76,30 +73,30 @@ export default function RequestPickupScreen({
         >
           {/* Step Progress Card */}
           <View className="bg-white rounded-[14px] p-4 gap-3">
-            <Text className="text-[11px] font-semibold tracking-wider text-[#2E9E5B]">
+            <Text className="text-[11px] font-semibold tracking-wider text-primary">
               CONFIRM DETAILS
             </Text>
 
             <View className="flex-row items-center">
               {/* Step 1 (Active) */}
-              <View className="w-6 h-6 rounded-full bg-[#38A158] items-center justify-center">
+              <View className="w-6 h-6 rounded-full bg-primary items-center justify-center">
                 <Text className="text-[12px] font-semibold text-white">1</Text>
               </View>
 
-              <View className="flex-1 h-[2px] bg-[#E5E7EB] mx-2" />
+              <View className="flex-1 h-[2px] bg-ozone mx-2" />
 
               {/* Step 2 */}
-              <View className="w-6 h-6 rounded-full bg-[#F3F4F6] items-center justify-center">
-                <Text className="text-[12px] font-medium text-[#9CA3AF]">
+              <View className="w-6 h-6 rounded-full bg-surface-alt items-center justify-center">
+                <Text className="text-[12px] font-medium text-muted">
                   2
                 </Text>
               </View>
 
-              <View className="flex-1 h-[2px] bg-[#E5E7EB] mx-2" />
+              <View className="flex-1 h-[2px] bg-ozone mx-2" />
 
               {/* Step 3 */}
-              <View className="w-6 h-6 rounded-full bg-[#F3F4F6] items-center justify-center">
-                <Text className="text-[12px] font-medium text-[#9CA3AF]">
+              <View className="w-6 h-6 rounded-full bg-surface-alt items-center justify-center">
+                <Text className="text-[12px] font-medium text-muted">
                   3
                 </Text>
               </View>
@@ -109,30 +106,30 @@ export default function RequestPickupScreen({
           {/* Your Zone Card */}
           <View className="bg-white rounded-[14px] p-4 gap-3">
             <View className="flex-row items-center gap-1.5">
-              <Ionicons name="map-outline" size={14} color="#9CA3AF" />
-              <Text className="text-[11px] font-semibold tracking-wider text-[#9CA3AF]">
+              <Ionicons name="map-outline" size={14} color={colors.textMuted} />
+              <Text className="text-[11px] font-semibold tracking-wider text-muted">
                 YOUR ZONE
               </Text>
             </View>
 
             <View className="flex-row items-center justify-between gap-2">
-              <Text className="text-[15px] font-semibold text-[#111827] flex-1">
+              <Text className="text-[15px] font-semibold text-strong flex-1">
                 Zone 1, Ring Rd East
               </Text>
 
               <Pressable
-                onPress={onEditZone}
-                className="flex-row items-center bg-[#EAF7EE] px-3 py-1.5 rounded-full gap-1 active:opacity-80"
+                onPress={() => router.push("/(app)/select-zone")}
+                className="flex-row items-center bg-primary-soft px-3 py-1.5 rounded-full gap-1 active:opacity-80"
               >
-                <Feather name="edit-2" size={12} color="#2E9E5B" />
-                <Text className="text-[12px] font-medium text-[#2E9E5B]">
+                <Feather name="edit-2" size={12} color={colors.primary} />
+                <Text className="text-[12px] font-medium text-primary">
                   Edit
                 </Text>
               </Pressable>
             </View>
 
-            <View className="bg-[#FAFAFA] rounded-[8px] px-3 py-2">
-              <Text className="text-[11px] text-[#6B7280]">
+            <View className="bg-surface-alt rounded-[8px] px-3 py-2">
+              <Text className="text-[11px] text-body">
                 PICKUPS: Tuesday & Friday
               </Text>
             </View>
@@ -141,8 +138,8 @@ export default function RequestPickupScreen({
           {/* Pickup Address Card */}
           <View className="bg-white rounded-[14px] p-4 gap-3">
             <View className="flex-row items-center gap-1.5">
-              <Ionicons name="location-outline" size={14} color="#9CA3AF" />
-              <Text className="text-[11px] font-semibold tracking-wider text-[#9CA3AF]">
+              <Ionicons name="location-outline" size={14} color={colors.textMuted} />
+              <Text className="text-[11px] font-semibold tracking-wider text-muted">
                 PICKUP ADDRESS
               </Text>
             </View>
@@ -151,16 +148,25 @@ export default function RequestPickupScreen({
               value={address}
               onChangeText={setAddress}
               placeholder="Enter your pickup address"
-              placeholderTextColor="#9CA3AF"
-              className="bg-[#FAFAFA] border border-[#F0F0F0] rounded-[10px] px-3.5 py-3 text-[14px] text-[#111827]"
+              placeholderTextColor={colors.textMuted}
+              className="bg-surface-alt border border-surface-alt rounded-[10px] px-3.5 py-3 text-[14px] text-strong"
             />
 
             <Pressable
-              onPress={onUseCurrentLocation}
+              onPress={async () => {
+                const { getCurrentCoordinates } = await import("../../lib/location");
+                const result = await getCurrentCoordinates();
+                if (result.coords) {
+                  setAddress(`${result.coords.lat.toFixed(5)}, ${result.coords.lng.toFixed(5)}`);
+                } else if (result.error) {
+                  const warning = result.error;
+                  setNotes((n) => n || warning);
+                }
+              }}
               className="flex-row items-center gap-1.5 self-start active:opacity-75"
             >
-              <Ionicons name="locate-outline" size={15} color="#2E9E5B" />
-              <Text className="text-[12px] font-medium text-[#2E9E5B]">
+              <Ionicons name="locate-outline" size={15} color={colors.primary} />
+              <Text className="text-[12px] font-medium text-primary">
                 Use Current Location
               </Text>
             </Pressable>
@@ -170,13 +176,13 @@ export default function RequestPickupScreen({
           <View className="bg-white rounded-[14px] p-4 gap-3">
             <View className="flex-row items-center justify-between">
               <View className="flex-row items-center gap-1.5">
-                <Ionicons name="calendar-outline" size={14} color="#9CA3AF" />
-                <Text className="text-[11px] font-semibold tracking-wider text-[#9CA3AF]">
+                <Ionicons name="calendar-outline" size={14} color={colors.textMuted} />
+                <Text className="text-[11px] font-semibold tracking-wider text-muted">
                   SELECT DATE
                 </Text>
               </View>
 
-              <Text className="text-[10px] font-medium text-[#9CA3AF]">
+              <Text className="text-[10px] font-medium text-muted">
                 MIN. 24H NOTICE
               </Text>
             </View>
@@ -191,20 +197,20 @@ export default function RequestPickupScreen({
                     onPress={() => setSelectedDateId(item.id)}
                     className={`flex-1 items-center justify-center py-2.5 rounded-[12px] ${
                       isSelected
-                        ? "bg-[#38A158]"
-                        : "bg-[#FAFAFA] border border-[#F0F0F0]"
+                        ? "bg-primary"
+                        : "bg-surface-alt border border-surface-alt"
                     }`}
                   >
                     <Text
                       className={`text-[10px] font-medium mb-0.5 ${
-                        isSelected ? "text-white/90" : "text-[#9CA3AF]"
+                        isSelected ? "text-white/90" : "text-muted"
                       }`}
                     >
                       {item.day}
                     </Text>
                     <Text
                       className={`text-[16px] font-semibold ${
-                        isSelected ? "text-white" : "text-[#111827]"
+                        isSelected ? "text-white" : "text-strong"
                       }`}
                     >
                       {item.date}
@@ -218,9 +224,9 @@ export default function RequestPickupScreen({
               <Ionicons
                 name="information-circle-outline"
                 size={13}
-                color="#9CA3AF"
+                color={colors.textMuted}
               />
-              <Text className="text-[10px] text-[#9CA3AF] flex-1">
+              <Text className="text-[10px] text-muted flex-1">
                 ONLY YOUR ZONE&apos;S PICKUP DAYS ARE AVAILABLE
               </Text>
             </View>
@@ -232,9 +238,9 @@ export default function RequestPickupScreen({
               <Ionicons
                 name="document-text-outline"
                 size={14}
-                color="#9CA3AF"
+                color={colors.textMuted}
               />
-              <Text className="text-[11px] font-semibold tracking-wider text-[#9CA3AF]">
+              <Text className="text-[11px] font-semibold tracking-wider text-muted">
                 NOTES FOR AGENT (OPTIONAL)
               </Text>
             </View>
@@ -243,23 +249,23 @@ export default function RequestPickupScreen({
               value={notes}
               onChangeText={setNotes}
               placeholder="Give your agent further info..."
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor={colors.textMuted}
               multiline
               numberOfLines={4}
               textAlignVertical="top"
-              className="bg-[#FAFAFA] border border-[#F0F0F0] rounded-[10px] px-3.5 py-3 text-[14px] text-[#111827] min-h-[96px]"
+              className="bg-surface-alt border border-surface-alt rounded-[10px] px-3.5 py-3 text-[14px] text-strong min-h-[96px]"
             />
           </View>
         </ScrollView>
 
         {/* Bottom CTA */}
-        <View className="px-[20px] pt-2 pb-4 bg-[#F9FAFB]">
+        <View className="px-[20px] pt-2 pb-4 bg-surface-alt">
           <Pressable
-            onPress={() => onNext?.({ address, selectedDateId, notes })}
-            className="flex-row items-center justify-center bg-[#38A158] h-[50px] rounded-full gap-1.5 active:opacity-85"
+            onPress={handleNext}
+            className="flex-row items-center justify-center bg-primary h-[50px] rounded-full gap-1.5 active:opacity-85"
           >
             <Text className="text-[15px] font-semibold text-white">Next</Text>
-            <Ionicons name="chevron-forward" size={18} color="#FFFFFF" />
+            <Ionicons name="chevron-forward" size={18} color={colors.surface} />
           </Pressable>
         </View>
       </KeyboardAvoidingView>

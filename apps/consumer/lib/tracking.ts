@@ -11,6 +11,16 @@ export interface AgentTrackingInfo {
 // SECURITY DEFINER function that only returns the agent assigned to a pickup the
 // caller actually owns (see the tracking-rpc migration).
 export async function getPickupAgentLocation(pickupId: string): Promise<AgentTrackingInfo | null> {
+  // Front-end-only demo mode: Kwesi circles near the pickup (Cape Coast).
+  if (!process.env.EXPO_PUBLIC_SUPABASE_URL || !process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
+    return {
+      fullName: "Kwesi Owusu",
+      lat: 5.1315 + Math.sin(Date.now() / 60_000) * 0.004,
+      lng: -1.2795 + Math.cos(Date.now() / 60_000) * 0.004,
+      locationUpdatedAt: new Date().toISOString(),
+    };
+  }
+
   const { data, error } = await supabase.rpc("get_pickup_agent_location", { p_pickup_id: pickupId });
   if (error) throw error;
 

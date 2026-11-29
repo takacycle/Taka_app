@@ -23,6 +23,7 @@ export function PickupMap({ region, destination, agent }: PickupMapProps) {
           coordinate={{ latitude: agent.lat, longitude: agent.lng }}
           title={agent.fullName}
           description="Your agent"
+          pinColor={colors.statusInfo}
         />
       )}
     </MapView>

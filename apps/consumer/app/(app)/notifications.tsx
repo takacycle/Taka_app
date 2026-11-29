@@ -1,161 +1,102 @@
-import React, { useState } from "react";
-import { View, Text, Pressable, ScrollView } from "react-native";
+/**
+ * Notifications page (Figma: notifications.png — design-exports/v11).
+ * Read-state lives in lib/notifications (same store as the home bell dot),
+ * so marking read here clears the bell badge in the same tick.
+ */
+import React, { useCallback, useState } from "react";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import { router, useFocusEffect } from "expo-router";
+import { colors } from "../../lib/theme";
+import {
+  getNotifs, markAllRead, markRead, subscribeNotifs,
+  KIND_STYLE, type Notif,
+} from "../../lib/notifications";
 
-type NotificationItem = {
-  id: string;
-  title: string;
-  description: string;
-  time: string;
-  type: "location" | "pickup" | "challenge";
-  unread: boolean;
-};
+type NotifRow = Notif & { unread: boolean };
 
-const INITIAL_NOTIFICATIONS: NotificationItem[] = [
-  {
-    id: "1",
-    title: "The rider is at your location",
-    description: "The rider, Kofi Manu, is here to pick up your plastic waste",
-    time: "2 min ago",
-    type: "location",
-    unread: true,
-  },
-  {
-    id: "2",
-    title: "Pick up completed",
-    description: "Your pick up has been successfully completed",
-    time: "10 min ago",
-    type: "pickup",
-    unread: true,
-  },
-  {
-    id: "3",
-    title: "Join the new challenge",
-    description:
-      "There's a new challenge near you. Join to compete and save the earth.",
-    time: "2 hr ago",
-    type: "challenge",
-    unread: false,
-  },
-];
+export default function NotificationsScreen() {
+  const [notifications, setNotifications] = useState<NotifRow[]>([]);
 
-export default function NotificationsScreen({
-  onBack,
-}: {
-  onBack?: () => void;
-}) {
-  const [notifications, setNotifications] = useState<NotificationItem[]>(
-    INITIAL_NOTIFICATIONS
+  const refresh = useCallback(() => {
+    void getNotifs().then(setNotifications);
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      refresh();
+      return subscribeNotifs(refresh);
+    }, [refresh]),
   );
 
-  const handleMarkAllRead = () => {
-    setNotifications((prev) =>
-      prev.map((item) => ({ ...item, unread: false }))
-    );
-  };
-
-  const renderIcon = (type: NotificationItem["type"]) => {
-    switch (type) {
-      case "location":
-        return (
-          <View className="w-11 h-11 rounded-full bg-[#EAF7EE] items-center justify-center">
-            <Ionicons name="location-outline" size={22} color="#2E9E5B" />
-          </View>
-        );
-      case "pickup":
-        return (
-          <View className="w-11 h-11 rounded-full bg-[#FFF3E6] items-center justify-center">
-            <MaterialCommunityIcons
-              name="truck-outline"
-              size={22}
-              color="#E68A2E"
-            />
-          </View>
-        );
-      case "challenge":
-        return (
-          <View className="w-11 h-11 rounded-full bg-[#EAF7EE] items-center justify-center">
-            <Ionicons name="people-outline" size={22} color="#2E9E5B" />
-          </View>
-        );
-    }
-  };
+  const handleMarkAllRead = () => void markAllRead();
 
   return (
-    <SafeAreaView className="flex-1 bg-white" edges={["top"]}>
-      {/* Header */}
+    <SafeAreaView className="flex-1 bg-surface" edges={["top"]}>
+      {/* Header: back circle + centered title + green "Mark all read" */}
       <View className="flex-row items-center justify-between px-[12px] pt-3 pb-5">
         <Pressable
           onPress={() => router.back()}
           hitSlop={12}
-          className="w-8 h-8 items-start justify-center"
+          className="w-[36px] h-[36px] items-center justify-center rounded-full bg-surface-alt"
         >
-          <Ionicons name="chevron-back" size={24} color="#111827" />
+          <Ionicons name="chevron-back" size={20} color={colors.textStrong} />
         </Pressable>
 
-        <Text className="text-[18px] font-semibold text-[#111827]">
-          Notifications
-        </Text>
+        <Text className="text-[18px] font-semibold text-strong">Notifications</Text>
 
         <Pressable onPress={handleMarkAllRead} hitSlop={8}>
-          <Text className="text-[13px] font-medium text-[#2E9E5B]">
-            Mark all read
-          </Text>
+          <Text className="text-[13px] font-medium text-primary">Mark all read</Text>
         </Pressable>
       </View>
 
-      {/* Notification List (Left/Right 20px, Vertical Gap 14px) */}
+      {/* Feed: unread cards get the surface-alt fill, hairline dividers between */}
       <ScrollView
         className="flex-1"
-        contentContainerClassName="px-[20px] pb-8 gap-[14px]"
+        contentContainerClassName="px-[20px] pb-8"
         showsVerticalScrollIndicator={false}
       >
-        {notifications.map((item, index) => (
-          <View key={item.id} className="gap-[14px]">
-            {/* Card: Padding 10px, Radius 14px, Fill #FAFAFA when unread */}
-            <Pressable
-              onPress={() =>
-                setNotifications((prev) =>
-                  prev.map((n) =>
-                    n.id === item.id ? { ...n, unread: false } : n
-                  )
-                )
-              }
-              className={`flex-row items-start p-[10px] rounded-[14px] gap-3 ${
-                item.unread ? "bg-[#FAFAFA]" : "bg-white"
-              }`}
-            >
-              {/* Left Icon */}
-              {renderIcon(item.type)}
-
-              {/* Right Content: flex-1 is required so text wraps instead of overflowing */}
-              <View className="flex-1 gap-1">
-                <View className="flex-row items-center justify-between gap-2">
-                  <Text
-                    className="flex-1 text-[14px] font-semibold text-[#111827]"
-                    numberOfLines={1}
-                  >
-                    {item.title}
-                  </Text>
-                  <Text className="text-[11px] text-[#9CA3AF]">
-                    {item.time}
-                  </Text>
+        {notifications.length === 0 && (
+          <Text className="mt-10 text-center text-[13px] text-muted">
+            You're all caught up.
+          </Text>
+        )}
+        {notifications.map((item, index) => {
+          const style = KIND_STYLE[item.kind];
+          const Icon = style.Icon;
+          return (
+            <View key={item.id} className="gap-[14px]">
+              <Pressable
+                onPress={() => void markRead(item.id)}
+                className={`flex-row items-start p-[10px] rounded-[14px] gap-3 ${
+                  item.unread ? "bg-surface-alt" : "bg-surface"
+                }`}
+              >
+                <View
+                  className="w-[44px] h-[44px] rounded-full items-center justify-center"
+                  style={{ backgroundColor: style.bg }}
+                >
+                  <Icon color={style.fg} size={22} />
                 </View>
 
-                <Text className="text-[13px] leading-[18px] text-[#6B7280]">
-                  {item.description}
-                </Text>
-              </View>
-            </Pressable>
+                <View className="flex-1 gap-1">
+                  <View className="flex-row items-center justify-between gap-2">
+                    <Text className="flex-1 text-[15px] font-semibold text-strong" numberOfLines={1}>
+                      {item.title}
+                    </Text>
+                    <Text className="text-[11px] text-muted">{item.time}</Text>
+                  </View>
+                  <Text className="text-[13px] leading-[18px] text-body">{item.body}</Text>
+                </View>
+              </Pressable>
 
-            {/* Divider Line (Line 19 / Line 20 from Figma) */}
-            {index < notifications.length - 1 && (
-              <View className="h-[1px] bg-[#F0F0F0] w-full" />
-            )}
-          </View>
-        ))}
+              {index < notifications.length - 1 && (
+                <View className="h-[1px] bg-surface-alt w-full" />
+              )}
+            </View>
+          );
+        })}
       </ScrollView>
     </SafeAreaView>
   );

@@ -1,17 +1,16 @@
 /**
  * App tabs in the exact Figma bottom-nav order: Home, Pickups, Points,
- * Community, Profile — the floating SpringTabBar carries the Kola-style
- * spring. Detail flows (request pickup, tracking, support) live in the
- * surrounding (app) Stack above these tabs.
+ * Community, Profile — the v1.1 flat white TabBar (filled green glyph +
+ * green label when active). Detail flows (request pickup, tracking,
+ * support) live in the surrounding (app) Stack above these tabs.
  *
  * Labels + exact Figma icons come from the "Bottom Nav" component set
  * (components/ui/nav-icons.tsx): outline glyph inactive, filled glyph
  * active, tinted with theme tokens.
  */
 import { Tabs } from "expo-router";
-import { useWindowDimensions } from "react-native";
 import type { ComponentType } from "react";
-import { SpringTabBar, type SpringTabItem } from "../../../components/ui/spring-tab-bar";
+import { FlatTabBar, type FlatTabItem } from "../../../components/ui/tab-bar";
 import {
   HomeFill, HomeOutline,
   PickupsFill, PickupsOutline,
@@ -48,29 +47,30 @@ interface AppTabBarProps {
 }
 
 function AppTabBar(props: AppTabBarProps) {
-  const { width: windowWidth } = useWindowDimensions();
-  const items: SpringTabItem[] = props.state.routes.map((route, i) => {
+  const items: FlatTabItem[] = props.state.routes.map((route, i) => {
     const meta = TAB_META[route.name];
     const focused = props.state.index === i;
     const Icon = focused ? (meta?.Fill ?? null) : (meta?.Outline ?? null);
     return {
-      name: route.name,
+      key: route.name,
       label: meta?.label ?? route.name,
       icon: Icon ? (
-        <Icon color={focused ? colors.primary : colors.textMuted} size={26} />
+        <Icon color={focused ? colors.primary : colors.textMuted} size={24} />
       ) : undefined,
+      focused,
       onPress: () => {
         const event = props.emitter.emit({
           type: "tabPress",
           target: route.key,
           canPreventDefault: true,
-        }) as { defaultPrevented?: boolean } | undefined;        if (!focused && !event?.defaultPrevented) {
+        }) as { defaultPrevented?: boolean } | undefined;
+        if (!focused && !event?.defaultPrevented) {
           props.navigateToTab(route.key);
         }
       },
     };
   });
-  return <SpringTabBar items={items} activeIndex={props.state.index} barWidth={windowWidth - 24} />;
+  return <FlatTabBar items={items} />;
 }
 
 

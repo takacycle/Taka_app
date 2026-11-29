@@ -1,117 +1,109 @@
-import React, { useState } from "react";
-import { View, Text, Pressable, ScrollView } from "react-native";
+/**
+ * My Pickups tab (Figma: pickups.png — design-exports/v11/pickups.png).
+ * Filter pills (Scheduled / In Transit / Completed / Cancelled) over the
+ * real pickups list from lib/my-pickups (demo data flows in offline mode).
+ * Card tap → tracking; Request pill → request flow.
+ */
+import { useCallback, useState } from "react";
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons, Feather } from "@expo/vector-icons";
+import { router, useFocusEffect } from "expo-router";
+import type { PickupStatus } from "@takacycle/types";
+import { colors } from "../../../lib/theme";
+import { listMyPickups, type MyPickup } from "../../../lib/my-pickups";
 
-type PickupStatus = "Scheduled" | "In Transit" | "Completed" | "Cancelled";
+type FilterTab = "Scheduled" | "In Transit" | "Completed" | "Cancelled";
 
-type PickupItem = {
-  id: string;
-  code: string;
-  date: string;
-  time: string;
-  location: string;
-  status: PickupStatus;
-  badgeLabel: string;
+const TABS: FilterTab[] = ["Scheduled", "In Transit", "Completed", "Cancelled"];
+
+const FILTER_OF_STATUS: Record<PickupStatus, FilterTab> = {
+  requested: "Scheduled",
+  assigned: "In Transit",
+  en_route: "In Transit",
+  completed: "Completed",
+  verified: "Completed",
+  flagged: "Cancelled",
+  cancelled: "Cancelled",
 };
 
-const TABS: PickupStatus[] = [
-  "Scheduled",
-  "In Transit",
-  "Completed",
-  "Cancelled",
-];
-
-const INITIAL_PICKUPS: PickupItem[] = [
-  {
-    id: "1",
-    code: "PKP-2841",
-    date: "Tue, 14 Jul",
-    time: "10:30 AM",
-    location: "Kakumdo Estate, Blk 21",
-    status: "Scheduled",
-    badgeLabel: "Schedule",
-  },
-];
-
-const STATUS_STYLES: Record<
-  PickupStatus,
-  { bg: string; dot: string; text: string }
-> = {
-  Scheduled: {
-    bg: "bg-[#EFF6FF]",
-    dot: "bg-[#3B82F6]",
-    text: "text-[#3B82F6]",
-  },
-  "In Transit": {
-    bg: "bg-[#FFF7ED]",
-    dot: "bg-[#F97316]",
-    text: "text-[#F97316]",
-  },
-  Completed: {
-    bg: "bg-[#ECFDF5]",
-    dot: "bg-[#2E9E5B]",
-    text: "text-[#2E9E5B]",
-  },
-  Cancelled: {
-    bg: "bg-[#FEF2F2]",
-    dot: "bg-[#EF4444]",
-    text: "text-[#EF4444]",
-  },
+const CHIP_OF_FILTER: Record<FilterTab, { label: string; bg: string; dot: string; text: string }> = {
+  Scheduled: { label: "Schedule", bg: "bg-info-soft", dot: "bg-info", text: "text-info" },
+  "In Transit": { label: "In Transit", bg: "bg-warn-soft", dot: "bg-warn", text: "text-warn" },
+  Completed: { label: "Completed", bg: "bg-success-soft", dot: "bg-primary", text: "text-primary" },
+  Cancelled: { label: "Cancelled", bg: "bg-danger-soft", dot: "bg-danger", text: "text-danger" },
 };
 
-export default function PickupsScreen({
-  onRequestPickup,
-  onSelectPickup,
-}: {
-  onRequestPickup?: () => void;
-  onSelectPickup?: (pickup: PickupItem) => void;
-}) {
-  const [activeTab, setActiveTab] = useState<PickupStatus>("Scheduled");
+function formatDate(iso: string | null): string {
+  if (!iso) return "Awaiting schedule";
+  return new Date(iso).toLocaleDateString("en-US", { weekday: "short", day: "numeric", month: "short" });
+}
 
-  const filteredPickups = INITIAL_PICKUPS.filter(
-    (item) => item.status === activeTab
+function formatTime(iso: string | null): string {
+  if (!iso) return "—";
+  return new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+}
+
+export default function PickupsScreen() {
+  const [activeTab, setActiveTab] = useState<FilterTab>("Scheduled");
+  const [pickups, setPickups] = useState<MyPickup[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      setIsLoading(true);
+      (async () => {
+        try {
+          // user id is irrelevant in demo mode; real mode uses the session
+          const rows = await listMyPickups("me");
+          if (active) setPickups(rows);
+        } finally {
+          if (active) setIsLoading(false);
+        }
+      })();
+      return () => {
+        active = false;
+      };
+    }, []),
   );
 
+  const filteredPickups = pickups.filter((p) => FILTER_OF_STATUS[p.status] === activeTab);
+
   return (
-    <SafeAreaView className="flex-1 bg-[#F9FAFB]" edges={["top"]}>
-      {/* Top Header */}
-      <View className="bg-white pt-3 pb-4 items-center justify-center">
-        <Text className="text-[18px] font-semibold text-[#111827]">
-          My Pickups
-        </Text>
+    <SafeAreaView className="flex-1 bg-surface-alt" edges={["top"]}>
+      {/* Centered title header */}
+      <View className="bg-surface pt-3 pb-4 items-center justify-center">
+        <Text className="text-[18px] font-semibold text-strong">My Pickups</Text>
       </View>
 
-      {/* Main Content */}
       <ScrollView
         className="flex-1"
-        contentContainerClassName="pt-4 pb-10"
+        contentContainerClassName="pt-4 pb-[120px]"
         showsVerticalScrollIndicator={false}
       >
-        {/* Sub-header Row (Left/Right 20px) */}
+        {/* Sub-header row */}
         <View className="flex-row items-center justify-between px-[20px] mb-4">
-          <Text className="text-[15px] font-medium text-[#111827]">
-            Your Takacycle Pickups
-          </Text>
+          <Text className="text-[17px] font-bold text-strong">Your Takacycle Pickups</Text>
 
           <Pressable
-            onPress={onRequestPickup}
-            className="flex-row items-center bg-[#38A158] h-[32px] px-4 rounded-full gap-1.5 active:opacity-85"
+            onPress={() => router.push("/(app)/request-pickup")}
+            className="flex-row items-center bg-primary h-[36px] px-[16px] rounded-full gap-[6px] active:opacity-85"
           >
-            <Ionicons name="add" size={18} color="#FFFFFF" />
-            <Text className="text-[13px] font-semibold text-white">
+            <Ionicons name="add" size={16} color={colors.surface} />
+            <Text className="text-[13px] font-semibold" style={{ color: colors.surface }}>
               Request
             </Text>
           </Pressable>
         </View>
 
-        {/* Filter Tabs (Horizontal Scroll so it never clips on smaller screens) */}
+        {/* Filter pills */}
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
           contentContainerClassName="px-[20px] mb-5"
         >
-          <View className="flex-row items-center bg-white rounded-[26px] p-[6px] gap-[1px]">
+          <View className="flex-row items-center bg-surface rounded-[26px] p-[6px]">
             {TABS.map((tab) => {
               const isActive = activeTab === tab;
               return (
@@ -119,14 +111,12 @@ export default function PickupsScreen({
                   key={tab}
                   onPress={() => setActiveTab(tab)}
                   className={`rounded-[26px] py-[6px] px-[16px] ${
-                    isActive ? "bg-[#F8FAFC]" : "bg-transparent"
+                    isActive ? "bg-surface-alt" : "bg-transparent"
                   }`}
                 >
                   <Text
                     className={`text-[13px] ${
-                      isActive
-                        ? "font-semibold text-[#2E9E5B]"
-                        : "font-medium text-[#4B5563]"
+                      isActive ? "font-semibold text-primary" : "font-medium text-body"
                     }`}
                   >
                     {tab}
@@ -137,77 +127,62 @@ export default function PickupsScreen({
           </View>
         </ScrollView>
 
-        {/* Pickup Cards List */}
-        <View className="px-[20px] gap-4">
-          {filteredPickups.length > 0 ? (
-            filteredPickups.map((item) => {
-              const badge = STATUS_STYLES[item.status];
-              return (
-                <Pressable
-                  key={item.id}
-                  onPress={() => onSelectPickup?.(item)}
-                  className="bg-white rounded-[14px] p-[16px] gap-[14px]"
-                >
-                  {/* Top Row: Icon + Code/Date + Status Pill */}
-                  <View className="flex-row items-center justify-between gap-2">
-                    <View className="flex-row items-center gap-3 flex-1">
-                      <View className="w-[50px] h-[50px] rounded-full bg-[#EAF7EE] items-center justify-center">
-                        <Feather name="box" size={22} color="#2E9E5B" />
+        {isLoading ? (
+          <ActivityIndicator color={colors.primary} style={{ marginTop: 32 }} />
+        ) : (
+          <View className="px-[20px] gap-4">
+            {filteredPickups.length > 0 ? (
+              filteredPickups.map((item) => {
+                const chip = CHIP_OF_FILTER[FILTER_OF_STATUS[item.status]];
+                return (
+                  <Pressable
+                    key={item.id}
+                    onPress={() => router.push(`/pickup/${item.id}/track`)}
+                    className="bg-surface rounded-[16px] p-[16px] gap-[14px] active:opacity-85"
+                  >
+                    {/* Top row: icon + code/date + status chip */}
+                    <View className="flex-row items-center justify-between gap-2">
+                      <View className="flex-row items-center gap-3 flex-1">
+                        <View className="w-[50px] h-[50px] rounded-full bg-primary-soft items-center justify-center">
+                          <Feather name="box" size={22} color={colors.primary} />
+                        </View>
+                        <View className="flex-1 gap-1">
+                          <Text className="text-[16px] font-semibold text-strong">{item.code}</Text>
+                          <Text className="text-[12px] text-body">
+                            {formatDate(item.scheduledAt)} • {formatTime(item.scheduledAt)}
+                          </Text>
+                        </View>
                       </View>
 
-                      <View className="flex-1 gap-1">
-                        <Text className="text-[16px] font-semibold text-[#111827]">
-                          {item.code}
-                        </Text>
-                        <Text className="text-[12px] text-[#6B7280]">
-                          {item.date}  •  {item.time}
-                        </Text>
+                      <View className={`flex-row items-center px-3 py-1.5 rounded-full gap-[6px] ${chip.bg}`}>
+                        <View className={`w-[6px] h-[6px] rounded-full ${chip.dot}`} />
+                        <Text className={`text-[12px] font-medium ${chip.text}`}>{chip.label}</Text>
                       </View>
                     </View>
 
-                    {/* Status Badge */}
-                    <View
-                      className={`flex-row items-center px-3 py-1.5 rounded-full gap-1.5 ${badge.bg}`}
-                    >
-                      <View className={`w-1.5 h-1.5 rounded-full ${badge.dot}`} />
-                      <Text className={`text-[12px] font-medium ${badge.text}`}>
-                        {item.badgeLabel}
-                      </Text>
+                    {/* Address pill */}
+                    <View className="flex-row items-center justify-between bg-surface-alt rounded-[30px] py-[10px] px-[12px]">
+                      <View className="flex-row items-center gap-2 flex-1">
+                        <Ionicons name="location-outline" size={16} color={colors.primary} />
+                        <Text className="text-[13px] text-body flex-1" numberOfLines={1}>
+                          {item.addressText}
+                        </Text>
+                      </View>
+                      <Ionicons name="chevron-forward" size={16} color={colors.primary} />
                     </View>
-                  </View>
-
-                  {/* Bottom Location Pill (Radius 30px, Padding 8px 10px, Fill #FAFAFA) */}
-                  <View className="flex-row items-center justify-between bg-[#FAFAFA] rounded-[30px] py-[8px] px-[10px]">
-                    <View className="flex-row items-center gap-2 flex-1">
-                      <Ionicons
-                        name="location-outline"
-                        size={16}
-                        color="#2E9E5B"
-                      />
-                      <Text
-                        className="text-[13px] text-[#374151] flex-1"
-                        numberOfLines={1}
-                      >
-                        {item.location}
-                      </Text>
-                    </View>
-                    <Ionicons
-                      name="chevron-forward"
-                      size={16}
-                      color="#2E9E5B"
-                    />
-                  </View>
+                  </Pressable>
+                );
+              })
+            ) : (
+              <View className="bg-surface rounded-[16px] p-8 items-center justify-center gap-2">
+                <Text className="text-[14px] text-body">No {activeTab.toLowerCase()} pickups yet.</Text>
+                <Pressable onPress={() => router.push("/(app)/request-pickup")}>
+                  <Text className="text-[13px] font-semibold text-primary">Request a pickup →</Text>
                 </Pressable>
-              );
-            })
-          ) : (
-            <View className="bg-white rounded-[14px] p-8 items-center justify-center">
-              <Text className="text-[14px] text-[#6B7280]">
-                No {activeTab.toLowerCase()} pickups yet.
-              </Text>
-            </View>
-          )}
-        </View>
+              </View>
+            )}
+          </View>
+        )}
       </ScrollView>
     </SafeAreaView>
   );

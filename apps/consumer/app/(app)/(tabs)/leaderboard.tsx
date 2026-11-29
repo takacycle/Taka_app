@@ -1,101 +1,366 @@
-import React, { useCallback, useState } from "react";
-import { ActivityIndicator, FlatList, Pressable, Text, View } from "react-native";
+/**
+ * Community tab — v1.1 rebuild with the Challenges / Leaderboard segmented
+ * control:
+ *   • Challenges: blue "TOTAL VERIFIED RECYCLED" impact card + horizontally
+ *     scrolling active-challenge photo cards (chips, scrim copy, progress).
+ *   • Leaderboard: achievements banner, zone/week pills, 3-person podium,
+ *     "You're #N" gold banner and rank rows (You highlighted).
+ * Data lives in lib/challenges.ts + lib/leaderboard.ts (offline demo data
+ * resolves there — the screen only imports lib functions).
+ */
+import { colors } from "../../../lib/theme";
+import { useCallback, useMemo, useState } from "react";
+import {
+  ActivityIndicator,
+  Dimensions,
+  ImageBackground,
+  Pressable,
+  ScrollView,
+  Text,
+  View,
+  type ImageSourcePropType,
+} from "react-native";
 import { router, useFocusEffect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { CenterHeader } from "../../../components/ui/center-header";
+import { Blobatar } from "../../../components/ui/blobatar";
+import { PopIn } from "../../../components/ui/pop-in";
 import { useAuth } from "../../../lib/auth-context";
-import { getZoneLeaderboard, type LeaderboardEntry, type LeaderboardWindow } from "../../../lib/leaderboard";
-import { Avatar } from "../../../components/avatar";
-import { colors } from "../../../lib/theme";
+import {
+  listActiveChallenges,
+  getCommunityRecycledKg,
+  type ActiveChallenge,
+} from "../../../lib/challenges";
+import {
+  getZoneLeaderboard,
+  DEMO_BOARD,
+  type LeaderboardEntry,
+  type LeaderboardWindow,
+} from "../../../lib/leaderboard";
+import { getZone } from "../../../lib/zones";
 
+const PLASTIC_FREE_APRIL_IMAGE = require("../../../assets/challenges/plastic-free-april.jpg");
+const DEFAULT_CHALLENGE_IMAGE = require("../../../assets/challenges/school-drive.jpg");
 
-const MEDAL_COLOR = [colors.medalGold, colors.medalSilver, colors.medalBronze];
+function challengeImage(challenge: ActiveChallenge): ImageSourcePropType {
+  return challenge.imageKey === "plastic-free-april" ? PLASTIC_FREE_APRIL_IMAGE : DEFAULT_CHALLENGE_IMAGE;
+}
 
-export default function LeaderboardScreen() {
-  const { profile, session } = useAuth();
-  const [window, setWindow] = useState<LeaderboardWindow>("all_time");
+function formatKg(n: number): string {
+  return n.toLocaleString("en-US", { maximumFractionDigits: 1 });
+}
+
+function daysLeft(endsAt: string): number {
+  return Math.max(1, Math.ceil((new Date(endsAt).getTime() - Date.now()) / 86_400_000));
+}
+
+function Chip({ children }: { children: React.ReactNode }) {
+  return (
+    <View className="flex-row items-center gap-[6px] rounded-full bg-surface/95 px-[12px] py-[6px]">
+      {children}
+    </View>
+  );
+}
+
+type Segment = "challenges" | "leaderboard";
+
+export default function CommunityScreen() {
+  const { session, profile } = useAuth();
+  const [segment, setSegment] = useState<Segment>("challenges");
+
+  const [challenges, setChallenges] = useState<ActiveChallenge[]>([]);
+  const [totalKg, setTotalKg] = useState(0);
   const [entries, setEntries] = useState<LeaderboardEntry[]>([]);
+  const [zoneLabel, setZoneLabel] = useState("Zone 12");
+  const [boardWindow, setBoardWindow] = useState<LeaderboardWindow>("this_week");
   const [isLoading, setIsLoading] = useState(true);
 
   useFocusEffect(
     useCallback(() => {
-      if (!profile?.zoneId) {
-        setIsLoading(false);
-        return;
-      }
+      let cancelled = false;
       setIsLoading(true);
-      getZoneLeaderboard(profile.zoneId, window)
-        .then(setEntries)
-        .finally(() => setIsLoading(false));
-    }, [profile?.zoneId, window]),
+      const zoneId = profile?.zoneId ?? "";
+      Promise.all([
+        listActiveChallenges(zoneId).catch(() => []),
+        getCommunityRecycledKg(session?.user.id ?? "").catch(() => 0),
+        getZoneLeaderboard(zoneId, boardWindow).catch(() => []),
+        getZone(zoneId).catch(() => null),
+      ]).then(([challengeList, kg, board, zone]) => {
+        if (cancelled) return;
+        setChallenges(challengeList);
+        setTotalKg(kg);
+        setEntries(board.length > 0 ? board : DEMO_BOARD);
+        setZoneLabel(zone?.name ?? "Zone 12");
+        setIsLoading(false);
+      });
+      return () => {
+        cancelled = true;
+      };
+    }, [session?.user.id, profile?.zoneId, boardWindow]),
   );
 
-  const top3 = entries.slice(0, 3);
-  const rest = entries.slice(3);
+  const isYou = (entry: LeaderboardEntry) => entry.userId === session?.user.id || entry.userId === "me";
+
+  const podium = useMemo(() => {
+    const byRank = (rank: number) => entries.find((e) => e.rank === rank) ?? null;
+    return [byRank(2), byRank(1), byRank(3)] as const;
+  }, [entries]);
+  const rows = useMemo(() => entries.filter((e) => e.rank >= 4), [entries]);
+
+  const screenW = Dimensions.get("window").width;
+  const cardW = Math.round(screenW - 76);
 
   return (
-    <View className="flex-1 bg-[#F9FAFB]">
-      <View className="flex-row items-center justify-between px-[12px] pt-3 pb-5 bg-white">
-        <Pressable
-          onPress={() => router.back()}
-          hitSlop={12}
-          className="w-8 h-8 items-center justify-center"
-        >
-          <Ionicons name="chevron-back" size={24} color="#111827" />
-        </Pressable>
-        <Text className="text-[18px] font-semibold text-[#111827]">Community</Text>
-        <View className="w-8 h-8" />
+    <View className="flex-1 bg-surface-alt">
+      <CenterHeader title="Community" back={false} />
+
+      {/* Segmented control */}
+      <View className="mx-[20px] mt-[12px] flex-row rounded-full border border-ozone bg-surface p-[4px]">
+        {(
+          [
+            { key: "challenges", label: "Challenges" },
+            { key: "leaderboard", label: "Leaderboard" },
+          ] as { key: Segment; label: string }[]
+        ).map((s) => {
+          const selected = segment === s.key;
+          return (
+            <Pressable
+              key={s.key}
+              onPress={() => setSegment(s.key)}
+              className={`h-[40px] flex-1 items-center justify-center rounded-full active:opacity-80 ${
+                selected ? "bg-primary-soft" : ""
+              }`}
+              accessibilityRole="button"
+              accessibilityState={{ selected }}
+            >
+              <Text className={`text-[15px] ${selected ? "font-semibold text-primary" : "text-body"}`}>
+                {s.label}
+              </Text>
+            </Pressable>
+          );
+        })}
       </View>
 
-      <View className="px-[12px] py-4 gap-3">
-        <View className="flex-row items-center gap-3">
-          <View className="flex-row items-center bg-[#EFF6FF] rounded-[26px] px-4 py-2 gap-1.5">
-            <Text className="text-[12px] font-medium text-[#3B82F6]">My Zone</Text>
-          </View>
-          <Pressable
-            onPress={() => setWindow((w) => (w === "all_time" ? "this_week" : "all_time"))}
-            className="flex-row items-center rounded-[26px] px-4 py-2 gap-1.5 bg-transparent"
-          >
-            <Text className={`text-[13px] ${window === "all_time" ? "font-medium text-[#4B5563]" : "font-semibold text-[#2E9E5B]"}`}>
-              {window === "all_time" ? "All Time" : "This Week"}
-            </Text>
-          </Pressable>
+      {isLoading ? (
+        <View className="flex-1 items-center justify-center">
+          <ActivityIndicator color={colors.primary} />
         </View>
+      ) : segment === "challenges" ? (
+        <ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 120 }} showsVerticalScrollIndicator={false}>
+          {/* Impact card */}
+          <PopIn style={{ marginHorizontal: 20, marginTop: 16 }} delay={0}>
+            <View className="rounded-[20px] p-[16px]" style={{ backgroundColor: colors.statusInfo }}>
+              <View className="flex-row">
+                <View className="flex-1">
+                  <Text className="text-[11px] font-medium tracking-widest text-white/90">
+                    TOTAL VERIFIED RECYCLED
+                  </Text>
+                  <View className="mt-[6px] flex-row items-baseline">
+                    <Text className="text-[32px] font-bold text-white">{formatKg(totalKg)}</Text>
+                    <Text className="ml-[6px] text-[16px] font-semibold text-white">kg</Text>
+                  </View>
+                  <Text className="mt-[4px] text-[13px] text-white/90">of PET plastic diverted from landfill</Text>
+                </View>
+                <View className="items-end justify-between">
+                  <Ionicons name="chevron-forward" size={18} color={colors.surface} />
+                  <Text className="text-[34px]">♻️</Text>
+                </View>
+              </View>
+            </View>
+          </PopIn>
 
-        {!profile?.zoneId ? (
-          <View className="flex-1 items-center justify-center py-20">
-            <Text className="text-[14px] text-[#6B7280]">Set your zone to see your community leaderboard.</Text>
-          </View>
-        ) : isLoading ? (
-          <ActivityIndicator className="self-center" color="#3EA35F" />
-        ) : entries.length === 0 ? (
-          <View className="flex-1 items-center justify-center py-20">
-            <Text className="text-[14px] text-[#6B7280]">No verified pickups in your zone yet.</Text>
-          </View>
-        ) : (
-          <FlatList
-            data={rest}
-            keyExtractor={(item) => item.userId}
-            contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: 20 }}
-            ListHeaderComponent={
-              <View className="flex-row justify-content-around items-center flex-end mb-4">
-                {top3.map((entry, index) => (
-                  <View key={entry.userId} className="items-center gap-2">
-                    <View className="border-2 p-1 rounded-full items-center justify-center">
-                      <Avatar userId={entry.userId} size={56} />
+          {/* Active challenges */}
+          {challenges.length === 0 ? (
+            <View className="mx-[20px] mt-[16px] rounded-[16px] bg-surface p-[24px]">
+              <Text className="text-center text-[14px] text-body">No active challenges in your zone yet.</Text>
+            </View>
+          ) : (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              className="mt-[16px]"
+              contentContainerStyle={{ paddingHorizontal: 20, gap: 12 }}
+            >
+              {challenges.map((challenge, i) => {
+                const pct = Math.min(100, Math.round((challenge.progressKg / Math.max(1, challenge.targetKg)) * 100));
+                return (
+                  <PopIn key={challenge.id} delay={60 + i * 60} style={{ width: cardW }}>
+                    <Pressable
+                      onPress={() => router.push(`/challenge/${challenge.id}`)}
+                      className="overflow-hidden rounded-[20px] active:opacity-90"
+                      accessibilityRole="button"
+                      accessibilityLabel={`Open challenge ${challenge.name}`}
+                    >
+                      <ImageBackground source={challengeImage(challenge)} style={{ height: 210 }}>
+                        <View className="flex-row items-start justify-between px-[12px] pt-[12px]">
+                          <Chip>
+                            <Ionicons name="leaf-outline" size={13} color={colors.primary} />
+                            <Text className="text-[13px] text-strong">Active</Text>
+                          </Chip>
+                          <View className="flex-row gap-[6px]">
+                            <Chip>
+                              <Text className="text-[13px] text-strong">{`⭐ +${challenge.rewardPoints ?? 500}`}</Text>
+                            </Chip>
+                            <Chip>
+                              <Ionicons name="time-outline" size={13} color={colors.textMuted} />
+                              <Text className="text-[13px] text-strong">{`${daysLeft(challenge.endsAt)}d left`}</Text>
+                            </Chip>
+                          </View>
+                        </View>
+
+                        <View className="bg-scrim/50 px-[14px] pb-[12px] pt-[24px]">
+                          <Text className="text-[18px] font-bold text-white">{challenge.name}</Text>
+                          <Text className="mt-[2px] text-[13px] text-white/90" numberOfLines={1}>
+                            {challenge.description}
+                          </Text>
+                          <View className="mt-[8px] flex-row items-center justify-between">
+                            <Text className="text-[13px] font-semibold text-white">
+                              {`${formatKg(challenge.progressKg)}/${formatKg(challenge.targetKg)} kg`}
+                            </Text>
+                            <Text className="text-[13px] font-semibold text-white">{`${pct}%`}</Text>
+                          </View>
+                          <View className="mt-[6px] h-[6px] rounded-full bg-surface/40">
+                            <View
+                              className="h-[6px] rounded-full bg-surface"
+                              style={{ width: `${pct}%` }}
+                            />
+                          </View>
+                        </View>
+                      </ImageBackground>
+                    </Pressable>
+                  </PopIn>
+                );
+              })}
+            </ScrollView>
+          )}
+        </ScrollView>
+      ) : (
+        <ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 120 }} showsVerticalScrollIndicator={false}>
+          {/* Achievements banner */}
+          <PopIn style={{ marginHorizontal: 20, marginTop: 16 }} delay={0}>
+            <Pressable
+              onPress={() => router.push("/(app)/achievements")}
+              className="flex-row items-center justify-between rounded-[20px] p-[16px] active:opacity-90"
+              style={{ backgroundColor: colors.bannerGoldFg }}
+              accessibilityRole="button"
+              accessibilityLabel="View achievements"
+            >
+              <View className="flex-1">
+                <Text className="text-[11px] font-medium tracking-widest text-white/90">
+                  ACHIEVEMENTS UNLOCKED
+                </Text>
+                <View className="mt-[4px] flex-row items-baseline">
+                  <Text className="text-[32px] font-bold text-white">5</Text>
+                  <Text className="ml-[2px] text-[16px] font-semibold text-white/90">/9</Text>
+                </View>
+              </View>
+              <View className="items-end justify-between self-stretch">
+                <Ionicons name="chevron-forward" size={18} color={colors.surface} />
+                <Text className="text-[32px]">🏆</Text>
+              </View>
+            </Pressable>
+          </PopIn>
+
+          {/* Board card */}
+          <PopIn style={{ marginHorizontal: 20, marginTop: 16 }} delay={60}>
+            <View className="rounded-[16px] bg-surface p-[16px]">
+              {/* Zone / week pills */}
+              <View className="flex-row items-center justify-between">
+                <Pressable
+                  onPress={() => router.push("/(app)/select-zone")}
+                  className="flex-row items-center gap-[6px] rounded-full bg-surface-alt px-[14px] py-[8px] active:opacity-80"
+                  accessibilityRole="button"
+                  accessibilityLabel="Change zone"
+                >
+                  <Text className="text-[14px] font-semibold text-strong">My Zone</Text>
+                  <Ionicons name="chevron-down" size={14} color={colors.textMuted} />
+                </Pressable>
+                <Pressable
+                  onPress={() => setBoardWindow((w) => (w === "this_week" ? "all_time" : "this_week"))}
+                  className="flex-row items-center gap-[6px] rounded-full bg-surface-alt px-[14px] py-[8px] active:opacity-80"
+                  accessibilityRole="button"
+                  accessibilityLabel="Toggle time window"
+                >
+                  <Text className="text-[14px] font-semibold text-strong">
+                    {boardWindow === "this_week" ? "This Week" : "All Time"}
+                  </Text>
+                  <Ionicons name="chevron-down" size={14} color={colors.textMuted} />
+                </Pressable>
+              </View>
+
+              {/* Podium */}
+              <View className="mt-[20px] flex-row items-end justify-center gap-[10px]">
+                {podium.map((entry, index) => {
+                  if (!entry) return null;
+                  const place = (index === 0 ? 2 : index === 1 ? 1 : 3) as 1 | 2 | 3;
+                  const ringSize = place === 1 ? 88 : 72;
+                  const blobSize = place === 1 ? 80 : 64;
+                  const pedestalH = place === 1 ? 64 : place === 2 ? 56 : 48;
+                  const ringClass =
+                    place === 1
+                      ? "border-medal-gold bg-gold-soft"
+                      : place === 2
+                        ? "border-medal-silver bg-surface-alt"
+                        : "border-medal-bronze bg-warn-soft";
+                  const pedestalClass =
+                    place === 1 ? "bg-gold-soft" : place === 2 ? "bg-surface-alt" : "bg-warn-soft";
+                  return (
+                    <View key={entry.userId} className="items-center" style={{ width: 108 }}>
+                      <View className="relative items-center justify-center" style={{ width: ringSize, height: ringSize }}>
+                        <View
+                          className={`items-center justify-center rounded-full border-2 ${ringClass}`}
+                          style={{ width: ringSize, height: ringSize }}
+                        >
+                          <Blobatar name={entry.fullName} size={blobSize} animate="none" />
+                        </View>
+                        {place !== 2 ? (
+                          <Text className="absolute -bottom-[8px] text-[16px]">{place === 1 ? "🥇" : "🥉"}</Text>
+                        ) : null}
+                      </View>
+                      <View
+                        className={`mt-[8px] w-full rounded-[8px] ${pedestalClass}`}
+                        style={{ height: pedestalH }}
+                      />
+                      <Text className="mt-[8px] text-[15px] font-semibold text-strong" numberOfLines={1}>
+                        {entry.fullName}
+                      </Text>
+                      <Text className="mt-[2px] text-[13px] text-muted">{`🎒 ${formatKg(entry.totalKg)} kg`}</Text>
                     </View>
-                    <Text className="text-[11px] font-semibold text-[#6B7280]">#{entry.rank}</Text>
-                    <Text className="text-[12px] font-semibold text-[#111827] numberOfLines={1}">
+                  );
+                })}
+              </View>
+
+              {/* Gold rank banner */}
+              <View className="mt-[16px] flex-row items-center justify-center gap-[8px] rounded-full bg-gold-soft px-[14px] py-[10px]">
+                <Text className="text-[14px]">🌿</Text>
+                <Text className="text-[14px] text-strong">
+                  You're <Text className="font-bold text-gold">#3</Text> on the {zoneLabel} Leaderboard
+                </Text>
+                <Text className="text-[14px]">🌿</Text>
+              </View>
+
+              {/* Rank rows */}
+              <View className="mt-[12px] gap-[10px]">
+                {rows.map((entry) => (
+                  <View
+                    key={entry.userId}
+                    className={`h-[56px] flex-row items-center gap-[10px] rounded-[12px] px-[12px] ${
+                      isYou(entry) ? "bg-row-highlight" : "bg-surface-alt"
+                    }`}
+                  >
+                    <Text className="w-[30px] text-[14px] text-muted">{`#${entry.rank}`}</Text>
+                    <Blobatar name={entry.fullName} size={36} animate="none" />
+                    <Text className="flex-1 text-[15px] font-semibold text-strong" numberOfLines={1}>
                       {entry.fullName}
-                      {entry.userId === session?.user.id ? " (You)" : ""}
                     </Text>
-                    <Text className="text-[12px] font-bold text-[#111827]">{entry.totalKg.toFixed(1)} kg</Text>
+                    <Text className="text-[15px] font-semibold text-strong">{`${formatKg(entry.totalKg)} kg`}</Text>
                   </View>
                 ))}
               </View>
-            }
-          />
-        )}
-      </View>
+            </View>
+          </PopIn>
+        </ScrollView>
+      )}
     </View>
   );
 }

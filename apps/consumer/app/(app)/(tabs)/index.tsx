@@ -44,7 +44,7 @@ const medalGold = require("../../../assets/home/medal-gold.png");
 const medalSilver = require("../../../assets/home/medal-silver.png");
 const medalBronze = require("../../../assets/home/medal-bronze.png");
 const laurel = require("../../../assets/home/laurel.png");
-const challengePhoto = require("../../../assets/home/challenge-photo.jpg");
+const challengePhoto = require("../../../assets/challenges/plastic-free-april.jpg");
 
 const MEDAL_BY_RANK = [medalGold, medalSilver, medalBronze];
 const PLACE_AVATARS = [avatarAma, avatarDavid, avatarAbena];
@@ -238,14 +238,14 @@ export default function HomeScreen() {
                   <View style={styles.statDivider} />
                   <Stat value={String(summary?.verifiedPickupCount ?? 0)} label="PICKUPS" />
                   <View style={styles.statDivider} />
-                  <Stat value={summary ? summary.balance.toLocaleString("en-US") : "0"} label="POINTS" />
+                  <Stat value={summary ? `${summary.streakWeeks} wk` : "0 wk"} label="STREAK" />
                 </View>
 
                 <Pressable
                   style={styles.requestPill}
                   onPress={() => router.push("/(app)/request-pickup")}
                 >
-                  <PlusIcon color="#111111" size={15} />
+                  <PlusIcon color={colors.textStrong} size={15} />
                   <Text style={styles.requestPillText}> Request Pickup</Text>
                 </Pressable>
               </View>
@@ -264,9 +264,9 @@ export default function HomeScreen() {
                 <Image source={avatarKwesi} style={styles.pickupAvatar} />
                 <View style={styles.pickupMiddle}>
                   <Text style={styles.pickupName} numberOfLines={1}>
-                    {/* MyPickup carries no agent name today — falls back to
-                        "Rider" until the join exposes the driver's name. */}
-                    {"Rider"}
+                    {/* MyPickup.agentName is set in demo mode; real mode falls
+                        back to "Rider" until the agent join lands. */}
+                    {upcoming?.agentName ?? "Rider"}
                   </Text>
                   <View style={styles.pickupMeta}>
                     <ClockIcon color={colors.primary} size={13} />
@@ -331,15 +331,23 @@ export default function HomeScreen() {
                       <Text style={styles.chipOnPhotoText}>Active</Text>
                     </View>
                     <View style={styles.chipOnPhoto}>
+                      <Text style={{ fontSize: 11 }}>⭐</Text>
+                      <Text style={styles.chipOnPhotoText}>+500</Text>
+                    </View>
+                    <View style={styles.chipOnPhoto}>
                       <ClockIcon color={colors.textBody} size={12} />
                       <Text style={styles.chipOnPhotoText}>{daysLeft(challenge.endsAt)}</Text>
                     </View>
                   </View>
                   <View style={styles.challengeBody}>
                     <Text style={styles.challengeName} numberOfLines={1}>{challenge.name}</Text>
-                    <Text style={styles.challengeMeta} numberOfLines={2}>
-                      {`${formatKg(challenge.progressKg)} / ${formatKg(challenge.targetKg)} kg`}
+                    <Text style={styles.challengeMeta} numberOfLines={1}>
+                      {`We are collecting ${formatKg(challenge.targetKg)}kg across all zones this month…`}
                     </Text>
+                    <View style={styles.challengeMetaRow}>
+                      <Text style={styles.challengeKg}>{`${formatKg(challenge.progressKg)}/${formatKg(challenge.targetKg)} kg`}</Text>
+                      <Text style={styles.challengeKg}>{`${challengePercent}%`}</Text>
+                    </View>
                     <View style={styles.challengeTrack}>
                       <View style={[styles.challengeFill, { width: `${challengePercent}%` }]} />
                     </View>
@@ -468,7 +476,7 @@ const styles = StyleSheet.create({
   pointsCard: {
     /* MAIN FRONT CARD — rendered SECOND, paints on top naturally */
     width: "100%",
-    backgroundColor: "#30A856",
+    backgroundColor: colors.primary,
     borderRadius: 24,
     padding: 20,
     overflow: "hidden",
@@ -498,11 +506,11 @@ const styles = StyleSheet.create({
     width: 16,
     height: 16,
     borderRadius: 8,
-    backgroundColor: "#F0F0F0",
+    backgroundColor: colors.surfaceAlt,
     alignItems: "center",
     justifyContent: "center",
   },
-  tierPillText: { color: "#666666", fontSize: 13, fontWeight: "600" as const },
+  tierPillText: { color: colors.textBody, fontSize: 13, fontWeight: "600" as const },
   pointsBalance: {
     color: colors.surface,
     fontSize: 44,
@@ -526,7 +534,7 @@ const styles = StyleSheet.create({
   statItem: { flex: 1, alignItems: "center" },
   statValue: { color: colors.surface, fontSize: 20, fontWeight: "700" as const },
   statLabel: { color: colors.surface, fontSize: 10, fontWeight: "600" as const, opacity: 0.85, textTransform: "uppercase" },
-  statDivider: { width: 1.5, height: 24, backgroundColor: "#D4FF00" },
+  statDivider: { width: 1.5, height: 24, backgroundColor: colors.accentLime },
   requestPill: {
     marginTop: spacing(3.5),
     backgroundColor: colors.surface,
@@ -537,7 +545,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
   },
-  requestPillText: { color: "#111111", fontSize: 16, fontWeight: "600" as const },
+  requestPillText: { color: colors.textStrong, fontSize: 16, fontWeight: "600" as const },
 
   /* section heading row */
   sectionHead: {
@@ -633,9 +641,20 @@ const styles = StyleSheet.create({
   challengeMeta: {
     color: colors.surface,
     fontSize: 12.5,
-    fontWeight: "700",
+    fontWeight: "500",
     marginTop: spacing(1),
+    marginBottom: spacing(1),
+  },
+  challengeMetaRow: {
+    flexDirection: "row" as const,
+    alignItems: "center" as const,
+    justifyContent: "space-between" as const,
     marginBottom: spacing(1.5),
+  },
+  challengeKg: {
+    color: colors.surface,
+    fontSize: 12.5,
+    fontWeight: "700" as const,
   },
   challengeTrack: {
     height: 8,

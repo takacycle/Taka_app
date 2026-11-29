@@ -6,12 +6,13 @@
  */
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { ComponentType } from "react";
+import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { colors } from "./theme";
-import { ChatBubbleIcon, CrownIcon, FlameIcon, MapPinIcon, SackBagIcon } from "../components/ui/simple-icons";
+import { ChatBubbleIcon, CrownIcon, MapPinIcon, SackBagIcon } from "../components/ui/simple-icons";
 
 const READ_KEY = "takacycle.notifications.readIds";
 
-export type NotifKind = "pickup" | "points" | "challenge" | "tip" | "system";
+export type NotifKind = "pickup" | "transit" | "points" | "challenge" | "tip" | "system";
 
 export interface Notif {
   id: string;
@@ -26,66 +27,51 @@ export const DEMO_NOTIFS: Notif[] = [
   {
     id: "1",
     kind: "pickup",
-    title: "Agent on the way",
-    body: "Kwesi is en route to collect your sack at East Legon.",
-    time: "12 min ago",
+    title: "The rider is at your location",
+    body: "The rider, Kofi Manu, is here to pick up your plastic waste",
+    time: "2 min ago",
     group: "today",
   },
   {
     id: "2",
-    kind: "points",
-    title: "+120 Taka Points earned",
-    body: "4.0 kg of clean PET verified at the weighing station.",
-    time: "1 h ago",
+    kind: "transit",
+    title: "Pick up completed",
+    body: "Your pick up has been successfully completed",
+    time: "10 min ago",
     group: "today",
   },
   {
     id: "3",
     kind: "challenge",
-    title: "Zone challenge: 2 days left",
-    body: "Osu zone is 78% to the 500 kg goal. Your next sack gets you closer.",
-    time: "3 h ago",
+    title: "Join the new challenge",
+    body: "There's a new challenge near you. Join to compete and save the earth.",
+    time: "2 hr ago",
     group: "today",
-  },
-  {
-    id: "4",
-    kind: "tip",
-    title: "Rinse before you fill",
-    body: "Clean, dry bottles earn 1.0× points. Rinsed PET, higher tier.",
-    time: "Yesterday",
-    group: "earlier",
-  },
-  {
-    id: "5",
-    kind: "pickup",
-    title: "Pickup completed",
-    body: "Your sack reached the Mankessim hub. Receipt in Pickups.",
-    time: "Yesterday",
-    group: "earlier",
-  },
-  {
-    id: "6",
-    kind: "system",
-    title: "You moved up to Sprout",
-    body: "New tier unlocked — 200 lifetime kg. Keep going.",
-    time: "2 d ago",
-    group: "earlier",
   },
 ];
 
 export type IconComponent = ComponentType<{ color: string; size?: number }>;
 
+function TruckIcon({ color, size }: { color: string; size?: number }) {
+  return <MaterialCommunityIcons name="truck-outline" size={size ?? 22} color={color} />;
+}
+
+function PeopleIcon({ color, size }: { color: string; size?: number }) {
+  return <Ionicons name="people-outline" size={size ?? 22} color={color} />;
+}
+
 /** One tinted icon circle per type — all tints from the Figma chip set. */
 export const KIND_STYLE: Record<NotifKind, { bg: string; fg: string; Icon: IconComponent }> = {
-  pickup: { bg: colors.chipInfoBg, fg: colors.chipInfoFg, Icon: MapPinIcon },
+  pickup: { bg: colors.primarySoft, fg: colors.primary, Icon: MapPinIcon },
+  transit: { bg: colors.chipWarnBg, fg: colors.chipWarnFg, Icon: TruckIcon },
   points: { bg: colors.chipSuccessBg, fg: colors.chipSuccessFg, Icon: SackBagIcon },
-  challenge: { bg: colors.chipWarnBg, fg: colors.chipWarnFg, Icon: FlameIcon },
+  challenge: { bg: colors.primarySoft, fg: colors.primary, Icon: PeopleIcon },
   tip: { bg: colors.primarySoft, fg: colors.primary, Icon: ChatBubbleIcon },
   system: { bg: colors.primarySoft, fg: colors.primary, Icon: CrownIcon },
 };
 
-/* demo "unread" ids — ids 1 and 2 start unread until marked read */
-const DEFAULT_UNREAD = ["1", "2"];
+/* ids already read at first launch — the two newest stay unread (Figma) */
+const DEFAULT_READ = ["3"];
 
 const listeners = new Set<() => void>();
 let readIds: string[] | null = null;
@@ -103,9 +89,9 @@ async function loadReadIds(): Promise<string[]> {
   if (readIds) return readIds;
   try {
     const raw = await AsyncStorage.getItem(READ_KEY);
-    readIds = raw ? (JSON.parse(raw) as string[]) : DEFAULT_UNREAD;
+    readIds = raw ? (JSON.parse(raw) as string[]) : DEFAULT_READ;
   } catch {
-    readIds = DEFAULT_UNREAD;
+    readIds = DEFAULT_READ;
   }
   return readIds;
 }
@@ -122,6 +108,19 @@ export async function isUnread(n: Notif): Promise<boolean> {
 
 export async function markAllRead(): Promise<void> {
   readIds = DEMO_NOTIFS.map((n) => n.id);
+  try {
+    await AsyncStorage.setItem(READ_KEY, JSON.stringify(readIds));
+  } catch {
+    // storage unavailable — unread just resets next launch
+  }
+  notify();
+}
+
+/** Mark a single notification read (tap on its card). */
+export async function markRead(id: string): Promise<void> {
+  const ids = await loadReadIds();
+  if (ids.includes(id)) return;
+  readIds = [...ids, id];
   try {
     await AsyncStorage.setItem(READ_KEY, JSON.stringify(readIds));
   } catch {

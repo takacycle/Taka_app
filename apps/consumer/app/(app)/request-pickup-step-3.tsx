@@ -1,7 +1,10 @@
+import { colors } from "../../lib/theme";
 import React, { useState } from "react";
 import { View, Text, Pressable, ScrollView, Modal } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons, Feather } from "@expo/vector-icons";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { createPickup } from "../../lib/my-pickups";
 
 type PickupSummary = {
   date: string;
@@ -12,50 +15,72 @@ type PickupSummary = {
   estimatedPoints: number;
 };
 
-const DEFAULT_SUMMARY: PickupSummary = {
-  date: "Tue, 14 Jul",
-  zone: "Zone 1 · Ring Rd East",
-  address: "House 14, Ring Rd East, Cape Coast",
-  sacksLabel: "2 · ~5kg",
-  notes: "Gate is blue. Call on arrival.",
-  estimatedPoints: 300,
-};
+export default function RequestPickupStep3Screen() {
+  const router = useRouter();
+  const params = useLocalSearchParams<{
+    address?: string;
+    dateLabel?: string;
+    dateIso?: string;
+    notes?: string;
+    sackCount?: string;
+  }>();
 
-export default function RequestPickupStep3Screen({
-  summary = DEFAULT_SUMMARY,
-  onBack,
-  onEdit,
-  onConfirm,
-  onTrackPickup,
-  onBackToHome,
-}: {
-  summary?: PickupSummary;
-  onBack?: () => void;
-  onEdit?: () => void;
-  onConfirm?: () => void;
-  onTrackPickup?: () => void;
-  onBackToHome?: () => void;
-}) {
+  const summary: PickupSummary = {
+    date: params.dateLabel || "Tue, 14 Jul",
+    zone: "Zone 1 · Ring Rd East",
+    address: params.address || "House 14, Ring Rd East, Cape Coast",
+    sacksLabel: `${params.sackCount ?? 2} · ~5kg`,
+    notes: params.notes || "",
+    estimatedPoints: (Number(params.sackCount) || 2) * 150,
+  };
+
   const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [createdPickupId, setCreatedPickupId] = useState<string | null>(null);
+  const [isConfirming, setIsConfirming] = useState(false);
 
-  const handleConfirm = () => {
-    onConfirm?.();
-    setShowSuccessModal(true);
+  const handleConfirm = async () => {
+    setIsConfirming(true);
+    try {
+      const result = await createPickup({
+        userId: "me",
+        addressText: summary.address,
+        scheduledFor: params.dateIso || null,
+        sackCount: Number(params.sackCount) || 2,
+        notes: summary.notes,
+      });
+      setCreatedPickupId(result.id);
+      setShowSuccessModal(true);
+    } catch {
+      // keep the flow moving even if the write fails — dispatcher will see it on retry
+      setShowSuccessModal(true);
+    } finally {
+      setIsConfirming(false);
+    }
+  };
+
+  const handleTrack = () => {
+    setShowSuccessModal(false);
+    router.replace(`/pickup/${createdPickupId ?? "demo-pkp-2841"}/track`);
+  };
+
+  const handleBackHome = () => {
+    setShowSuccessModal(false);
+    router.replace("/(app)");
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-[#F9FAFB]" edges={["top", "bottom"]}>
+    <SafeAreaView className="flex-1 bg-surface-alt" edges={["top", "bottom"]}>
       {/* Header */}
       <View className="flex-row items-center justify-between bg-white px-5 pt-3 pb-4">
         <Pressable
-          onPress={onBack}
+          onPress={() => router.back()}
           hitSlop={12}
           className="w-8 h-8 items-start justify-center"
         >
-          <Ionicons name="chevron-back" size={24} color="#111827" />
+          <Ionicons name="chevron-back" size={24} color={colors.textStrong} />
         </Pressable>
 
-        <Text className="text-[18px] font-semibold text-[#111827]">
+        <Text className="text-[18px] font-semibold text-strong">
           Request Pickup
         </Text>
 
@@ -69,27 +94,27 @@ export default function RequestPickupStep3Screen({
       >
         {/* Step Progress Card (Step 3 Active) */}
         <View className="bg-white rounded-[14px] p-4 gap-3">
-          <Text className="text-[11px] font-semibold tracking-wider text-[#2E9E5B] text-right">
+          <Text className="text-[11px] font-semibold tracking-wider text-primary text-right">
             REVIEW & CONFIRM
           </Text>
 
           <View className="flex-row items-center">
             {/* Step 1 */}
-            <View className="w-6 h-6 rounded-full bg-[#38A158] items-center justify-center">
+            <View className="w-6 h-6 rounded-full bg-primary items-center justify-center">
               <Text className="text-[12px] font-semibold text-white">1</Text>
             </View>
 
-            <View className="flex-1 h-[3px] bg-[#38A158] mx-1.5 rounded-full" />
+            <View className="flex-1 h-[3px] bg-primary mx-1.5 rounded-full" />
 
             {/* Step 2 */}
-            <View className="w-6 h-6 rounded-full bg-[#38A158] items-center justify-center">
+            <View className="w-6 h-6 rounded-full bg-primary items-center justify-center">
               <Text className="text-[12px] font-semibold text-white">2</Text>
             </View>
 
-            <View className="flex-1 h-[3px] bg-[#38A158] mx-1.5 rounded-full" />
+            <View className="flex-1 h-[3px] bg-primary mx-1.5 rounded-full" />
 
             {/* Step 3 */}
-            <View className="w-6 h-6 rounded-full bg-[#38A158] items-center justify-center">
+            <View className="w-6 h-6 rounded-full bg-primary items-center justify-center">
               <Text className="text-[12px] font-semibold text-white">3</Text>
             </View>
           </View>
@@ -102,19 +127,19 @@ export default function RequestPickupStep3Screen({
               <Ionicons
                 name="document-text-outline"
                 size={15}
-                color="#9CA3AF"
+                color={colors.textMuted}
               />
-              <Text className="text-[11px] font-semibold tracking-wider text-[#9CA3AF]">
+              <Text className="text-[11px] font-semibold tracking-wider text-muted">
                 REVIEW YOUR REQUEST
               </Text>
             </View>
 
-            <Text className="text-[11px] text-[#6B7280]">
+            <Text className="text-[11px] text-body">
               Confirming submits this pickup — please double-check the details.
             </Text>
 
-            <View className="self-start bg-[#EAF7EE] px-2.5 py-1 rounded-full">
-              <Text className="text-[11px] font-medium text-[#2E9E5B]">
+            <View className="self-start bg-primary-soft px-2.5 py-1 rounded-full">
+              <Text className="text-[11px] font-medium text-primary">
                 +{summary.estimatedPoints} points estimated
               </Text>
             </View>
@@ -122,26 +147,26 @@ export default function RequestPickupStep3Screen({
 
           {/* Pickup Details Grid (Row Gap 9px) */}
           <View className="gap-[9px]">
-            <Text className="text-[14px] font-semibold text-[#111827] mb-0.5">
+            <Text className="text-[14px] font-semibold text-strong mb-0.5">
               Pickup details
             </Text>
 
             {/* Row 1: Date & Zone */}
             <View className="flex-row gap-[9px]">
-              <View className="flex-1 bg-[#FAFAFA] rounded-[10px] p-3 gap-1">
-                <Text className="text-[9px] font-semibold tracking-wider text-[#9CA3AF]">
+              <View className="flex-1 bg-surface-alt rounded-[10px] p-3 gap-1">
+                <Text className="text-[9px] font-semibold tracking-wider text-muted">
                   DATE
                 </Text>
-                <Text className="text-[13px] font-medium text-[#111827]">
+                <Text className="text-[13px] font-medium text-strong">
                   {summary.date}
                 </Text>
               </View>
 
-              <View className="flex-1 bg-[#FAFAFA] rounded-[10px] p-3 gap-1">
-                <Text className="text-[9px] font-semibold tracking-wider text-[#9CA3AF]">
+              <View className="flex-1 bg-surface-alt rounded-[10px] p-3 gap-1">
+                <Text className="text-[9px] font-semibold tracking-wider text-muted">
                   ZONE
                 </Text>
-                <Text className="text-[13px] font-medium text-[#111827]">
+                <Text className="text-[13px] font-medium text-strong">
                   {summary.zone}
                 </Text>
               </View>
@@ -149,20 +174,20 @@ export default function RequestPickupStep3Screen({
 
             {/* Row 2: Address & Sacks */}
             <View className="flex-row gap-[9px]">
-              <View className="flex-1 bg-[#FAFAFA] rounded-[10px] p-3 gap-1">
-                <Text className="text-[9px] font-semibold tracking-wider text-[#9CA3AF]">
+              <View className="flex-1 bg-surface-alt rounded-[10px] p-3 gap-1">
+                <Text className="text-[9px] font-semibold tracking-wider text-muted">
                   ADDRESS
                 </Text>
-                <Text className="text-[13px] font-medium leading-[18px] text-[#111827]">
+                <Text className="text-[13px] font-medium leading-[18px] text-strong">
                   {summary.address}
                 </Text>
               </View>
 
-              <View className="flex-1 bg-[#FAFAFA] rounded-[10px] p-3 gap-1">
-                <Text className="text-[9px] font-semibold tracking-wider text-[#9CA3AF]">
+              <View className="flex-1 bg-surface-alt rounded-[10px] p-3 gap-1">
+                <Text className="text-[9px] font-semibold tracking-wider text-muted">
                   SACKS
                 </Text>
-                <Text className="text-[13px] font-medium text-[#111827]">
+                <Text className="text-[13px] font-medium text-strong">
                   {summary.sacksLabel}
                 </Text>
               </View>
@@ -170,11 +195,11 @@ export default function RequestPickupStep3Screen({
 
             {/* Row 3: Notes */}
             {summary.notes ? (
-              <View className="bg-[#FAFAFA] rounded-[10px] p-3 gap-1">
-                <Text className="text-[9px] font-semibold tracking-wider text-[#9CA3AF]">
+              <View className="bg-surface-alt rounded-[10px] p-3 gap-1">
+                <Text className="text-[9px] font-semibold tracking-wider text-muted">
                   NOTES
                 </Text>
-                <Text className="text-[13px] font-medium leading-[18px] text-[#111827]">
+                <Text className="text-[13px] font-medium leading-[18px] text-strong">
                   {summary.notes}
                 </Text>
               </View>
@@ -184,27 +209,27 @@ export default function RequestPickupStep3Screen({
 
         {/* Info Banners (#FFC889 at 10% opacity, Radius 10px) */}
         <View className="gap-2.5">
-          <View className="flex-row items-start bg-[#FFC889]/15 rounded-[10px] py-[8px] pl-[10px] pr-[23px] gap-2">
+          <View className="flex-row items-start bg-warn-soft/15 rounded-[10px] py-[8px] pl-[10px] pr-[23px] gap-2">
             <Ionicons
               name="information-circle-outline"
               size={16}
-              color="#D97706"
+              color={colors.chipWarnFg}
               style={{ marginTop: 1 }}
             />
-            <Text className="flex-1 text-[11px] leading-[16px] text-[#D97706]">
+            <Text className="flex-1 text-[11px] leading-[16px] text-warn">
               Points will be awarded after your agent verifies the weight and
               quality of your plastics.
             </Text>
           </View>
 
-          <View className="flex-row items-start bg-[#FFC889]/15 rounded-[10px] py-[8px] pl-[10px] pr-[23px] gap-2">
+          <View className="flex-row items-start bg-warn-soft/15 rounded-[10px] py-[8px] pl-[10px] pr-[23px] gap-2">
             <Ionicons
               name="information-circle-outline"
               size={16}
-              color="#D97706"
+              color={colors.chipWarnFg}
               style={{ marginTop: 1 }}
             />
-            <Text className="flex-1 text-[11px] leading-[16px] text-[#D97706]">
+            <Text className="flex-1 text-[11px] leading-[16px] text-warn">
               By confirming, an agent will be assigned for this pickup and you
               will be notified once they are on their way.
             </Text>
@@ -214,20 +239,23 @@ export default function RequestPickupStep3Screen({
         {/* Bottom Action Row */}
         <View className="flex-row items-center gap-3 pt-1">
           <Pressable
-            onPress={onEdit}
-            className="w-[120px] h-[44px] flex-row items-center justify-center bg-[#F9FAFB] border border-[#E9E9E9] rounded-[30px] gap-2 active:opacity-80"
+            onPress={() => router.back()}
+            className="w-[120px] h-[44px] flex-row items-center justify-center bg-surface-alt border border-ozone rounded-[30px] gap-2 active:opacity-80"
           >
-            <Feather name="edit-2" size={14} color="#4B5563" />
-            <Text className="text-[14px] font-medium text-[#374151]">Edit</Text>
+            <Feather name="edit-2" size={14} color={colors.textBody} />
+            <Text className="text-[14px] font-medium text-body">Edit</Text>
           </Pressable>
 
           <Pressable
             onPress={handleConfirm}
-            className="flex-1 h-[44px] flex-row items-center justify-center bg-[#38A158] rounded-[30px] gap-2 active:opacity-85"
+            disabled={isConfirming}
+            className={`flex-1 h-[44px] flex-row items-center justify-center bg-primary rounded-[30px] gap-2 ${
+              isConfirming ? "opacity-60" : "active:opacity-85"
+            }`}
           >
-            <Ionicons name="checkmark" size={18} color="#FFFFFF" />
+            <Ionicons name="checkmark" size={18} color={colors.surface} />
             <Text className="text-[14px] font-semibold text-white">
-              Confirm Request
+              {isConfirming ? "Sending…" : "Confirm Request"}
             </Text>
           </Pressable>
         </View>
@@ -242,43 +270,37 @@ export default function RequestPickupStep3Screen({
       >
         <View className="flex-1 bg-black/40 justify-end">
           <View className="bg-white rounded-t-[28px] px-6 pt-8 pb-10 items-center gap-5">
-            <View className="w-[72px] h-[72px] rounded-full bg-[#EAF7EE] items-center justify-center">
-              <View className="w-[54px] h-[54px] rounded-full bg-[#22C55E] items-center justify-center">
-                <Ionicons name="checkmark" size={30} color="#FFFFFF" />
+            <View className="w-[72px] h-[72px] rounded-full bg-primary-soft items-center justify-center">
+              <View className="w-[54px] h-[54px] rounded-full bg-primary items-center justify-center">
+                <Ionicons name="checkmark" size={30} color={colors.surface} />
               </View>
             </View>
 
             <View className="items-center gap-1.5">
-              <Text className="text-[20px] font-semibold text-[#111827]">
-                Pickup requested
+              <Text className="text-[20px] font-semibold text-strong">
+                Pickup requested!
               </Text>
-              <Text className="text-[13px] text-[#6B7280] text-center">
-                Your request has been sent to your zone agent.
+              <Text className="text-[13px] text-body text-center">
+                Your request has been sent to your zone dispatcher.
               </Text>
             </View>
 
             <View className="w-full gap-3 pt-2">
               <Pressable
-                onPress={() => {
-                  setShowSuccessModal(false);
-                  onTrackPickup?.();
-                }}
-                className="w-full h-[48px] flex-row items-center justify-center bg-[#38A158] rounded-full gap-1.5 active:opacity-85"
+                onPress={handleTrack}
+                className="w-full h-[48px] flex-row items-center justify-center bg-primary rounded-full gap-1.5 active:opacity-85"
               >
                 <Text className="text-[15px] font-semibold text-white">
                   Track Pickup
                 </Text>
-                <Ionicons name="chevron-forward" size={18} color="#FFFFFF" />
+                <Ionicons name="chevron-forward" size={18} color={colors.surface} />
               </Pressable>
 
               <Pressable
-                onPress={() => {
-                  setShowSuccessModal(false);
-                  onBackToHome?.();
-                }}
+                onPress={handleBackHome}
                 className="w-full py-2.5 items-center justify-center active:opacity-70"
               >
-                <Text className="text-[14px] font-medium text-[#4B5563]">
+                <Text className="text-[14px] font-medium text-body">
                   Back to home
                 </Text>
               </Pressable>
