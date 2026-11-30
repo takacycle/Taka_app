@@ -98,7 +98,8 @@ export default function PointsScreen() {
                 source={require("../../../assets/home/card-watermark.png")}
                 className="w-full overflow-hidden rounded-[24px] p-[20px]"
                 style={{ backgroundColor: colors.primary }}
-                imageStyle={{ resizeMode: "repeat", opacity: 0.08 }}
+                resizeMode="repeat"
+                imageStyle={{ opacity: 0.06 }}
               >
                 <View className="flex-row items-start justify-between">
                   <Text className="text-[12px] font-semibold uppercase tracking-[0.5px] text-surface">

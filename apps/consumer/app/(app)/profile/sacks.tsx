@@ -125,7 +125,8 @@ export default function MySacksScreen() {
                 source={require("../../../assets/home/card-watermark.png")}
                 className="w-full rounded-[24px] p-[16px] items-center -mt-[10px]"
                 style={{ backgroundColor: colors.primary }}
-                imageStyle={{ resizeMode: "repeat", opacity: 0.08 }}
+                resizeMode="repeat"
+                imageStyle={{ opacity: 0.06 }}
               >
                 <Text className="text-[12px] font-semibold text-on-photo opacity-80 tracking-wide">
                   SACKS ASSIGNED

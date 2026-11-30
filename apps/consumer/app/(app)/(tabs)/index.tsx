@@ -219,7 +219,8 @@ export default function HomeScreen() {
               <ImageBackground
                 source={require("../../../assets/home/card-watermark.png")}
                 style={styles.pointsCard}
-                imageStyle={{ resizeMode: "repeat", opacity: 0.08 }}
+                resizeMode="repeat"
+                imageStyle={{ opacity: 0.06 }}
               >
                 <View style={styles.pointsTopRow}>
                   <Text style={styles.pointsLabel}>TOTAL TAKA POINTS</Text>
@@ -431,9 +432,11 @@ const styles = StyleSheet.create({
     paddingBottom: spacing(3.5),
   },
   headerLeft: {
+    flex: 1,
     flexDirection: "row",
     alignItems: "center",
     gap: spacing(3),
+    marginRight: spacing(2),
   },
   headerRight: {
     flexDirection: "row",
