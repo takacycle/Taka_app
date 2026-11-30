@@ -69,7 +69,7 @@ function AchievementCard({
 }) {
   const locked = !a.earned;
   return (
-    <Pressable onPress={onPress} className={`${widthClass} bg-surface rounded-[14px] p-[10px] items-center active:opacity-80`}>
+    <Pressable onPress={onPress} className={`${widthClass} bg-surface rounded-[16px] p-[10px] items-center active:opacity-80`}>
       {withChip && (
         <View className="w-full flex-row justify-end">
           <Text

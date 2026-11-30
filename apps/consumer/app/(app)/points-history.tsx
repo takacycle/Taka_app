@@ -101,7 +101,7 @@ export default function PointsHistoryScreen() {
 
       {/* month selector card */}
       <View className="px-[20px] pt-[12px]">
-        <View className="flex-row items-center justify-between rounded-[14px] bg-surface px-[10px] py-[10px]">
+        <View className="flex-row items-center justify-between rounded-[16px] bg-surface px-[10px] py-[10px]">
           <Pressable
             onPress={() => monthIso && setMonthIso(shiftMonth(monthIso, -1))}
             disabled={!monthIso}

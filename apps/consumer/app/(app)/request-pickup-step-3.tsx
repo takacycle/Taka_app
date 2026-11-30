@@ -94,7 +94,7 @@ export default function RequestPickupStep3Screen() {
         showsVerticalScrollIndicator={false}
       >
         {/* Step Progress Card (Step 3 Active) */}
-        <View className="bg-white rounded-[14px] p-4 gap-3">
+        <View className="bg-white rounded-[16px] p-4 gap-3">
           <Text className="text-[11px] font-semibold tracking-wider text-primary text-right">
             REVIEW & CONFIRM
           </Text>
@@ -122,7 +122,7 @@ export default function RequestPickupStep3Screen() {
         </View>
 
         {/* Review Summary Card */}
-        <View className="bg-white rounded-[14px] p-4 gap-4">
+        <View className="bg-white rounded-[16px] p-4 gap-4">
           <View className="gap-2">
             <View className="flex-row items-center gap-1.5">
               <Ionicons

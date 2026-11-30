@@ -120,13 +120,13 @@ export default function EditProfileScreen() {
                 <View className="flex-row gap-[12px]">
                   <Pressable
                     onPress={handleChangeAvatar}
-                    className="h-[42px] rounded-full bg-primary px-[24px] items-center justify-center active:opacity-80"
+                    className="h-[48px] rounded-full bg-primary px-[24px] items-center justify-center active:opacity-80"
                   >
                     <Text className="text-[15px] font-semibold text-surface">Change</Text>
                   </Pressable>
                   <Pressable
                     onPress={handleRemoveAvatar}
-                    className="h-[42px] rounded-full bg-surface-alt px-[24px] items-center justify-center active:opacity-80"
+                    className="h-[48px] rounded-full bg-surface-alt px-[24px] items-center justify-center active:opacity-80"
                   >
                     <Text className="text-[15px] font-semibold text-strong">Remove</Text>
                   </Pressable>
@@ -207,7 +207,7 @@ export default function EditProfileScreen() {
             <Pressable
               onPress={() => void handleSave()}
               disabled={isSaving}
-              className="h-[42px] rounded-full bg-primary flex-row items-center justify-center gap-[10px] active:opacity-80"
+              className="h-[48px] rounded-full bg-primary flex-row items-center justify-center gap-[10px] active:opacity-80"
               style={isSaving ? { backgroundColor: colors.textMuted } : null}
             >
               <Ionicons name="checkmark" size={20} color={colors.surface} />

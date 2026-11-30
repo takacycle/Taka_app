@@ -88,7 +88,7 @@ export default function RequestPickupStep2Screen() {
         showsVerticalScrollIndicator={false}
       >
         {/* Step Progress Card (Step 2 Active) */}
-        <View className="bg-white rounded-[14px] p-4 gap-3">
+        <View className="bg-white rounded-[16px] p-4 gap-3">
           <Text className="text-[11px] font-semibold tracking-wider text-primary text-center">
             SACK CONFIRMATION
           </Text>
@@ -118,7 +118,7 @@ export default function RequestPickupStep2Screen() {
         </View>
 
         {/* Accepted Plastics Card (Radius 14px, Padding 15px, Gap 10px) */}
-        <View className="bg-white rounded-[14px] p-[15px] gap-[10px]">
+        <View className="bg-white rounded-[16px] p-[16px] gap-[10px]">
           <View className="flex-row items-center gap-1.5 mb-1">
             <Ionicons name="sync-circle-outline" size={16} color={colors.textMuted} />
             <Text className="text-[11px] font-semibold tracking-wider text-muted">
@@ -168,7 +168,7 @@ export default function RequestPickupStep2Screen() {
         </View>
 
         {/* Sack Counter & Quality Multiplier Card (Radius 14px) */}
-        <View className="bg-white rounded-[14px] p-[15px] gap-4">
+        <View className="bg-white rounded-[16px] p-[16px] gap-4">
           <View className="gap-1">
             <View className="flex-row items-center gap-1.5">
               <MaterialCommunityIcons
@@ -190,7 +190,7 @@ export default function RequestPickupStep2Screen() {
             <Pressable
               onPress={decrementSacks}
               disabled={sackCount <= 1}
-              className={`w-[44px] h-[44px] rounded-full bg-surface-alt border border-ozone items-center justify-center ${
+              className={`w-[44px] h-[48px] rounded-full bg-surface-alt border border-ozone items-center justify-center ${
                 sackCount <= 1 ? "opacity-40" : "active:opacity-75"
               }`}
             >
@@ -204,7 +204,7 @@ export default function RequestPickupStep2Screen() {
             <Pressable
               onPress={incrementSacks}
               disabled={sackCount >= 10}
-              className={`w-[44px] h-[44px] rounded-full bg-primary items-center justify-center ${
+              className={`w-[44px] h-[48px] rounded-full bg-primary items-center justify-center ${
                 sackCount >= 10 ? "opacity-40" : "active:opacity-85"
               }`}
             >
@@ -256,7 +256,7 @@ export default function RequestPickupStep2Screen() {
         </View>
 
         {/* Quality Reminders Card (Padding 16px, Gap 11px) */}
-        <View className="bg-white rounded-[14px] p-[16px] gap-[11px]">
+        <View className="bg-white rounded-[16px] p-[16px] gap-[11px]">
           <Text className="text-[11px] font-semibold tracking-wider text-muted">
             QUALITY REMINDERS
           </Text>
@@ -300,7 +300,7 @@ export default function RequestPickupStep2Screen() {
           <Pressable
             onPress={handleNext}
             disabled={!qualityConfirmed}
-            className={`flex-1 flex-row items-center justify-center bg-primary h-[44px] rounded-full gap-1 ${
+            className={`flex-1 flex-row items-center justify-center bg-primary h-[48px] rounded-full gap-1 ${
               qualityConfirmed ? "active:opacity-85" : "opacity-50"
             }`}
           >

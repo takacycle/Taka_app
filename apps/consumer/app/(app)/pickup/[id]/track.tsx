@@ -394,7 +394,7 @@ export default function TrackPickupScreen() {
         {canCancel ? (
           <Pressable
             onPress={confirmCancel}
-            className="mx-[20px] mt-[16px] h-[42px] flex-row items-center justify-center gap-[10px] rounded-full bg-danger-soft active:opacity-80"
+            className="mx-[20px] mt-[16px] h-[48px] flex-row items-center justify-center gap-[10px] rounded-full bg-danger-soft active:opacity-80"
             accessibilityRole="button"
             accessibilityLabel="Cancel pickup"
           >

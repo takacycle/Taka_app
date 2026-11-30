@@ -73,7 +73,7 @@ export default function RequestPickupScreen() {
           keyboardShouldPersistTaps="handled"
         >
           {/* Step Progress Card */}
-          <View className="bg-white rounded-[14px] p-4 gap-3">
+          <View className="bg-white rounded-[16px] p-4 gap-3">
             <Text className="text-[11px] font-semibold tracking-wider text-primary">
               CONFIRM DETAILS
             </Text>
@@ -105,7 +105,7 @@ export default function RequestPickupScreen() {
           </View>
 
           {/* Your Zone Card */}
-          <View className="bg-white rounded-[14px] p-4 gap-3">
+          <View className="bg-white rounded-[16px] p-4 gap-3">
             <View className="flex-row items-center gap-1.5">
               <Ionicons name="map-outline" size={14} color={colors.textMuted} />
               <Text className="text-[11px] font-semibold tracking-wider text-muted">
@@ -137,7 +137,7 @@ export default function RequestPickupScreen() {
           </View>
 
           {/* Pickup Address Card */}
-          <View className="bg-white rounded-[14px] p-4 gap-3">
+          <View className="bg-white rounded-[16px] p-4 gap-3">
             <View className="flex-row items-center gap-1.5">
               <Ionicons name="location-outline" size={14} color={colors.textMuted} />
               <Text className="text-[11px] font-semibold tracking-wider text-muted">
@@ -174,7 +174,7 @@ export default function RequestPickupScreen() {
           </View>
 
           {/* Select Date Card */}
-          <View className="bg-white rounded-[14px] p-4 gap-3">
+          <View className="bg-white rounded-[16px] p-4 gap-3">
             <View className="flex-row items-center justify-between">
               <View className="flex-row items-center gap-1.5">
                 <Ionicons name="calendar-outline" size={14} color={colors.textMuted} />
@@ -234,7 +234,7 @@ export default function RequestPickupScreen() {
           </View>
 
           {/* Notes for Agent Card */}
-          <View className="bg-white rounded-[14px] p-4 gap-3">
+          <View className="bg-white rounded-[16px] p-4 gap-3">
             <View className="flex-row items-center gap-1.5">
               <Ionicons
                 name="document-text-outline"

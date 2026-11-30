@@ -70,12 +70,12 @@ export default function NotificationsScreen() {
             <View key={item.id} className="gap-[14px]">
               <Pressable
                 onPress={() => void markRead(item.id)}
-                className={`flex-row items-start p-[10px] rounded-[14px] gap-3 ${
+                className={`flex-row items-start p-[10px] rounded-[16px] gap-3 ${
                   item.unread ? "bg-surface-alt" : "bg-surface"
                 }`}
               >
                 <View
-                  className="w-[44px] h-[44px] rounded-full items-center justify-center"
+                  className="w-[44px] h-[48px] rounded-full items-center justify-center"
                   style={{ backgroundColor: style.bg }}
                 >
                   <Icon color={style.fg} size={22} />

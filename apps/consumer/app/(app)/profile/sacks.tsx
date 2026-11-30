@@ -145,7 +145,7 @@ export default function MySacksScreen() {
 
                 <Pressable
                   onPress={() => router.push("/(app)/profile/request-sacks")}
-                  className="w-full h-[42px] rounded-full bg-surface flex-row items-center justify-center gap-[10px] mt-[12px] active:opacity-80"
+                  className="w-full h-[48px] rounded-full bg-surface flex-row items-center justify-center gap-[10px] mt-[12px] active:opacity-80"
                 >
                   <Ionicons name="add" size={20} color={colors.textStrong} />
                   <Text className="text-[15px] font-semibold text-strong">Request more Sacks</Text>

@@ -217,7 +217,7 @@ export default function ImpactScreen() {
           {/* ---- Share CTA ---- */}
           <Pressable
             onPress={handleShare}
-            className="mt-[16px] h-[46px] flex-row items-center justify-center gap-[8px] rounded-full bg-primary active:opacity-85"
+            className="mt-[16px] h-[48px] flex-row items-center justify-center gap-[8px] rounded-full bg-primary active:opacity-85"
           >
             <Ionicons name="share-outline" size={17} color={colors.surface} />
             <Text className="text-[15px] font-semibold text-surface">Share your Impact</Text>
