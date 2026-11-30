@@ -24,28 +24,36 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const [isLoading, setIsLoading] = useState(true);
 
   async function loadProfile(userId: string) {
-    const { data } = await supabase
-      .from("app_users")
-      .select("id, full_name, phone, organization_id, zone_id, area, created_at")
-      .eq("id", userId)
-      .maybeSingle();
+    // Try the full column set first; fall back when the live table
+    // predates a column so the profile read never fails wholesale.
+    let data: Record<string, unknown> | null = null;
+    for (const cols of [
+      "id, full_name, phone, organization_id, zone_id, area, created_at",
+      "id, full_name, phone, organization_id, zone_id, created_at",
+    ]) {
+      const { data: row, error } = await supabase.from("app_users").select(cols).eq("id", userId).maybeSingle();
+      if (!error) {
+        data = row as Record<string, unknown> | null;
+        break;
+      }
+    }
 
     setProfile(
       data
         ? {
-            id: data.id,
-            fullName: data.full_name,
-            phone: data.phone,
-            organizationId: data.organization_id,
-            zoneId: data.zone_id,
-            area: data.area ?? null,
-            createdAt: data.created_at,
+            id: data.id as string,
+            fullName: (data.full_name as string) ?? "",
+            phone: (data.phone as string) ?? "",
+            organizationId: (data.organization_id as string) ?? null,
+            zoneId: (data.zone_id as string) ?? null,
+            area: (data.area as string) ?? null,
+            createdAt: (data.created_at as string) ?? "",
           }
         : null,
     );
 
     // Fire-and-forget — a denied permission or missing EAS project shouldn't block sign-in.
-    if (data) registerForPushNotifications(data.id).catch(() => {});
+    if (data) registerForPushNotifications((data.id as string) ?? userId).catch(() => {});
   }
 
   useEffect(() => {

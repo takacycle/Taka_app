@@ -70,22 +70,34 @@ async function loadDemoProfile(): Promise<MyProfile> {
   }
 }
 
+/** Column sets tried in order — the live table may predate some v1.1
+ * columns (e.g. area); a schema gap must never blank the whole read. */
+const PROFILE_COLS_FULL = "id, full_name, phone, zone_id, area, landmark_notes";
+const PROFILE_COLS_SAFE = "id, full_name, phone, zone_id, landmark_notes";
+const PROFILE_COLS_MIN = "id, full_name, phone";
+
 export async function getMyProfile(userId: string): Promise<MyProfile> {
   if (isOfflineMode) return loadDemoProfile();
 
-  const { data, error } = await supabase
-    .from("app_users")
-    .select("id, full_name, phone, zone_id, area, landmark_notes")
-    .eq("id", userId)
-    .maybeSingle();
-  if (error) throw error;
-
-  if (!data) return { ...DEMO_PROFILE, id: userId };
+  let data: Record<string, unknown> | null = null;
+  let lastError: unknown = null;
+  for (const cols of [PROFILE_COLS_FULL, PROFILE_COLS_SAFE, PROFILE_COLS_MIN]) {
+    const { data: row, error } = await supabase.from("app_users").select(cols).eq("id", userId).maybeSingle();
+    if (!error) {
+      data = row as Record<string, unknown> | null;
+      break;
+    }
+    lastError = error;
+  }
+  if (!data) {
+    if (lastError) throw lastError;
+    return { ...DEMO_PROFILE, id: userId };
+  }
 
   let zoneLabel = "";
   let city = "";
   if (data.zone_id) {
-    const zone = await getZone(data.zone_id).catch(() => null);
+    const zone = await getZone(data.zone_id as string).catch(() => null);
     zoneLabel = zone?.name ?? "";
     city = zone?.city ?? "";
   }
@@ -98,14 +110,14 @@ export async function getMyProfile(userId: string): Promise<MyProfile> {
   }
 
   return {
-    id: data.id,
-    fullName: data.full_name ?? "",
-    phone: data.phone ?? "",
-    zoneId: data.zone_id ?? null,
+    id: data.id as string,
+    fullName: (data.full_name as string) ?? "",
+    phone: (data.phone as string) ?? "",
+    zoneId: (data.zone_id as string) ?? null,
     zoneLabel,
     city,
-    area: data.area ?? "",
-    landmarkNotes: data.landmark_notes ?? "",
+    area: (data.area as string) ?? "",
+    landmarkNotes: (data.landmark_notes as string) ?? "",
     tier,
   };
 }
@@ -136,8 +148,25 @@ export async function updateMyProfile(userId: string, patch: ProfilePatch): Prom
   if (patch.landmarkNotes !== undefined) update.landmark_notes = patch.landmarkNotes;
   if (patch.zoneId !== undefined) update.zone_id = patch.zoneId;
 
-  // upsert — a brand-new signup may have no app_users row yet
-  const { error } = await supabase.from("app_users").upsert({ id: userId, ...update }, { onConflict: "id" });
+  // upsert — a brand-new signup may have no app_users row yet. If the
+  // live table predates optional columns (area/landmark_notes), retry with
+  // narrower writes so the essential fields (name, phone) always stick.
+  const attempt = (cols: Record<string, string>) =>
+    supabase.from("app_users").upsert({ id: userId, ...cols }, { onConflict: "id" });
+
+  let { error } = await attempt(update);
+  if (error && (update.area !== undefined || update.landmark_notes !== undefined)) {
+    const trimmed: Record<string, string> = { ...update };
+    delete trimmed.area;
+    delete trimmed.landmark_notes;
+    ({ error } = await attempt(trimmed));
+  }
+  if (error) {
+    const core: Record<string, string> = {};
+    if (update.full_name !== undefined) core.full_name = update.full_name;
+    if (update.phone !== undefined) core.phone = update.phone;
+    ({ error } = await attempt(core));
+  }
   if (error) throw error;
   return getMyProfile(userId);
 }
