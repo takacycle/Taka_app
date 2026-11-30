@@ -1,15 +1,4 @@
-/**
- * SINGLE SOURCE OF TRUTH for every hex in the app.
- *
- * lib/theme.ts re-exports `colors` from here, and tailwind.config.js
- * generates semantic classes (bg-primary, text-strong, border-ozone, …)
- * from the same object. Screens must never write a raw hex — use the
- * theme import or the className equivalent.
- *
- * Values are pixel-sampled from the Figma v1.1 renders (file TakaCycle,
- * 🔥 Mobile app → Consumer App Version 1.1).
- */
-module.exports = {
+const palette = {
   /* Brand */
   primary: "#3EA35F", // action green: buttons, selected states, badges
   primaryDark: "#1E4520", // logo dark green, deep surfaces
@@ -60,3 +49,13 @@ module.exports = {
   medalBronze: "#CD7F32",
   scrim: "#0C2A40", // dim layer behind sheets/photo overlays
 };
+
+/**
+ * Export BOTH shapes so every consumer interops correctly:
+ *  - `import { palette } from "./tailwind-palette"` (theme.ts, TS named import)
+ *  - `require("./lib/tailwind-palette.js")` (tailwind.config.js — flat keys)
+ * Without the `palette` key on module.exports, the TS named import is
+ * `undefined` at runtime (Metro/CJS interop) — that was the startup crash.
+ */
+module.exports = { ...palette, palette, default: palette };
+
