@@ -14,30 +14,36 @@ type PlasticCategory = {
   image?: ImageSourcePropType;
 };
 
+const BOTTLE_IMG = require("../../assets/request-pickup/pet-bottle.jpg");
+
 const ACCEPTED_PLASTICS: PlasticCategory[] = [
   {
     id: "pet",
     title: "PET bottles",
     points: "100 points / kg",
     description: "Water bottles, soft drink bottles, juice bottles",
+    image: BOTTLE_IMG,
   },
   {
     id: "hdpe",
     title: "HDPE Containers",
     points: "80 points / kg",
     description: "Water bottles, soft drink bottles, juice bottles",
+    image: BOTTLE_IMG,
   },
   {
     id: "sachet",
     title: "Sachet water bags",
     points: "60 points / kg",
     description: "Water bottles, soft drink bottles, juice bottles",
+    image: BOTTLE_IMG,
   },
   {
     id: "mixed",
     title: "Mixed plastics",
     points: "50 points / kg",
     description: "Water bottles, soft drink bottles, juice bottles",
+    image: BOTTLE_IMG,
   },
 ];
 
@@ -137,7 +143,7 @@ export default function RequestPickupStep2Screen() {
                   <Image
                     source={item.image}
                     className="w-full h-full"
-                    resizeMode="contain"
+                    resizeMode="cover"
                   />
                 ) : (
                   <MaterialCommunityIcons
