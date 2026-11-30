@@ -53,7 +53,9 @@ export default function NotificationsScreen() {
         </Pressable>
       </View>
 
-      {/* Feed: unread cards get the surface-alt fill, hairline dividers between */}
+      {/* Feed: flat rows with hairline dividers between them (Figma frame
+       * 1171279007 — gap 14, rows separated by a line, no card borders).
+       * Unread rows keep the soft surface-alt fill. */}
       <ScrollView
         className="flex-1"
         contentContainerClassName="w-full self-center max-w-[560px] px-[20px]"
@@ -69,15 +71,16 @@ export default function NotificationsScreen() {
           const style = KIND_STYLE[item.kind];
           const Icon = style.Icon;
           return (
-            <View key={item.id} className="gap-[14px]">
+            <View key={item.id}>
+              {index > 0 && <View className="h-px bg-ozone" />}
               <Pressable
                 onPress={() => void markRead(item.id)}
-                className={`flex-row items-start rounded-[16px] border border-ozone p-[14px] gap-3 ${
+                className={`flex-row items-start py-[14px] gap-3 ${
                   item.unread ? "bg-surface-alt" : "bg-surface"
                 }`}
               >
                 <View
-                  className="w-[44px] h-[48px] rounded-full items-center justify-center"
+                  className="w-[44px] h-[44px] rounded-full items-center justify-center"
                   style={{ backgroundColor: style.bg }}
                 >
                   <Icon color={style.fg} size={22} />
