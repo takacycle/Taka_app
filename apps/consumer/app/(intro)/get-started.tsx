@@ -39,7 +39,8 @@ export default function GetStarted() {
 
         <PopIn delay={90}>
           <PillButton
-            label="Get Started ›"
+            label="Get Started"
+            chevron
             variant="photo"
             onPress={() => router.push("/(auth)/account-type")}
             style={styles.cta}

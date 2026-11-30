@@ -140,7 +140,8 @@ export default function Onboarding() {
         <IntroDots count={SLIDES.length} active={index} />
 
         <PillButton
-          label={index >= SLIDES.length - 1 ? "Get Started" : "Next ›"}
+          label={index >= SLIDES.length - 1 ? "Get Started" : "Next"}
+          chevron={index < SLIDES.length - 1}
           variant="photo"
           onPress={goNext}
         />
