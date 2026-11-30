@@ -43,7 +43,10 @@ interface AppTabBarProps {
       canPreventDefault: true;
     }) => unknown;
   };
-  navigateToTab: (routeKey: string) => void;
+  /** Standard react-navigation navigation object (present in expo-router's tabBar prop). */
+  navigation?: { navigate: (name: string) => void };
+  /** Older expo-router builds passed this instead — kept as a fallback. */
+  navigateToTab?: (routeKey: string) => void;
 }
 
 function AppTabBar(props: AppTabBarProps) {
@@ -65,7 +68,11 @@ function AppTabBar(props: AppTabBarProps) {
           canPreventDefault: true,
         }) as { defaultPrevented?: boolean } | undefined;
         if (!focused && !event?.defaultPrevented) {
-          props.navigateToTab(route.key);
+          if (typeof props.navigateToTab === "function") {
+            props.navigateToTab(route.key);
+          } else {
+            props.navigation?.navigate(route.name);
+          }
         }
       },
     };

@@ -1,9 +1,11 @@
 /**
  * TabBar — the v1.1 bottom nav: flat white bar, five tabs, active = filled
  * green glyph + green label, inactive = outline gray glyph + gray label.
- * (Replaces the floating spring pill — the v1.1 renders show this flat bar.)
+ *
+ * Deliberately styled with a plain StyleSheet (not NativeWind classes) —
+ * this bar must render correctly even if class compilation hiccups.
  */
-import { Pressable, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors } from "../../lib/theme";
 import type { ReactNode } from "react";
@@ -20,25 +22,26 @@ export function FlatTabBar({ items }: { items: FlatTabItem[] }) {
   const insets = useSafeAreaInsets();
 
   return (
-    <View
-      className="bg-surface border-t border-ozone"
-      style={{ paddingBottom: Math.max(insets.bottom, 12) }}
-    >
-      <View className="flex-row items-start justify-around px-[8px] pt-[10px]">
+    <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 10) }]}>
+      <View style={styles.row}>
         {items.map((item) => (
           <Pressable
             key={item.key}
             onPress={item.onPress}
-            className="flex-1 items-center gap-[4px] active:opacity-70"
             hitSlop={8}
+            style={styles.tab}
+            accessibilityRole="button"
+            accessibilityState={item.focused ? { selected: true } : {}}
           >
-            {item.icon}
+            <View style={styles.iconWrap}>{item.icon}</View>
             <Text
-              className="text-[12px]"
-              style={{
-                color: item.focused ? colors.primary : colors.textMuted,
-                fontWeight: item.focused ? "600" : "400",
-              }}
+              style={[
+                styles.label,
+                {
+                  color: item.focused ? colors.primary : colors.textMuted,
+                  fontWeight: item.focused ? "600" : "400",
+                },
+              ]}
             >
               {item.label}
             </Text>
@@ -48,3 +51,41 @@ export function FlatTabBar({ items }: { items: FlatTabItem[] }) {
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  bar: {
+    backgroundColor: colors.surface,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.ozoneGray,
+    paddingTop: 8,
+    paddingHorizontal: 8,
+    /* soft lift above content — Android + iOS */
+    elevation: 12,
+    shadowColor: colors.scrim,
+    shadowOffset: { width: 0, height: -3 },
+    shadowOpacity: 0.07,
+    shadowRadius: 8,
+  },
+  row: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    justifyContent: "space-around",
+  },
+  tab: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "flex-start",
+    paddingTop: 2,
+    minHeight: 48,
+  },
+  iconWrap: {
+    height: 26,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  label: {
+    fontSize: 12,
+    lineHeight: 16,
+    marginTop: 4,
+  },
+});
