@@ -8,7 +8,8 @@
  * Continue to the sack.
  */
 import { useMemo, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet,  View } from "react-native";
+import { Text } from "./../../components/ui/app-text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { colors, layout, radii, spacing, type } from "../../lib/theme";

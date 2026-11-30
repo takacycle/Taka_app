@@ -1,7 +1,8 @@
 /**
  * Wordmark + Skip row used at the top of photo screens.
  */
-import { View, Text, Pressable, StyleSheet } from "react-native";
+import { View,  Pressable, StyleSheet } from "react-native";
+import { Text } from "./../ui/app-text";
 import { colors, radii, spacing, type } from "../../lib/theme";
 import { LogoWordmark } from "../brand-art";
 

@@ -8,7 +8,8 @@
  * replaces to the confirmation screen with the code + expiry.
  */
 import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView,  View } from "react-native";
+import { Text } from "./../../components/ui/app-text";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -153,7 +154,7 @@ export default function RewardDetailScreen() {
             <Text className="mt-[8px] text-[22px] font-bold text-strong">{reward.name}</Text>
             <View className="mt-[10px] flex-row items-center justify-between">
               <View className="flex-row items-center gap-[5px] rounded-full bg-gold-soft px-[12px] py-[7px]">
-                <Text className="text-[13px]">⭐</Text>
+                <Ionicons name="star" size={13} color={colors.bannerGoldFg} />
                 <Text className="text-[13px] font-semibold text-strong">
                   {cost.toLocaleString("en-US")}
                 </Text>

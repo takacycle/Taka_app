@@ -11,7 +11,8 @@
  * AsyncStorage or offline branching in the screen).
  */
 import { useCallback, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, ImageBackground, Pressable, ScrollView, View } from "react-native";
+import { Text } from "./../../../components/ui/app-text";
 import { useRouter, useFocusEffect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -93,7 +94,12 @@ export default function PointsScreen() {
           <PopIn>
             <View className="items-center">
               <View className="h-[20px] w-[90%] rounded-t-[16px]" style={{ marginBottom: -11, backgroundColor: "rgba(48, 168, 86, 0.35)" }} />
-              <View className="w-full overflow-hidden rounded-[24px] p-[20px]" style={{ backgroundColor: colors.primary }}>
+              <ImageBackground
+                source={require("../../../assets/home/card-watermark.png")}
+                className="w-full overflow-hidden rounded-[24px] p-[20px]"
+                style={{ backgroundColor: colors.primary }}
+                imageStyle={{ resizeMode: "repeat", opacity: 0.08 }}
+              >
                 <View className="flex-row items-start justify-between">
                   <Text className="text-[12px] font-semibold uppercase tracking-[0.5px] text-surface">
                     Total Taka Points
@@ -162,7 +168,7 @@ export default function PointsScreen() {
                     <Text className="text-[16px] font-semibold text-surface">Earn more</Text>
                   </Pressable>
                 </View>
-              </View>
+              </ImageBackground>
             </View>
           </PopIn>
 

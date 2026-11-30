@@ -2,13 +2,14 @@ import { colors } from "./../../lib/theme";
 import React, { useMemo, useState } from "react";
 import {
   View,
-  Text,
+  
   TextInput,
   Pressable,
   ScrollView,
   KeyboardAvoidingView,
   Platform,
 } from "react-native";
+import { Text } from "./../../components/ui/app-text";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons, Feather } from "@expo/vector-icons";
 import { useRouter } from "expo-router";

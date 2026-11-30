@@ -10,6 +10,8 @@
  */
 import { colors } from "../../../lib/theme";
 import { useCallback, useMemo, useState } from "react";
+import { Image, StyleSheet } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
 import {
   ActivityIndicator,
   Dimensions,
@@ -24,7 +26,13 @@ import { router, useFocusEffect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { CenterHeader } from "../../../components/ui/center-header";
 import { Blobatar } from "../../../components/ui/blobatar";
+import { SackBagIcon } from "../../../components/ui/simple-icons";
 import { PopIn } from "../../../components/ui/pop-in";
+
+const medalGold = require("../../../assets/home/medal-gold.png");
+const medalSilver = require("../../../assets/home/medal-silver.png");
+const medalBronze = require("../../../assets/home/medal-bronze.png");
+const laurel = require("../../../assets/home/laurel.png");
 import { useAuth } from "../../../lib/auth-context";
 import {
   listActiveChallenges,
@@ -38,6 +46,7 @@ import {
   type LeaderboardWindow,
 } from "../../../lib/leaderboard";
 import { getZone } from "../../../lib/zones";
+import { getAchievements } from "../../../lib/achievements";
 
 const PLASTIC_FREE_APRIL_IMAGE = require("../../../assets/challenges/plastic-free-april.jpg");
 const DEFAULT_CHALLENGE_IMAGE = require("../../../assets/challenges/school-drive.jpg");
@@ -71,6 +80,8 @@ export default function CommunityScreen() {
   const [challenges, setChallenges] = useState<ActiveChallenge[]>([]);
   const [totalKg, setTotalKg] = useState(0);
   const [entries, setEntries] = useState<LeaderboardEntry[]>([]);
+  const [achievementCount, setAchievementCount] = useState(5);
+  const [achievementTotal, setAchievementTotal] = useState(9);
   const [zoneLabel, setZoneLabel] = useState("Zone 12");
   const [boardWindow, setBoardWindow] = useState<LeaderboardWindow>("this_week");
   const [isLoading, setIsLoading] = useState(true);
@@ -85,12 +96,17 @@ export default function CommunityScreen() {
         getCommunityRecycledKg(session?.user.id ?? "").catch(() => 0),
         getZoneLeaderboard(zoneId, boardWindow).catch(() => []),
         getZone(zoneId).catch(() => null),
-      ]).then(([challengeList, kg, board, zone]) => {
+        getAchievements(session?.user.id ?? "me", 0).catch(() => null),
+      ]).then(([challengeList, kg, board, zone, achievements]) => {
         if (cancelled) return;
         setChallenges(challengeList);
         setTotalKg(kg);
         setEntries(board.length > 0 ? board : DEMO_BOARD);
         setZoneLabel(zone?.name ?? "Zone 12");
+        if (achievements) {
+          setAchievementCount(achievements.unlocked);
+          setAchievementTotal(achievements.total);
+        }
         setIsLoading(false);
       });
       return () => {
@@ -151,9 +167,14 @@ export default function CommunityScreen() {
           <PopIn style={{ marginHorizontal: 20, marginTop: 16 }} delay={0}>
             <Pressable
               onPress={() => router.push("/(app)/impact")}
-              className="rounded-[20px] p-[16px] active:opacity-90"
-              style={{ backgroundColor: colors.statusInfo }}
+              className="overflow-hidden rounded-[20px] p-[16px] active:opacity-90"
             >
+              <LinearGradient
+                colors={["#5BACD6", "#469FC6"]}
+                start={{ x: 0.5, y: 0 }}
+                end={{ x: 0.5, y: 1 }}
+                style={StyleSheet.absoluteFill}
+              />
               <View className="flex-row">
                 <View className="flex-1">
                   <Text className="text-[11px] font-medium tracking-widest text-white/90">
@@ -167,7 +188,7 @@ export default function CommunityScreen() {
                 </View>
                 <View className="items-end justify-between">
                   <Ionicons name="chevron-forward" size={18} color={colors.surface} />
-                  <Text className="text-[34px]">♻️</Text>
+                  <Ionicons name="refresh-outline" size={30} color={colors.surface} />
                 </View>
               </View>
             </Pressable>
@@ -203,7 +224,8 @@ export default function CommunityScreen() {
                           </Chip>
                           <View className="flex-row gap-[6px]">
                             <Chip>
-                              <Text className="text-[13px] text-strong">{`⭐ +${challenge.rewardPoints ?? 500}`}</Text>
+                              <Ionicons name="star" size={13} color={colors.bannerGoldFg} />
+                              <Text className="text-[13px] text-strong">{`+${challenge.rewardPoints ?? 500}`}</Text>
                             </Chip>
                             <Chip>
                               <Ionicons name="time-outline" size={13} color={colors.textMuted} />
@@ -212,7 +234,11 @@ export default function CommunityScreen() {
                           </View>
                         </View>
 
-                        <View className="bg-scrim/50 px-[14px] pb-[12px] pt-[24px]">
+                        <LinearGradient
+                          colors={["rgba(12,42,64,0)", "rgba(12,42,64,0.72)"]}
+                          locations={[0, 0.45]}
+                          style={{ paddingHorizontal: 14, paddingBottom: 12, paddingTop: 40 }}
+                        >
                           <Text className="text-[18px] font-bold text-white">{challenge.name}</Text>
                           <Text className="mt-[2px] text-[13px] text-white/90" numberOfLines={1}>
                             {challenge.description}
@@ -229,7 +255,7 @@ export default function CommunityScreen() {
                               style={{ width: `${pct}%` }}
                             />
                           </View>
-                        </View>
+                        </LinearGradient>
                       </ImageBackground>
                     </Pressable>
                   </PopIn>
@@ -244,18 +270,23 @@ export default function CommunityScreen() {
           <PopIn style={{ marginHorizontal: 20, marginTop: 16 }} delay={0}>
             <Pressable
               onPress={() => router.push("/(app)/achievements")}
-              className="flex-row items-center justify-between rounded-[20px] p-[16px] active:opacity-90"
-              style={{ backgroundColor: colors.bannerGoldFg }}
+              className="flex-row items-center justify-between overflow-hidden rounded-[20px] p-[16px] active:opacity-90"
               accessibilityRole="button"
               accessibilityLabel="View achievements"
             >
+              <LinearGradient
+                colors={["#FEA804", "#EDFC7D"]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0.6 }}
+                style={StyleSheet.absoluteFill}
+              />
               <View className="flex-1">
                 <Text className="text-[11px] font-medium tracking-widest text-white/90">
                   ACHIEVEMENTS UNLOCKED
                 </Text>
                 <View className="mt-[4px] flex-row items-baseline">
-                  <Text className="text-[32px] font-bold text-white">5</Text>
-                  <Text className="ml-[2px] text-[16px] font-semibold text-white/90">/9</Text>
+                  <Text className="text-[32px] font-bold text-white">{achievementCount}</Text>
+                  <Text className="ml-[2px] text-[16px] font-semibold text-white/90">/{achievementTotal}</Text>
                 </View>
               </View>
               <View className="items-end justify-between self-stretch">
@@ -300,14 +331,13 @@ export default function CommunityScreen() {
                   const ringSize = place === 1 ? 88 : 72;
                   const blobSize = place === 1 ? 80 : 64;
                   const pedestalH = place === 1 ? 64 : place === 2 ? 56 : 48;
+                  const medal = place === 1 ? medalGold : place === 2 ? medalSilver : medalBronze;
                   const ringClass =
                     place === 1
                       ? "border-medal-gold bg-gold-soft"
                       : place === 2
                         ? "border-medal-silver bg-surface-alt"
                         : "border-medal-bronze bg-warn-soft";
-                  const pedestalClass =
-                    place === 1 ? "bg-gold-soft" : place === 2 ? "bg-surface-alt" : "bg-warn-soft";
                   return (
                     <View key={entry.userId} className="items-center" style={{ width: 108 }}>
                       <View className="relative items-center justify-center" style={{ width: ringSize, height: ringSize }}>
@@ -317,18 +347,21 @@ export default function CommunityScreen() {
                         >
                           <Blobatar name={entry.fullName} size={blobSize} animate="none" />
                         </View>
-                        {place !== 2 ? (
-                          <Text className="absolute -bottom-[8px] text-[16px]">{place === 1 ? "🥇" : "🥉"}</Text>
-                        ) : null}
+                        <Image source={medal} style={{ width: 24, height: 25, position: "absolute", bottom: -10 }} />
                       </View>
                       <View
-                        className={`mt-[8px] w-full rounded-[8px] ${pedestalClass}`}
+                        className={`mt-[8px] w-full rounded-t-[12px] ${
+                          place === 1 ? "bg-gold-soft" : place === 2 ? "bg-surface-alt" : "bg-warn-soft"
+                        }`}
                         style={{ height: pedestalH }}
                       />
                       <Text className="mt-[8px] text-[15px] font-semibold text-strong" numberOfLines={1}>
                         {entry.fullName}
                       </Text>
-                      <Text className="mt-[2px] text-[13px] text-muted">{`🎒 ${formatKg(entry.totalKg)} kg`}</Text>
+                      <View className="mt-[2px] flex-row items-center gap-[4px]">
+                        <SackBagIcon color={colors.primary} size={13} />
+                        <Text className="text-[13px] text-muted">{`${formatKg(entry.totalKg)} kg`}</Text>
+                      </View>
                     </View>
                   );
                 })}
@@ -336,11 +369,11 @@ export default function CommunityScreen() {
 
               {/* Gold rank banner */}
               <View className="mt-[16px] flex-row items-center justify-center gap-[8px] rounded-full bg-gold-soft px-[14px] py-[10px]">
-                <Text className="text-[14px]">🌿</Text>
+                <Image source={laurel} style={{ width: 13, height: 17 }} />
                 <Text className="text-[14px] text-strong">
                   You're <Text className="font-bold text-gold">#3</Text> on the {zoneLabel} Leaderboard
                 </Text>
-                <Text className="text-[14px]">🌿</Text>
+                <Image source={laurel} style={{ width: 13, height: 17, transform: [{ scaleX: -1 }] }} />
               </View>
 
               {/* Rank rows */}

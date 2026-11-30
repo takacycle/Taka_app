@@ -4,7 +4,8 @@
  * quote from design_doc.md, legal links, copyright footer.
  */
 import React from "react";
-import { Alert, Image, Pressable, ScrollView, Text, View } from "react-native";
+import { Alert, Image, Pressable, ScrollView,  View } from "react-native";
+import { Text } from "./../../components/ui/app-text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { colors } from "../../lib/theme";

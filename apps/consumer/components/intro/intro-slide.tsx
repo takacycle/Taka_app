@@ -3,8 +3,8 @@
  * exactly the Figma hierarchy. The wrapping screen positions it
  * bottom-anchored above the dots/button chrome.
  */
-import { Text } from "react-native";
 import { spacing, type } from "../../lib/theme";
+import { Text } from "../ui/app-text";
 
 export interface IntroSlideData {
   headline: string;

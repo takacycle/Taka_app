@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet,  View } from "react-native";
+import { Text } from "./../../components/ui/app-text";
 import { router, useFocusEffect } from "expo-router";
 import { CenterHeader } from "../../components/ui/center-header";
 import { AppTextField } from "../../components/ui/text-field";

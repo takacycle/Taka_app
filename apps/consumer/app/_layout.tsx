@@ -2,15 +2,23 @@ import "../global.css";
 import { Stack } from "expo-router";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { ActivityIndicator, View } from "react-native";
+import { useFonts } from "@expo-google-fonts/dm-sans";
+import {
+  DMSans_400Regular,
+  DMSans_500Medium,
+  DMSans_600SemiBold,
+  DMSans_700Bold,
+} from "@expo-google-fonts/dm-sans";
 import { AuthProvider, useAuth } from "../lib/auth-context";
+import { colors } from "../lib/theme";
 
-function RootNavigator() {
+function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
   const { session, profile, isLoading } = useAuth();
 
-  if (isLoading) {
+  if (isLoading || !fontsReady) {
     return (
-      <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-        <ActivityIndicator />
+      <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.splashBg }}>
+        <ActivityIndicator color={colors.primary} />
       </View>
     );
   }
@@ -49,10 +57,17 @@ function RootNavigator() {
 }
 
 export default function RootLayout() {
+  const [fontsLoaded] = useFonts({
+    DMSans_400Regular,
+    DMSans_500Medium,
+    DMSans_600SemiBold,
+    DMSans_700Bold,
+  });
+
   return (
     <SafeAreaProvider>
       <AuthProvider>
-        <RootNavigator />
+        <RootNavigator fontsReady={fontsLoaded} />
       </AuthProvider>
     </SafeAreaProvider>
   );

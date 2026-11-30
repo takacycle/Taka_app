@@ -12,9 +12,10 @@ import {
   Dimensions,
   Pressable,
   ScrollView,
-  Text,
+  
   View,
 } from "react-native";
+import { Text } from "./../../../../components/ui/app-text";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "../../../../lib/auth-context";
@@ -315,7 +316,9 @@ export default function TrackPickupScreen() {
               <Text className="text-[16px] font-semibold text-strong" numberOfLines={1}>
                 {agentName}
               </Text>
-              <Text className="mt-[2px] text-[13px] text-muted">{"GT-4821-22 • ⭐ 4.5"}</Text>
+              <Text className="mt-[2px] text-[13px] text-muted">GT-4821-22 • </Text>
+              <Ionicons name="star" size={12} color={colors.bannerGoldFg} />
+              <Text className="mt-[2px] text-[13px] text-muted"> 4.5</Text>
             </View>
           </Pressable>
           <Pressable

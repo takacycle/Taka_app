@@ -5,7 +5,8 @@
  * Deliberately styled with a plain StyleSheet (not NativeWind classes) —
  * this bar must render correctly even if class compilation hiccups.
  */
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet,  View } from "react-native";
+import { Text } from "./app-text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors } from "../../lib/theme";
 import type { ReactNode } from "react";

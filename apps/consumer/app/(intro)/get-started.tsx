@@ -1,7 +1,8 @@
 /**
  * Get Started (Figma: "Get Started") — REAL photo build.
  */
-import { View, Text, StyleSheet, Pressable } from "react-native";
+import { View,  StyleSheet, Pressable } from "react-native";
+import { Text } from "./../../components/ui/app-text";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, spacing, layout, type } from "../../lib/theme";

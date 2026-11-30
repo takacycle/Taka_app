@@ -12,10 +12,11 @@ import {
   Pressable,
   ScrollView,
   Share,
-  Text,
+  
   View,
   type ImageSourcePropType,
 } from "react-native";
+import { Text } from "./../../../components/ui/app-text";
 import { useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -124,7 +125,12 @@ export default function ChallengeDetailScreen() {
                   </>,
                 )}
                 <View className="flex-row gap-[6px]">
-                  {chip(<Text className="text-[13px] text-strong">{`⭐ +${challenge.rewardPoints ?? 500}`}</Text>)}
+                  {chip(
+                    <>
+                      <Ionicons name="star" size={13} color={colors.bannerGoldFg} />
+                      <Text className="text-[13px] text-strong">{`+${challenge.rewardPoints ?? 500}`}</Text>
+                    </>
+                  )}
                   {chip(
                     <>
                       <Ionicons name="time-outline" size={13} color={colors.textMuted} />

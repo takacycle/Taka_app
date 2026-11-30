@@ -19,13 +19,14 @@ import {
   Platform,
   Pressable,
   StyleSheet,
-  Text,
+  
   TextInput,
   View,
   type TextInputInstance,
   type StyleProp,
   type ViewStyle,
 } from "react-native";
+import { Text } from "./app-text";
 import { useEffect, useRef } from "react";
 import { colors, radii } from "../../lib/theme";
 import { SPRING_POP, SHAKE_KEYFRAMES, SHAKE_STEP_MS } from "../../lib/motion";

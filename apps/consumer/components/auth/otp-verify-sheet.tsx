@@ -12,7 +12,8 @@
  * layout's session guards then route onward automatically.
  */
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet,  View } from "react-native";
+import { Text } from "./../ui/app-text";
 import { useAuth } from "../../lib/auth-context";
 import { colors, layout, radii, spacing, type } from "../../lib/theme";
 import { SpringSheet } from "../ui/spring-sheet";

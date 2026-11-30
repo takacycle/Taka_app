@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Animated,
   View,
-  Text,
+  
   StyleSheet,
   ScrollView,
   type ImageSourcePropType,
@@ -17,6 +17,7 @@ import {
   type NativeScrollEvent,
   type ScrollViewInstance,
 } from "react-native";
+import { Text } from "./../../components/ui/app-text";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { markIntroComplete } from "../../lib/onboarding-settings";

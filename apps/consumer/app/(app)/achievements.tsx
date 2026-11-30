@@ -5,7 +5,9 @@
  * sheet (big crown circle, HOW TO EARN box, UNLOCKED/LOCKED row, X close).
  */
 import React, { useCallback, useState } from "react";
-import { ActivityIndicator, Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
+import { Text } from "./../../components/ui/app-text";
 import { useFocusEffect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -243,7 +245,13 @@ export default function AchievementsScreen() {
           <View className="px-[20px] pt-[16px] gap-[16px]" style={{ paddingBottom: insets.bottom + 24 }}>
             <PopIn>
               <View className="rounded-[24px] p-[5px]" style={{ backgroundColor: colors.bannerGoldBg }}>
-                <View className="rounded-[20px] p-[16px]" style={{ backgroundColor: colors.bannerGoldFg }}>
+                <View className="overflow-hidden rounded-[20px] p-[16px]">
+                  <LinearGradient
+                    colors={["#FEA804", "#EDFC7D"]}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 0.6 }}
+                    style={StyleSheet.absoluteFill}
+                  />
                   <View className="flex-row items-start justify-between">
                     <View className="flex-1">
                       <Text className="text-[12px] font-semibold text-on-photo opacity-90 tracking-wide">

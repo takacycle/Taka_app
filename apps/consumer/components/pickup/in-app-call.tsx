@@ -4,7 +4,8 @@
  * red end-call button. Pure overlay — no navigation, no audio backend yet.
  */
 import { useEffect, useState } from "react";
-import { Modal, Pressable, Text, View } from "react-native";
+import { Modal, Pressable,  View } from "react-native";
+import { Text } from "./../ui/app-text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { Blobatar } from "../ui/blobatar";

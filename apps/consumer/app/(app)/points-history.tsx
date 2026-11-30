@@ -10,7 +10,8 @@
  * rows all sit on March 24, 2026), then steps one month per chevron.
  */
 import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, FlatList, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, FlatList, Pressable,  View } from "react-native";
+import { Text } from "./../../components/ui/app-text";
 import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "../../lib/auth-context";
 import {
@@ -225,10 +226,10 @@ function RedeemedCard({ reward }: { reward: RedeemedReward }) {
                 {active ? `Active • ${daysLeft(reward.expiresAt)} Days` : "Expired"}
               </Text>
             </View>
-            <View className="flex-row items-center gap-[4px] rounded-full bg-gold-soft px-[10px] py-[4px]">
-              <Text className="text-[11px]">⭐</Text>
-              <Text className="text-[12px] font-semibold text-body">{reward.pointsSpent.toLocaleString("en-US")}</Text>
-            </View>
+              <View className="flex-row items-center gap-[4px] rounded-full bg-gold-soft px-[10px] py-[4px]">
+                <Ionicons name="star" size={12} color={colors.bannerGoldFg} />
+                <Text className="text-[12px] font-semibold text-body">{reward.pointsSpent.toLocaleString("en-US")}</Text>
+              </View>
           </View>
 
           <Text className="mt-[6px] text-[15px] font-semibold text-strong">{reward.rewardName}</Text>

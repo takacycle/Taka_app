@@ -11,10 +11,11 @@ import {
   Modal,
   Platform,
   Pressable,
-  Text,
+  
   TextInput,
   View,
 } from "react-native";
+import { Text } from "./../ui/app-text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { Blobatar } from "../ui/blobatar";

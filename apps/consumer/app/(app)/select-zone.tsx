@@ -1,6 +1,7 @@
 import { colors, spacing, layout } from "../../lib/theme";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, FlatList, Pressable, StyleSheet,  View } from "react-native";
+import { Text } from "./../../components/ui/app-text";
 import { router } from "expo-router";
 import { useAuth } from "../../lib/auth-context";
 import { listZones, type Zone } from "../../lib/zones";

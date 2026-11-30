@@ -1,6 +1,7 @@
 import { colors } from "../../lib/theme";
 import type { FC } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet,  View } from "react-native";
+import { Text } from "./../ui/app-text";
 import type { SvgProps } from "react-native-svg";
 
 interface SectionLabelProps {

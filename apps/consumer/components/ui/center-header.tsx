@@ -4,7 +4,8 @@
  * action, on a white bar with safe-area top padding. Tab screens use a
  * plain centered title instead (no back button).
  */
-import { Pressable, Text, View } from "react-native";
+import { Pressable,  View } from "react-native";
+import { Text } from "./app-text";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";

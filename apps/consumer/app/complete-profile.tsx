@@ -10,7 +10,8 @@
  * deterministic renderer — no second picker here).
  */
 import { useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, StyleSheet,  View } from "react-native";
+import { Text } from "./../components/ui/app-text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "../lib/auth-context";
 import { getAvatarSeed, saveAvatarSeed } from "../lib/avatar-settings";

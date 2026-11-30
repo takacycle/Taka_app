@@ -1,6 +1,7 @@
 import { colors } from "../../lib/theme";
 import React, { useState } from "react";
-import { View, Text, Pressable, ScrollView, Modal } from "react-native";
+import { View,  Pressable, ScrollView, Modal } from "react-native";
+import { Text } from "./../../components/ui/app-text";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons, Feather } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";

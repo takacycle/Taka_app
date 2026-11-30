@@ -5,7 +5,8 @@
  * registerForPushNotifications (no-ops safely in Expo Go).
  */
 import React, { useCallback, useState } from "react";
-import { ScrollView, Switch, Text, View } from "react-native";
+import { ScrollView, Switch,  View } from "react-native";
+import { Text } from "./../../../components/ui/app-text";
 import { useFocusEffect } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "../../../lib/auth-context";

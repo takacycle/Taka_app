@@ -5,7 +5,8 @@
  * footer. Tab screen: centered title, NO back button.
  */
 import React, { useCallback, useState } from "react";
-import { ActivityIndicator, Alert, Image, Pressable, ScrollView, Share, Text, View } from "react-native";
+import { ActivityIndicator, Alert, Image, Pressable, ScrollView, Share,  View } from "react-native";
+import { Text } from "./../../../components/ui/app-text";
 import { router, useFocusEffect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import type { BadgeTier } from "@takacycle/types";

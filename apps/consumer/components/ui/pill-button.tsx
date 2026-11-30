@@ -3,7 +3,8 @@
  * every CTA, ~56px). `variant="photo"` = white pill with green label (used
  * on photo screens); `variant="solid"` = green pill with white label.
  */
-import { Pressable, Text, PressableStateCallbackType, StyleProp, ViewStyle, StyleSheet } from "react-native";
+import { Pressable,  PressableStateCallbackType, StyleProp, ViewStyle, StyleSheet } from "react-native";
+import { Text } from "./app-text";
 import { colors, layout, pillButton, pillButtonText, radii, spacing } from "../../lib/theme";
 
 export function PillButton({

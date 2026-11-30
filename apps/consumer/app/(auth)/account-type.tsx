@@ -15,7 +15,8 @@
  * it travels as a route param and gates the flow.
  */
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet,  View } from "react-native";
+import { Text } from "./../../components/ui/app-text";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, layout, radii, spacing, type } from "../../lib/theme";

@@ -4,7 +4,8 @@
  * plain phone call via the agent's number.
  */
 import { useEffect, useState } from "react";
-import { Linking, Modal, Pressable, Text, View } from "react-native";
+import { Linking, Modal, Pressable,  View } from "react-native";
+import { Text } from "./../ui/app-text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { InAppCall } from "./in-app-call";

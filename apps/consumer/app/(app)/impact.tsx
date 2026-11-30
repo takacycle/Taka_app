@@ -6,9 +6,11 @@
  * from the Community tab's impact card chevron.
  */
 import { useCallback, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, Share, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, Share, StyleSheet, View } from "react-native";
+import { Text } from "./../../components/ui/app-text";
 import { useFocusEffect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 import { CenterHeader } from "../../components/ui/center-header";
 import { PopIn } from "../../components/ui/pop-in";
 import { colors } from "../../lib/theme";
@@ -67,12 +69,19 @@ export default function ImpactScreen() {
         >
           {/* ---- Blue impact card ---- */}
           <PopIn>
-            <View className="overflow-hidden rounded-[20px] p-[16px]" style={{ backgroundColor: colors.statusInfo }}>
+            <View className="overflow-hidden rounded-[20px]" >
+              <LinearGradient
+                colors={["#5BACD6", "#469FC6"]}
+                start={{ x: 0.5, y: 0 }}
+                end={{ x: 0.5, y: 1 }}
+                style={StyleSheet.absoluteFill}
+              />
+              <View className="p-[16px]">
               <View className="flex-row items-start justify-between">
                 <Text className="text-[12px] font-semibold uppercase tracking-wide text-surface">
                   Total verified recycled
                 </Text>
-                <Text className="text-[22px]">♻️</Text>
+                <Ionicons name="refresh-outline" size={24} color={colors.surface} />
               </View>
               <View className="mt-[2px] flex-row items-baseline gap-[6px]">
                 <Text className="text-[32px] font-bold leading-[38px] text-surface">
@@ -106,11 +115,12 @@ export default function ImpactScreen() {
                 </View>
               </View>
 
-              <View className="mt-[12px] flex-row items-center gap-[6px] rounded-full bg-surface px-[12px] py-[8px]" style={{ backgroundColor: "rgba(0, 0, 0, 0.16)" }}>
+              <View className="mt-[12px] flex-row items-center gap-[6px] rounded-full px-[12px] py-[8px]" style={{ backgroundColor: "rgba(0, 0, 0, 0.16)" }}>
                 <Ionicons name="information-circle-outline" size={13} color={colors.surface} />
                 <Text className="flex-1 text-[10px] font-semibold uppercase tracking-wide text-surface">
                   All stats derived from verified weight only
                 </Text>
+              </View>
               </View>
             </View>
           </PopIn>

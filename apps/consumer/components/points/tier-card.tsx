@@ -8,7 +8,8 @@
  * info banner. Extracted from the Points tab so the profile suite can
  * reuse the exact same states.
  */
-import { Text, View } from "react-native";
+import {  View } from "react-native";
+import { Text } from "./../ui/app-text";
 import { Ionicons } from "@expo/vector-icons";
 import type { BadgeTier } from "@takacycle/types";
 import { BADGE_THRESHOLD_KG } from "@takacycle/types";

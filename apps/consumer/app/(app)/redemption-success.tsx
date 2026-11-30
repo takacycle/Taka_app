@@ -11,7 +11,8 @@
  * reward-detail; a deep link without them gets a fresh demo code.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable,  View } from "react-native";
+import { Text } from "./../../components/ui/app-text";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -90,7 +91,7 @@ export default function RedemptionSuccessScreen() {
 
         {/* expiry banner */}
         <View className="mt-[16px] flex-row items-center gap-[6px] rounded-full bg-danger-soft px-[16px] py-[9px]">
-          <Text className="text-[13px]">⏱</Text>
+          <Ionicons name="time-outline" size={14} color={colors.statusDanger} />
           <Text className="text-[13px] text-muted">Code Expires on</Text>
           <Text className="text-[13px] font-semibold text-danger">
             {`${formatExpiryDate(expiresAt)} (In ${days} day${days === 1 ? "" : "s"})`}

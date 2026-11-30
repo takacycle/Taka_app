@@ -4,7 +4,8 @@
  * avg. arrival) and the Message + Call pair. Static stats until the agent
  * reputation backend lands.
  */
-import { Modal, Pressable, Text, View } from "react-native";
+import { Modal, Pressable,  View } from "react-native";
+import { Text } from "./../ui/app-text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { Blobatar } from "../ui/blobatar";

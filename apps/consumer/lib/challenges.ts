@@ -15,6 +15,8 @@ export interface ActiveChallenge {
 // points_ledger RLS only allows a user to read their own rows, so progress goes
 // through the get_challenge_progress RPC — same reasoning as the zone leaderboard.
 export async function getActiveChallenge(zoneId: string): Promise<ActiveChallenge | null> {
+  if (isOfflineMode) return DEMO_CHALLENGES[0];
+
   const nowIso = new Date().toISOString();
   const { data, error } = await supabase
     .from("challenges")

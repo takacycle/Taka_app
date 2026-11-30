@@ -13,8 +13,9 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import {
-  ActivityIndicator, Image, ImageBackground, Pressable, ScrollView, StyleSheet, Text, View,
+  ActivityIndicator, Image, ImageBackground, Pressable, ScrollView, StyleSheet,  View,
 } from "react-native";
+import { Text } from "./../../../components/ui/app-text";
 import { router, useFocusEffect } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "../../../lib/auth-context";
@@ -26,6 +27,7 @@ import { getActiveChallenge, type ActiveChallenge } from "../../../lib/challenge
 import { getZoneLeaderboard, type LeaderboardEntry } from "../../../lib/leaderboard";
 import { getZone } from "../../../lib/zones";
 import { colors, spacing, radii, layout } from "../../../lib/theme";
+import { Ionicons } from "@expo/vector-icons";
 import { getAvatarSeed } from "../../../lib/avatar-settings";
 import { getUnreadCount, subscribeNotifs } from "../../../lib/notifications";
 import { Blobatar } from "../../../components/ui/blobatar";
@@ -132,10 +134,10 @@ export default function HomeScreen() {
           entries,
         ] = await Promise.all([
           listMyPickups(session.user.id),
-          profile?.zoneId ? getZone(profile.zoneId) : Promise.resolve(null),
+          getZone(profile?.zoneId ?? "demo-zone"),
           getBadgeProgress(session.user.id, pointsSummary.kgRecycled),
-          profile?.zoneId ? getActiveChallenge(profile.zoneId) : Promise.resolve(null),
-          profile?.zoneId ? getZoneLeaderboard(profile.zoneId, "all_time") : Promise.resolve([]),
+          getActiveChallenge(profile?.zoneId ?? "demo-zone"),
+          getZoneLeaderboard(profile?.zoneId ?? "demo-zone", "all_time"),
         ]);
         if (!active) return;
         setSummary(pointsSummary);
@@ -214,7 +216,11 @@ export default function HomeScreen() {
               {/* PEEKING BACK LAYER — rendered FIRST */}
               <View style={styles.pointsBackLip} />
               {/* MAIN FRONT CARD — rendered SECOND, paints on top naturally */}
-              <View style={styles.pointsCard}>
+              <ImageBackground
+                source={require("../../../assets/home/card-watermark.png")}
+                style={styles.pointsCard}
+                imageStyle={{ resizeMode: "repeat", opacity: 0.08 }}
+              >
                 <View style={styles.pointsTopRow}>
                   <Text style={styles.pointsLabel}>TOTAL TAKA POINTS</Text>
                   {tier && (
@@ -248,7 +254,7 @@ export default function HomeScreen() {
                   <PlusIcon color={colors.textStrong} size={15} />
                   <Text style={styles.requestPillText}> Request Pickup</Text>
                 </Pressable>
-              </View>
+              </ImageBackground>
             </View>
 
             {/* ---- Upcoming Pickup ---- */}
@@ -331,7 +337,7 @@ export default function HomeScreen() {
                       <Text style={styles.chipOnPhotoText}>Active</Text>
                     </View>
                     <View style={styles.chipOnPhoto}>
-                      <Text style={{ fontSize: 11 }}>⭐</Text>
+                      <Ionicons name="star" size={12} color={colors.bannerGoldFg} />
                       <Text style={styles.chipOnPhotoText}>+500</Text>
                     </View>
                     <View style={styles.chipOnPhoto}>

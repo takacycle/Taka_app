@@ -5,7 +5,8 @@
  * Icon circle (green star = earn, red gift = spend) · title + "CODE • Kind"
  * caption · date over a green/red signed amount on the right.
  */
-import { Text, View } from "react-native";
+import {  View } from "react-native";
+import { Text } from "./../ui/app-text";
 import { Ionicons } from "@expo/vector-icons";
 import type { PointsHistoryRow } from "../../lib/ledger";
 import { formatDateLong } from "../../lib/demo-format";

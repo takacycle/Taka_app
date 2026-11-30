@@ -6,7 +6,8 @@
  * Report lost Sack pill.
  */
 import React, { useCallback, useState } from "react";
-import { Alert, Pressable, ScrollView, Text, View } from "react-native";
+import { Alert, ImageBackground, Pressable, ScrollView, View } from "react-native";
+import { Text } from "./../../../components/ui/app-text";
 import { useFocusEffect, router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -120,9 +121,11 @@ export default function MySacksScreen() {
                 className="w-[92%] h-[18px] rounded-t-[18px]"
                 style={{ backgroundColor: colors.primary, opacity: 0.3 }}
               />
-              <View
+              <ImageBackground
+                source={require("../../../assets/home/card-watermark.png")}
                 className="w-full rounded-[24px] p-[16px] items-center -mt-[10px]"
                 style={{ backgroundColor: colors.primary }}
+                imageStyle={{ resizeMode: "repeat", opacity: 0.08 }}
               >
                 <Text className="text-[12px] font-semibold text-on-photo opacity-80 tracking-wide">
                   SACKS ASSIGNED
@@ -147,7 +150,7 @@ export default function MySacksScreen() {
                   <Ionicons name="add" size={20} color={colors.textStrong} />
                   <Text className="text-[15px] font-semibold text-strong">Request more Sacks</Text>
                 </Pressable>
-              </View>
+              </ImageBackground>
             </View>
           </PopIn>
 

@@ -1,5 +1,6 @@
 import { colors } from "../../lib/theme";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet,  View } from "react-native";
+import { Text } from "./../ui/app-text";
 
 interface StepProgressProps {
   label: string;

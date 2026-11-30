@@ -4,7 +4,8 @@
  * The wordmark remains typographic until the crisp vector lands from the
  * API/manual export; everything else is the actual design pixels.
  */
-import { Image, Text, View, type ImageStyle, type StyleProp, type ViewStyle } from "react-native";
+import { Image,  View, type ImageStyle, type StyleProp, type ViewStyle } from "react-native";
+import { Text } from "./ui/app-text";
 import { colors } from "../lib/theme";
 
 const logoMark = require("../assets/intro/logo-mark.png");

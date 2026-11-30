@@ -4,7 +4,8 @@
  * so marking read here clears the bell badge in the same tick.
  */
 import React, { useCallback, useState } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView,  View } from "react-native";
+import { Text } from "./../../components/ui/app-text";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useFocusEffect } from "expo-router";
