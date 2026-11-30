@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Animated,
   View,
-  
+  Pressable,
   StyleSheet,
   ScrollView,
   type ImageSourcePropType,
@@ -18,6 +18,7 @@ import {
   type ScrollViewInstance,
 } from "react-native";
 import { Text } from "./../../components/ui/app-text";
+import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { markIntroComplete } from "../../lib/onboarding-settings";
@@ -139,12 +140,15 @@ export default function Onboarding() {
 
         <IntroDots count={SLIDES.length} active={index} />
 
-        <PillButton
-          label={index >= SLIDES.length - 1 ? "Get Started" : "Next"}
-          chevron={index < SLIDES.length - 1}
-          variant="photo"
+        <Pressable
           onPress={goNext}
-        />
+          style={({ pressed }) => [styles.cta, pressed && styles.ctaPressed]}
+        >
+          <Text style={styles.ctaLabel}>{index >= SLIDES.length - 1 ? "Get Started" : "Next"}</Text>
+          {index < SLIDES.length - 1 && (
+            <Ionicons name="chevron-forward" size={20} color={colors.primary} />
+          )}
+        </Pressable>
       </View>
     </View>
   );
@@ -229,5 +233,28 @@ const styles = StyleSheet.create({
     ...type.bodyOnPhoto,
     textAlign: "center",
     marginBottom: spacing(5),
+  },
+  cta: {
+    height: 52,
+    borderRadius: 999,
+    backgroundColor: colors.surface,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    columnGap: 10,
+    shadowColor: colors.scrim,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.22,
+    shadowRadius: 14,
+    elevation: 8,
+  },
+  ctaPressed: {
+    opacity: 0.85,
+  },
+  ctaLabel: {
+    color: colors.primary,
+    fontSize: 17,
+    fontWeight: "600",
+    fontFamily: "DMSans_600SemiBold",
   },
 });
