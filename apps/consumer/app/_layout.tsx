@@ -24,8 +24,7 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
   }
 
   const isSignedIn = !!session;
-  // profile complete = name AND area collected (setup step between OTP and home)
-  const hasCompletedProfile = !!profile?.fullName && !!profile?.area;
+  const hasCompletedProfile = !!profile?.fullName;
 
   return (
     <Stack screenOptions={{ headerShown: false }}>

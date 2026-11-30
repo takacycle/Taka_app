@@ -30,7 +30,7 @@ const SACK_OPTIONS = [1, 2, 3];
 
 export default function CompleteProfileScreen() {
   const params = useLocalSearchParams<{ fullName?: string; phone?: string; accountType?: string }>();
-  const { session, profile } = useAuth();
+  const { session, profile, refreshProfile } = useAuth();
   const insets = useSafeAreaInsets();
 
   const prefilledName = (params.fullName ?? profile?.fullName ?? "").trim();
@@ -77,11 +77,20 @@ export default function CompleteProfileScreen() {
       };
       if (fullName.trim()) patch.fullName = fullName.trim();
       if (params.phone) patch.phone = params.phone;
-      await updateMyProfile(session.user.id, patch);
+      const saved = await updateMyProfile(session.user.id, patch);
       if (fullName.trim()) {
         await saveAvatarSeed(`${fullName.trim().toLowerCase().split(/\s+/)[0] || "taka"}-1`);
       }
-      // profile now has name + area — the root guards allow (app)
+      // Re-read the profile into the auth context BEFORE navigating — the
+      // (app) guard depends on it. Navigating on stale state targets a
+      // still-blocked route, which spins expo-router into an update-depth
+      // crash.
+      await refreshProfile();
+      if (!saved?.fullName) {
+        setError("Saved, but the profile write didn't stick — please try again.");
+        return;
+      }
+      // profile is now complete — the (app) route is allowed
       router.replace("/(app)");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Couldn't save your profile. Try again.");
@@ -94,13 +103,15 @@ export default function CompleteProfileScreen() {
     <View style={[styles.screen, { paddingTop: insets.top + 8 }]}>
       {/* header */}
       <View style={styles.headerRow}>
-        {stage === "sack" ? (
-          <Pressable onPress={() => setStage("profile")} hitSlop={12} style={styles.backCircle}>
-            <Ionicons name="chevron-back" size={20} color={colors.textStrong} />
-          </Pressable>
-        ) : (
-          <View style={styles.backCircle} />
-        )}
+        <Pressable
+          onPress={() => (stage === "sack" ? setStage("profile") : router.back())}
+          hitSlop={12}
+          style={styles.backCircle}
+          accessibilityRole="button"
+          accessibilityLabel="Back"
+        >
+          <Ionicons name="chevron-back" size={20} color={colors.textStrong} />
+        </Pressable>
         <Text style={styles.title}>{stage === "profile" ? "Set up your profile" : "Collection sack"}</Text>
         <View style={styles.headerSpacer} />
       </View>

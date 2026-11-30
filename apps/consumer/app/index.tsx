@@ -41,7 +41,7 @@ export default function SplashScreen() {
     if (routedRef.current) return;
     routedRef.current = true;
     const seenIntro = await hasCompletedIntro();
-    if (session && profile?.fullName && profile?.area) {
+    if (session && profile?.fullName) {
       router.replace("/(app)");
     } else if (session) {
       router.replace("/complete-profile");
@@ -50,7 +50,7 @@ export default function SplashScreen() {
     } else {
       router.replace("/(intro)/get-started");
     }
-  }, [session, profile?.fullName, profile?.area]);
+  }, [session, profile?.fullName]);
 
   /* entrance */
   useEffect(() => {
