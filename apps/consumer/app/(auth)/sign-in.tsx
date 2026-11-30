@@ -1,6 +1,7 @@
 import { useState } from "react";
 import {
   ActivityIndicator,
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -51,6 +52,10 @@ export default function SignInScreen() {
       return;
     }
 
+    // Same contract as sign-up: drop the keyboard before the OTP sheet
+    // mounts so its keyboardDidShow listener catches the fresh show event
+    // from the OTP boxes' autoFocus instead of missing it.
+    Keyboard.dismiss();
     setOtpOpen(true);
   }
 

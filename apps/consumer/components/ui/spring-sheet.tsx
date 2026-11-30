@@ -6,6 +6,16 @@
  * fades in behind it. Pure Entry only — screens that contain the sheet
  * statically (like OTP verify) simply keep it mounted.
  *
+ * Keyboard contract: on iOS the screen's KeyboardAvoidingView lifts the
+ * sheet (the overlay lives inside it), so the sheet adds nothing there.
+ * Android is different — with edge-to-edge enabled the window does NOT
+ * resize for the keyboard, so nothing else lifts the sheet and it must
+ * raise itself by the measured keyboard height. The keyboard is dismissed
+ * before the sheet mounts (call sites), so keyboardDidShow always fires
+ * fresh from the OTP input's autoFocus — a sheet mounted under an
+ * already-open keyboard would miss the event entirely (the old blank-panel
+ * bug). Content lays out top-down from the panel's top edge.
+ *
  * Dismiss-by-gesture: with no close button, a downward fling (enough
  * velocity) or a drag past ~30% of the panel height dismisses it — the
  * panel follows the finger (dim fading with it) and, on release,
@@ -45,18 +55,17 @@ export function SpringSheet({
   const panelHeight = useRef(600);
   const exitingRef = useRef(false);
   const insets = useSafeAreaInsets();
-  /** Keyboard height — content sits above it while an input is focused. */
-  const [kbHeight, setKbHeight] = useState(0);
+  /** Android-only: keyboard height. Edge-to-edge means the window never
+   * resizes for the keyboard, so the panel pads itself above the keys.
+   * iOS stays at 0 — the mounting screen's KeyboardAvoidingView lifts it. */
+  const [kbLift, setKbLift] = useState(0);
 
   useEffect(() => {
-    const show = Keyboard.addListener(
-      Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow",
-      (e) => setKbHeight(e.endCoordinates.height),
+    if (Platform.OS !== "android") return;
+    const show = Keyboard.addListener("keyboardDidShow", (e) =>
+      setKbLift(e.endCoordinates.height),
     );
-    const hide = Keyboard.addListener(
-      Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide",
-      () => setKbHeight(0),
-    );
+    const hide = Keyboard.addListener("keyboardDidHide", () => setKbLift(0));
     return () => {
       show.remove();
       hide.remove();
@@ -145,22 +154,18 @@ export function SpringSheet({
           style={[
             styles.panel,
             style,
-            /* white runs edge-to-edge behind the system nav bar, but the
-             * content is padded above it — CTA and inputs always get space
-             * before the bottom navigation bar. Keyboard height joins so a
-             * focused input lifts everything above the keys. */
-            { paddingBottom: insets.bottom + kbHeight },
+            /* white runs edge-to-edge behind the system nav bar; the content
+             * is padded above it so the CTA and inputs always get space.
+             * kbLift raises the content above the keyboard on Android —
+             * iOS gets its lift from the screen's KeyboardAvoidingView. */
+            { paddingBottom: insets.bottom + kbLift },
             {
               transform: [{ translateY: rise }, { translateY: dragY }],
             },
           ]}
           {...showPanHandlers}
         >
-          {/* while the keyboard is up, the whole block slides to sit on it —
-           * otherwise the Verify CTA stays buried under the keys */}
-          <View style={{ flex: 1, justifyContent: kbHeight > 0 ? "flex-end" : "flex-start" }}>
-            {children}
-          </View>
+          {children}
         </Animated.View>
       </View>
     </View>
@@ -168,8 +173,8 @@ export function SpringSheet({
 }
 
 const styles = StyleSheet.create({
-  /* dock: full-width anchor that centers the panel — phones fill the width,
-   * tablets cap the sheet at 560 and center it */
+  /* dock: full-width anchor that pins the panel to the container's bottom —
+   * phones fill the width, tablets cap the sheet at 560 and center it */
   dock: {
     position: "absolute",
     left: 0,
@@ -177,6 +182,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     top: 96, // design: content chrome stays visible above the sheet
     alignItems: "center",
+    justifyContent: "flex-end",
   },
   panel: {
     width: "100%",

@@ -22,7 +22,6 @@ import { Blobatar } from "../components/ui/blobatar";
 import { updateMyProfile } from "../lib/profile";
 import { listZones, type Zone } from "../lib/zones";
 import { getCurrentCoordinates } from "../lib/location";
-import { saveAvatarSeed } from "../lib/avatar-settings";
 import { useAuth } from "../lib/auth-context";
 import { DEPOSIT_PER_SACK } from "../lib/sacks";
 
@@ -78,9 +77,6 @@ export default function CompleteProfileScreen() {
       if (fullName.trim()) patch.fullName = fullName.trim();
       if (params.phone) patch.phone = params.phone;
       const saved = await updateMyProfile(session.user.id, patch);
-      if (fullName.trim()) {
-        await saveAvatarSeed(`${fullName.trim().toLowerCase().split(/\s+/)[0] || "taka"}-1`);
-      }
       // Re-read the profile into the auth context BEFORE navigating — the
       // (app) guard depends on it. Navigating on stale state targets a
       // still-blocked route, which spins expo-router into an update-depth
@@ -116,26 +112,17 @@ export default function CompleteProfileScreen() {
         <View style={styles.headerSpacer} />
       </View>
 
-      {/* The list lifts above the soft keyboard: padding behavior on iOS
-       * (Android's adjustResize shrinks the window instead), taps still reach
-       * CTAs while the keyboard is up, drag dismisses it, and the extra
-       * contentContainer bottom padding lets the focused field scroll clear. */}
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <ScrollView
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="on-drag"
-          contentContainerStyle={styles.content}
-        >
+      {/* The list lifts above the soft keyboard — padding on iOS, height on
+       * Android (edge-to-edge windows never resize for the keyboard). Taps
+       * still reach CTAs with the keyboard up; drag dismisses it. */}
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+        <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={styles.content}>
           {stage === "profile" ? (
             <>
               {/* avatar card — generated from the name, never asked twice */}
               <View style={styles.card}>
                 <View style={styles.avatarWrap}>
                   <Blobatar name={fullName || "taka"} size={96} animate="none" />
-                  <View style={styles.cameraBadge}>
-                    <Ionicons name="camera-outline" size={16} color={colors.primary} />
-                  </View>
                 </View>
                 <RNText style={styles.avatarCaption}>
                   {fullName.trim()
@@ -319,17 +306,6 @@ const styles = {
   },
   card: { backgroundColor: colors.surface, borderRadius: 16, padding: 16 },
   avatarWrap: { width: 96, alignSelf: "center" as const, alignItems: "center" as const },
-  cameraBadge: {
-    position: "absolute" as const,
-    right: -2,
-    bottom: -2,
-    width: 30,
-    height: 30,
-    borderRadius: 999,
-    backgroundColor: colors.primarySoft,
-    alignItems: "center" as const,
-    justifyContent: "center" as const,
-  },
   avatarCaption: {
     marginTop: 10,
     textAlign: "center" as const,

@@ -103,7 +103,7 @@ export default function RewardsCatalogScreen() {
     <View className="flex-1 bg-surface-alt">
       <CenterHeader title="Rewards" />
 
-      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} className="flex-1">
+      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} className="flex-1">
         {isLoading ? (
           <View className="flex-1 items-center justify-center">
             <ActivityIndicator color={colors.primary} />

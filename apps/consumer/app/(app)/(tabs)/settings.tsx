@@ -13,7 +13,6 @@ import type { BadgeTier } from "@takacycle/types";
 import { useAuth } from "../../../lib/auth-context";
 import { colors } from "../../../lib/theme";
 import { getMyProfile, getProfileStats, DEMO_PROFILE, type MyProfile, type ProfileStats } from "../../../lib/profile";
-import { getAvatarSeed } from "../../../lib/avatar-settings";
 import { Blobatar } from "../../../components/ui/blobatar";
 import { SackBagIcon } from "../../../components/ui/simple-icons";
 import { CenterHeader } from "../../../components/ui/center-header";
@@ -100,7 +99,6 @@ export default function ProfileScreen() {
   const { profile, session, signOut, deleteAccount } = useAuth();
   const [my, setMy] = useState<MyProfile | null>(null);
   const [stats, setStats] = useState<ProfileStats | null>(null);
-  const [avatarSeed, setAvatarSeed] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
   const userId = session?.user.id ?? DEMO_PROFILE.id;
@@ -113,7 +111,6 @@ export default function ProfileScreen() {
       void getProfileStats(userId)
         .then(setStats)
         .catch(() => setStats(null));
-      void getAvatarSeed().then(setAvatarSeed);
     }, [userId]),
   );
 
@@ -158,7 +155,6 @@ export default function ProfileScreen() {
     }
   }
 
-  const seed = avatarSeed ?? my?.fullName ?? profile?.fullName ?? "ama";
   const fullName = my?.fullName || profile?.fullName || "Takacycle user";
   const zoneShort = my?.zoneLabel ? my.zoneLabel.split(",")[0].trim() : "";
   const locationLine = zoneShort
@@ -238,7 +234,9 @@ export default function ProfileScreen() {
               className="bg-surface rounded-[16px] p-[16px] active:opacity-90"
             >
               <View className="flex-row items-center gap-[14px]">
-                <Blobatar name={seed} size={72} animate="idle" accessibilityLabel="Profile avatar" />
+                {/* avatar from the person's name — same generator as home,
+                 * profile edit and the community leaderboard */}
+                <Blobatar name={(my?.fullName || profile?.fullName || "").trim() || "taka"} size={72} animate="idle" accessibilityLabel="Profile avatar" />
                 <View className="flex-1 gap-[6px]">
                   <Text className="text-[20px] font-bold text-strong">{fullName}</Text>
                   <Text className="text-[15px] text-muted">{locationLine}</Text>

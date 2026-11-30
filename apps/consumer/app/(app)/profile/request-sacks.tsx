@@ -56,7 +56,7 @@ export default function RequestSacksScreen() {
         <View className="h-[36px] w-[36px]" />
       </View>
 
-      <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === "ios" ? "padding" : "height"}>
         <ScrollView
           className="flex-1 bg-surface-alt"
           contentContainerClassName="w-full self-center max-w-[560px] px-[20px] pt-4"

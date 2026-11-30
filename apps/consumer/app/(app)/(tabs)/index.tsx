@@ -11,7 +11,7 @@
  * All values pixel-sampled from the 2x render (design-exports/scan-home.js);
  * colors live in lib/theme.ts only. Fonts pending API — system weight match.
  */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import {
   ActivityIndicator, Image, ImageBackground, Pressable, ScrollView, StyleSheet,  View,
 } from "react-native";
@@ -28,9 +28,9 @@ import { getZoneLeaderboard, type LeaderboardEntry } from "../../../lib/leaderbo
 import { getZone } from "../../../lib/zones";
 import { colors, spacing, radii, layout } from "../../../lib/theme";
 import { Ionicons } from "@expo/vector-icons";
-import { getAvatarSeed } from "../../../lib/avatar-settings";
 import { getUnreadCount, subscribeNotifs } from "../../../lib/notifications";
 import { Blobatar } from "../../../components/ui/blobatar";
+import { PopIn } from "../../../components/ui/pop-in";
 import BellIcon from "../../../assets/icons/home/bell.svg";
 import ChatIcon from "../../../assets/icons/home/chat.svg";
 import {
@@ -38,12 +38,6 @@ import {
   CrownIcon, FlameIcon, MapPinIcon, PlusIcon, SackBagIcon,
 } from "../../../components/ui/simple-icons";
 
-const avatarUser = require("../../../assets/home/avatar-user.png");
-const avatarKwesi = require("../../../assets/home/avatar-kwesi.png");
-const avatarAma = require("../../../assets/home/avatar-ama.png");
-const avatarDavid = require("../../../assets/home/avatar-david.png");
-const avatarYou = require("../../../assets/home/avatar-you.png");
-const avatarAbena = require("../../../assets/home/avatar-abena.png");
 const medalGold = require("../../../assets/home/medal-gold.png");
 const medalSilver = require("../../../assets/home/medal-silver.png");
 const medalBronze = require("../../../assets/home/medal-bronze.png");
@@ -51,7 +45,6 @@ const laurel = require("../../../assets/home/laurel.png");
 const challengePhoto = require("../../../assets/challenges/plastic-free-april.jpg");
 
 const MEDAL_BY_RANK = [medalGold, medalSilver, medalBronze];
-const PLACE_AVATARS = [avatarAma, avatarDavid, avatarAbena];
 
 type ChipKind = "warn" | "info" | "success";
 const CHIP_STYLE: Record<ChipKind, { bg: string; fg: string }> = {
@@ -104,12 +97,6 @@ export default function HomeScreen() {
   const [badges, setBadges] = useState<BadgeProgress[]>([]);
   const [zoneLabel, setZoneLabel] = useState("");
   const [isLoading, setIsLoading] = useState(true);
-  /* Blobatar seed chosen during sign-up — null falls back to the PNG */
-  const [avatarSeed, setAvatarSeed] = useState<string | null>(null);
-
-  useEffect(() => {
-    void getAvatarSeed().then(setAvatarSeed);
-  }, []);
 
   /* home bell dot — unread notifications (same store the page uses) */
   const [bellDot, setBellDot] = useState(false);
@@ -186,11 +173,9 @@ export default function HomeScreen() {
         <View style={styles.header}>
           {/* Left: avatar + name + zone */}
           <View style={styles.headerLeft}>
-            {avatarSeed ? (
-              <Blobatar name={avatarSeed} animate="hover" size={44} />
-            ) : (
-              <Image source={avatarUser} style={styles.headerAvatar} />
-            )}
+            {/* Avatar is the person's name everywhere — the same Blobatar
+             * generator as profile edit, settings and the community board. */}
+            <Blobatar name={(profile?.fullName ?? "").trim() || "taka"} animate="hover" size={44} />
             <View style={styles.headerName}>
               <Text style={styles.headerGreeting} numberOfLines={1} ellipsizeMode="tail">
                 Hello {(profile?.fullName ?? "there").split(" ")[0]},
@@ -217,51 +202,56 @@ export default function HomeScreen() {
         ) : (
           <>
             {/* ---- Total Taka Points card (two-layer depth, no absolute/zIndex) ---- */}
-            <View style={styles.pointsWrapper}>
-              {/* PEEKING BACK LAYER — rendered FIRST */}
-              <View style={styles.pointsBackLip} />
-              {/* MAIN FRONT CARD — rendered SECOND, paints on top naturally */}
-              <ImageBackground
-                source={require("../../../assets/home/card-watermark.png")}
-                style={styles.pointsCard}
-                resizeMode="repeat"
-                imageStyle={{ opacity: 0.06 }}
-              >
-                <View style={styles.pointsTopRow}>
-                  <Text style={styles.pointsLabel}>TOTAL TAKA POINTS</Text>
-                  {tier && (
-                    <View style={styles.tierPill}>
-                      <View style={styles.tierPillIcon}>
-                        <CrownIcon color={colors.textMuted} size={10} />
-                      </View>
-                      <Text style={styles.tierPillText}>{tier.toUpperCase()}</Text>
-                    </View>
-                  )}
-                </View>
-                <Text style={styles.pointsBalance}>
-                  {summary ? summary.balance.toLocaleString("en-US") : "0"}
-                </Text>
-                <Text style={styles.pointsLifetime}>
-                  Lifetime earned: {summary ? summary.totalEarned.toLocaleString("en-US") : "0"}
-                </Text>
-
-                <View style={styles.statRow}>
-                  <Stat value={summary ? formatKg(summary.kgRecycled) : "0.0"} label="KG RECYCLED" />
-                  <View style={styles.statDivider} />
-                  <Stat value={String(summary?.verifiedPickupCount ?? 0)} label="PICKUPS" />
-                  <View style={styles.statDivider} />
-                  <Stat value={summary ? `${summary.streakWeeks} wk` : "0 wk"} label="STREAK" />
-                </View>
-
-                <Pressable
-                  style={styles.requestPill}
-                  onPress={() => router.push("/(app)/request-pickup")}
+            {/* ---- Total Taka Points card — exact twin of the Points page card ---- */}
+            <PopIn>
+              <View className="items-center">
+                <View
+                  className="h-[20px] w-[90%] rounded-t-[16px]"
+                  style={{ marginBottom: -11, backgroundColor: "rgba(48, 168, 86, 0.35)" }}
+                />
+                <ImageBackground
+                  source={require("../../../assets/home/card-watermark.png")}
+                  className="w-full overflow-hidden rounded-[24px] p-[20px]"
+                  style={{ backgroundColor: colors.primary }}
+                  resizeMode="repeat"
+                  imageStyle={{ opacity: 0.06 }}
                 >
-                  <PlusIcon color={colors.textStrong} size={15} />
-                  <Text style={styles.requestPillText}> Request Pickup</Text>
-                </Pressable>
-              </ImageBackground>
-            </View>
+                  <View style={styles.pointsTopRow}>
+                    <Text style={styles.pointsLabel}>TOTAL TAKA POINTS</Text>
+                    {tier && (
+                      <View style={styles.tierPill}>
+                        <View style={styles.tierPillIcon}>
+                          <CrownIcon color={colors.textMuted} size={10} />
+                        </View>
+                        <Text style={styles.tierPillText}>{tier.toUpperCase()}</Text>
+                      </View>
+                    )}
+                  </View>
+                  <Text style={styles.pointsBalance}>
+                    {summary ? summary.balance.toLocaleString("en-US") : "0"}
+                  </Text>
+                  <Text style={styles.pointsLifetime}>
+                    Lifetime earned: {summary ? summary.totalEarned.toLocaleString("en-US") : "0"}
+                  </Text>
+
+                  <View style={styles.statRow}>
+                    <Stat value={summary ? formatKg(summary.kgRecycled) : "0.0"} label="KG RECYCLED" />
+                    <View style={styles.statDivider} />
+                    <Stat value={String(summary?.verifiedPickupCount ?? 0)} label="PICKUPS" />
+                    <View style={styles.statDivider} />
+                    <Stat value={summary ? `${summary.streakWeeks} wk` : "0 wk"} label="STREAK" />
+                  </View>
+
+                  <Pressable
+                    style={styles.requestPill}
+                    onPress={() => router.push("/(app)/request-pickup")}
+                  >
+                    <PlusIcon color={colors.textStrong} size={15} />
+                    <Text style={styles.requestPillText}> Request Pickup</Text>
+                  </Pressable>
+                </ImageBackground>
+              </View>
+            </PopIn>
 
             {/* ---- Upcoming Pickup ---- */}
             <View style={styles.sectionHead}>
@@ -273,7 +263,9 @@ export default function HomeScreen() {
             </View>
             <View style={styles.pickupCard}>
               <View style={styles.pickupTop}>
-                <Image source={avatarKwesi} style={styles.pickupAvatar} />
+                {/* rider avatar — generated from their name, the same system
+                    as every other face in the app */}
+                <Blobatar name={upcoming?.agentName ?? "Rider"} animate="none" size={49} />
                 <View style={styles.pickupMiddle}>
                   <Text style={styles.pickupName} numberOfLines={1}>
                     {/* MyPickup.agentName is set in demo mode; real mode falls
@@ -400,8 +392,12 @@ export default function HomeScreen() {
                     ) : (
                       <Text style={styles.boardPlainRank}>{`#${entry.rank}`}</Text>
                     )}
-                    <Image
-                      source={isMe ? avatarYou : PLACE_AVATARS[(entry.rank - 1) % PLACE_AVATARS.length]}
+                    {/* contestant avatar — generated from their name, the
+                        same system as the community leaderboard */}
+                    <Blobatar
+                      name={(isMe ? profile?.fullName ?? "" : entry.fullName).trim() || "taka"}
+                      animate="none"
+                      size={31}
                       style={styles.boardAvatar}
                     />
                     <Text style={styles.boardName} numberOfLines={1}>
@@ -450,7 +446,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: spacing(3),
   },
-  headerAvatar: { width: 44, height: 44 },
   headerText: { marginLeft: 0 },
   headerGreeting: { fontSize: 20, fontWeight: "700", color: colors.textStrong },
   headerSub: { fontSize: 13, fontWeight: "500", color: colors.textMuted, marginTop: 2 },
@@ -475,28 +470,7 @@ const styles = StyleSheet.create({
     borderColor: colors.surface,
   },
 
-  /* points card — two-layer depth, no absolute/zIndex */
-  pointsWrapper: {
-    alignItems: "center" as const,
-    width: "100%",
-  },
-  pointsBackLip: {
-    /* PEEKING BACK LAYER — rendered FIRST */
-    width: "90%",
-    height: 20,
-    marginBottom: -11,
-    backgroundColor: "rgba(48, 168, 86, 0.35)",
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
-  },
-  pointsCard: {
-    /* MAIN FRONT CARD — rendered SECOND, paints on top naturally */
-    width: "100%",
-    backgroundColor: colors.primary,
-    borderRadius: 24,
-    padding: 20,
-    overflow: "hidden",
-  },
+  /* points card children (the shell is the Points page card, class-based) */
   pointsTopRow: {
     flexDirection: "row",
     alignItems: "flex-start",
@@ -713,7 +687,7 @@ const styles = StyleSheet.create({
   boardRowMe: { backgroundColor: colors.rowHighlight },
   boardMedal: { width: 22, height: 23 },
   boardPlainRank: { width: 22, color: colors.textMuted, fontSize: 13, fontWeight: "700", textAlign: "center" },
-  boardAvatar: { width: 31, height: 34, marginLeft: spacing(1.5) },
+  boardAvatar: { marginLeft: spacing(1.5) },
   boardName: { flex: 1, color: colors.textStrong, fontSize: 14, fontWeight: "600", marginLeft: spacing(2) },
   boardKg: { color: colors.textStrong, fontSize: 14, fontWeight: "700" },
   boardEmpty: { color: colors.textMuted, fontSize: 13, textAlign: "center", padding: spacing(3) },

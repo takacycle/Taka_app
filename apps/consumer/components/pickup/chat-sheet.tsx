@@ -76,7 +76,7 @@ export function ChatSheet({ visible, pickupId, agentName, onClose }: ChatSheetPr
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
       <View className="flex-1 justify-end bg-scrim/60">
-        <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} className="flex-1 justify-end">
+        <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} className="flex-1 justify-end">
           <Pressable className="flex-1" onPress={onClose} accessibilityLabel="Dismiss chat" />
           <View
             className="h-[88%] w-full self-center max-w-[560px] overflow-hidden rounded-t-[24px] bg-surface"

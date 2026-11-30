@@ -12,12 +12,11 @@
  * inline with your name pre-filled; it is never asked again.
  */
 import { useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from "react-native";
 import { Text } from "./../../components/ui/app-text";
 import { router, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "../../lib/auth-context";
-import { saveAvatarSeed } from "../../lib/avatar-settings";
 import { colors, helperText, layout, radii, spacing, fieldLabel, type } from "../../lib/theme";
 import BackChevronIcon from "../../assets/request-pickup/back-chevron.svg";
 import { PopIn } from "../../components/ui/pop-in";
@@ -53,6 +52,11 @@ export default function SignUpPersonalDetails() {
       return;
     }
     // OTP sheet rises over this page — name + account type travel with it.
+    // Drop the keyboard first: the sheet must never mount under an
+    // already-open keyboard (its keyboardDidShow listener would miss the
+    // event — the old blank-panel bug). The OTP boxes' autoFocus re-raises
+    // it fresh, which the sheet's listeners catch and lift for.
+    Keyboard.dismiss();
     setOtpOpen(true);
   };
 
@@ -62,7 +66,6 @@ export default function SignUpPersonalDetails() {
     // the (auth) group after verify — the session guards block that group
     // the moment the session lands.
     setOtpOpen(false);
-    await saveAvatarSeed(`${fullName.toLowerCase().split(/\s+/)[0] || "taka"}-1`);
     router.replace({
       pathname: "/complete-profile",
       params: {

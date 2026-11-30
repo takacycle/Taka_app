@@ -60,12 +60,8 @@ export default function SupportScreen() {
 
       {/* Same keyboard contract as the rest of the app: the list lifts above
        * the soft keyboard so the focused field stays visible while typing. */}
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <ScrollView
-            contentContainerStyle={[styles.content, { alignSelf: "center", width: "100%", maxWidth: 560 }]}
-            keyboardShouldPersistTaps="handled"
-            keyboardDismissMode="on-drag"
-          >
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+        <ScrollView contentContainerStyle={[styles.content, { alignSelf: "center", width: "100%", maxWidth: 560 }]} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
           <View style={styles.card}>
             <Text style={styles.sectionLabel}>What's this about?</Text>
             <View style={styles.filterRow}>

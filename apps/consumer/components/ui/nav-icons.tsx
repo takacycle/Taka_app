@@ -1,18 +1,15 @@
 /**
- * Tab bar icons — exact vectors from the Figma file (solar / fluent icon
- * sets, exported as SVG from the "Bottom Nav" component set). All fills and
- * strokes use currentColor, so the tint comes from the `color` prop.
+ * Tab bar icons — user-selected vectors (SVG Repo), one glyph per tab used
+ * for BOTH states, tinted by the `color` prop: muted when inactive, primary
+ * green when active — the exact contract the Community icon already had.
+ * All fills and strokes use currentColor.
  */
 import Svg, { type SvgProps } from "react-native-svg";
-import HomeBoldSrc from "../../assets/icons/nav/home-bold.svg";
-import HomeLinearSrc from "../../assets/icons/nav/home-linear.svg";
-import PickupsBoldSrc from "../../assets/icons/nav/pickups-bold.svg";
-import PickupsLinearSrc from "../../assets/icons/nav/pickups-linear.svg";
-import PointsBoldSrc from "../../assets/icons/nav/points-bold.svg";
-import PointsLinearSrc from "../../assets/icons/nav/points-linear.svg";
+import HomeSrc from "../../assets/icons/nav/home.svg";
+import PickupsSrc from "../../assets/icons/nav/pickups.svg";
+import PointsSrc from "../../assets/icons/nav/points.svg";
 import CommunitySrc from "../../assets/icons/nav/community.svg";
-import ProfileBoldSrc from "../../assets/icons/nav/profile-bold.svg";
-import ProfileLinearSrc from "../../assets/icons/nav/profile-linear.svg";
+import ProfileSrc from "../../assets/icons/nav/profile.svg";
 import { colors } from "../../lib/theme";
 
 export interface NavIconProps {
@@ -21,31 +18,37 @@ export interface NavIconProps {
 }
 
 function Tinted({ size = 24, color, Src }: NavIconProps & { Src: React.ComponentType<SvgProps> }) {
-  return <Src width={size} height={size} fill="currentColor" style={{ color } as never} />;
+  /* No `fill` prop here — passing one overrides each file's own `fill="none"`
+   * root and floods stroke-only glyphs with an accidental solid fill (open
+   * arcs auto-close into blobs). Each SVG file carries its own explicit
+   * fills/strokes; this wrapper only sizes + tints. */
+  return <Src width={size} height={size} style={{ color } as never} />;
 }
 
+/* One proven glyph per tab — outline/fill states come from the tint change,
+ * mirroring how Community has always rendered. */
 export function HomeOutline({ color, size }: NavIconProps) {
-  return <Tinted size={size} color={color} Src={HomeLinearSrc} />;
+  return <Tinted size={size} color={color} Src={HomeSrc} />;
 }
 
 export function HomeFill({ color, size }: NavIconProps) {
-  return <Tinted size={size} color={color} Src={HomeBoldSrc} />;
+  return <Tinted size={size} color={color} Src={HomeSrc} />;
 }
 
 export function PickupsOutline({ color, size }: NavIconProps) {
-  return <Tinted size={size} color={color} Src={PickupsLinearSrc} />;
+  return <Tinted size={size} color={color} Src={PickupsSrc} />;
 }
 
 export function PickupsFill({ color, size }: NavIconProps) {
-  return <Tinted size={size} color={color} Src={PickupsBoldSrc} />;
+  return <Tinted size={size} color={color} Src={PickupsSrc} />;
 }
 
 export function PointsOutline({ color, size }: NavIconProps) {
-  return <Tinted size={size} color={color} Src={PointsLinearSrc} />;
+  return <Tinted size={size} color={color} Src={PointsSrc} />;
 }
 
 export function PointsFill({ color, size }: NavIconProps) {
-  return <Tinted size={size} color={color} Src={PointsBoldSrc} />;
+  return <Tinted size={size} color={color} Src={PointsSrc} />;
 }
 
 export function CommunityOutline({ color, size }: NavIconProps) {
@@ -57,11 +60,11 @@ export function CommunityFill({ color, size }: NavIconProps) {
 }
 
 export function ProfileOutline({ color, size }: NavIconProps) {
-  return <Tinted size={size} color={color} Src={ProfileLinearSrc} />;
+  return <Tinted size={size} color={color} Src={ProfileSrc} />;
 }
 
 export function ProfileFill({ color, size }: NavIconProps) {
-  return <Tinted size={size} color={color} Src={ProfileBoldSrc} />;
+  return <Tinted size={size} color={color} Src={ProfileSrc} />;
 }
 
 // keep tree-shaking honest — colors re-exported for consumers that tint by state

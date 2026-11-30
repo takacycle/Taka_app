@@ -23,7 +23,6 @@ import { ActivityIndicator, Modal } from "react-native";
 import { useAuth } from "../../../lib/auth-context";
 import { colors } from "../../../lib/theme";
 import { getMyProfile, updateMyProfile, DEMO_PROFILE, type MyProfile } from "../../../lib/profile";
-import { getAvatarSeed, saveAvatarSeed } from "../../../lib/avatar-settings";
 import { Blobatar } from "../../../components/ui/blobatar";
 import { CenterHeader } from "../../../components/ui/center-header";
 import { PopIn } from "../../../components/ui/pop-in";
@@ -44,7 +43,6 @@ export default function EditProfileScreen() {
   const [fullName, setFullName] = useState("");
   const [area, setArea] = useState("");
   const [landmarkNotes, setLandmarkNotes] = useState("");
-  const [seed, setSeed] = useState("ama");
   const [isSaving, setIsSaving] = useState(false);
   const [showSaved, setShowSaved] = useState(false);
 
@@ -58,11 +56,6 @@ export default function EditProfileScreen() {
           setFullName(p.fullName);
           setArea(p.area);
           setLandmarkNotes(p.landmarkNotes);
-          return p;
-        })
-        .then(async (p) => {
-          const saved = await getAvatarSeed();
-          setSeed(saved ?? p?.fullName ?? "ama");
         })
         .catch(() => {});
     }, [userId]),
@@ -76,8 +69,7 @@ export default function EditProfileScreen() {
         area: area.trim(),
         landmarkNotes: landmarkNotes.trim(),
       });
-      // avatar regenerates from the name
-      if (fullName.trim()) await saveAvatarSeed(`${fullName.trim().toLowerCase().split(/\s+/)[0]}-1`);
+      // the avatar regenerates from the saved name — no seed to persist
       setIsSaving(false);
       setShowSaved(true);
       setTimeout(() => router.back(), 900);
@@ -91,16 +83,13 @@ export default function EditProfileScreen() {
     <View className="flex-1 bg-surface-alt">
       <CenterHeader title="Edit Profile" />
 
-      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} className="flex-1">
+      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} className="flex-1">
         <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
           <View className="w-full self-center max-w-[560px] px-[20px] pt-[16px] gap-[16px]" style={{ paddingBottom: insets.bottom + 24 }}>
             <PopIn>
               <View className="bg-surface rounded-[16px] p-[16px] items-center gap-[10px]">
                 <View>
                   <Blobatar name={fullName.trim() || "taka"} size={96} animate="none" accessibilityLabel="Profile avatar" />
-                  <View className="absolute -bottom-[2px] -right-[4px] w-[30px] h-[30px] rounded-full bg-primary-soft items-center justify-center">
-                    <Ionicons name="camera-outline" size={15} color={colors.primary} />
-                  </View>
                 </View>
                 <Text className="text-[12px] text-muted">Your avatar updates as you type your name</Text>
               </View>
