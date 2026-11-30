@@ -4,6 +4,7 @@
  * NOTES tile fetches them separately).
  */
 import { supabase, isOfflineMode } from "./supabase";
+import { db } from "./db";
 
 function demoDelay(): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, 400));
@@ -15,8 +16,8 @@ export async function cancelMyPickup(pickupId: string): Promise<{ ok: boolean }>
     return { ok: true };
   }
 
-  const { error } = await supabase.from("pickups").update({ status: "cancelled" }).eq("id", pickupId);
-  if (error) throw error;
+  // UPDATE pickups SET status = 'cancelled' WHERE id = …
+  await db.updateSet("pickups", { id: pickupId }, { status: "cancelled" });
   return { ok: true };
 }
 

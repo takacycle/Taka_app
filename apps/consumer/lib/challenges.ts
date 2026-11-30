@@ -1,4 +1,5 @@
 import { supabase, isOfflineMode } from "./supabase";
+import { db } from "./db";
 
 export interface ActiveChallenge {
   id: string;
@@ -220,10 +221,12 @@ export async function joinChallenge(challengeId: string, userId: string): Promis
     return { ok: true };
   }
 
-  const { error } = await supabase
-    .from("challenge_participants")
-    .insert({ challenge_id: challengeId, user_id: userId, kg_contributed: 0 });
-  if (error) return { ok: false };
+  // INSERT INTO challenge_participants (challenge_id, user_id, kg_contributed) VALUES (…)
+  try {
+    await db.insertInto("challenge_participants", { challenge_id: challengeId, user_id: userId, kg_contributed: 0 });
+  } catch {
+    return { ok: false };
+  }
   return { ok: true };
 }
 

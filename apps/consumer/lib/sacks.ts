@@ -9,6 +9,7 @@
  */
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { supabase, isOfflineMode } from "./supabase";
+import { db } from "./db";
 
 export type SackStatus = "paid" | "pending" | "waived";
 
@@ -98,10 +99,8 @@ export async function requestSacks(userId: string, count: number): Promise<Sack[
 
   const existing = await listSacks(userId);
   const codes = nextCodes(existing, count);
-  const { error } = await supabase.from("sacks").insert(
-    codes.map((code) => ({ consumer_id: userId, code, status: "pending" as const })),
-  );
-  if (error) throw error;
+  // INSERT INTO sacks (consumer_id, code, status) VALUES (…)
+  await db.insertInto("sacks", codes.map((code) => ({ consumer_id: userId, code, status: "pending" })));
   return listSacks(userId);
 }
 
@@ -117,10 +116,6 @@ export async function reportLostSack(userId: string, sackId: string): Promise<vo
     return;
   }
 
-  const { error } = await supabase
-    .from("sacks")
-    .update({ status: "pending" })
-    .eq("id", sackId)
-    .eq("consumer_id", userId);
-  if (error) throw error;
+  // UPDATE sacks SET status = 'pending' WHERE id = … AND consumer_id = …
+  await db.updateSet("sacks", { id: sackId, consumer_id: userId }, { status: "pending" });
 }

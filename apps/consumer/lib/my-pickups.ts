@@ -1,5 +1,6 @@
 import type { PickupStatus } from "@takacycle/types";
 import { supabase } from "./supabase";
+import { db } from "./db";
 
 export interface MyPickup {
   id: string;
@@ -190,21 +191,17 @@ export async function createPickup(input: CreatePickupInput): Promise<{ id: stri
     return { id: "demo-pkp-2841", code: "PKP-2841" };
   }
 
-  const { data, error } = await supabase
-    .from("pickups")
-    .insert({
-      user_id: input.userId,
-      status: "requested",
-      address_text: input.addressText,
-      scheduled_at: input.scheduledFor,
-      sack_count: input.sackCount,
-      notes: input.notes ?? null,
-      pickup_lat: input.pickupLat ?? null,
-      pickup_lng: input.pickupLng ?? null,
-    })
-    .select("id")
-    .single();
-
-  if (error) throw error;
-  return { id: data.id, code: `PKP-${data.id.slice(-4).toUpperCase()}` };
+  // INSERT INTO pickups (user_id, status, address_text, …) VALUES (…)
+  const rows = await db.insertInto("pickups", {
+    user_id: input.userId,
+    status: "requested",
+    address_text: input.addressText,
+    scheduled_at: input.scheduledFor,
+    sack_count: input.sackCount,
+    notes: input.notes ?? null,
+    pickup_lat: input.pickupLat ?? null,
+    pickup_lng: input.pickupLng ?? null,
+  });
+  const id = rows[0]?.id as string;
+  return { id, code: `PKP-${id.slice(-4).toUpperCase()}` };
 }

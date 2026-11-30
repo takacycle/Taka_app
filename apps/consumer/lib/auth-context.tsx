@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useState, type PropsWith
 import type { Session } from "@takacycle/supabase-client";
 import type { AppUser } from "@takacycle/types";
 import { supabase } from "./supabase";
+import { db } from "./db";
 import { registerForPushNotifications } from "./push-notifications";
 
 interface AuthContextValue {
@@ -92,12 +93,14 @@ export function AuthProvider({ children }: PropsWithChildren) {
       },
       async completeProfile(fullName: string) {
         if (!session) return { error: "Not signed in" };
-        // upsert — creates the app_users row when a trigger didn't
-        const { error } = await supabase
-          .from("app_users")
-          .upsert({ id: session.user.id, full_name: fullName }, { onConflict: "id" });
-        if (!error) await loadProfile(session.user.id);
-        return { error: error?.message ?? null };
+        // INSERT INTO app_users (id, full_name) ON CONFLICT (id) DO UPDATE
+        try {
+          await db.upsertInto("app_users", { id: session.user.id, full_name: fullName });
+        } catch (e) {
+          return { error: e instanceof Error ? e.message : "Couldn't save profile" };
+        }
+        await loadProfile(session.user.id);
+        return { error: null };
       },
       async refreshProfile() {
         if (session) await loadProfile(session.user.id);

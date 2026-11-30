@@ -1,4 +1,5 @@
 import { supabase } from "./supabase";
+import { db } from "./db";
 
 export interface SupportTicket {
   id: string;
@@ -10,12 +11,12 @@ export interface SupportTicket {
 }
 
 export async function createSupportTicket(input: { userId: string; category: string; description: string }): Promise<void> {
-  const { error } = await supabase.from("support_tickets").insert({
+  // INSERT INTO support_tickets (consumer_id, category, description) VALUES (…)
+  await db.insertInto("support_tickets", {
     consumer_id: input.userId,
     category: input.category,
     description: input.description,
   });
-  if (error) throw error;
 }
 
 export async function listMySupportTickets(userId: string): Promise<SupportTicket[]> {

@@ -6,6 +6,7 @@
  * exactly like the v1.1 render.
  */
 import { supabase, isOfflineMode } from "./supabase";
+import { db } from "./db";
 
 export interface ChatMessage {
   id: string;
@@ -62,12 +63,7 @@ export async function sendPickupChatMessage(pickupId: string, body: string): Pro
     return { id: `demo-${Date.now()}`, senderRole: "consumer", body, createdAt: new Date().toISOString() };
   }
 
-  const { data, error } = await supabase
-    .from("pickup_chat_messages")
-    .insert({ pickup_id: pickupId, sender_role: "consumer", body })
-    .select("id, sender_role, body, created_at")
-    .single();
-  if (error) throw error;
-
-  return mapRow(data);
+  // INSERT INTO pickup_chat_messages (pickup_id, sender_role, body) VALUES (…)
+  const rows = await db.insertInto("pickup_chat_messages", { pickup_id: pickupId, sender_role: "consumer", body });
+  return mapRow(rows[0] as { id: string; sender_role: string; body: string; created_at: string });
 }

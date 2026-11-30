@@ -11,6 +11,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { BadgeTier } from "@takacycle/types";
 import { supabase, isOfflineMode } from "./supabase";
+import { db } from "./db";
 import { getZone } from "./zones";
 import { getPointsSummary } from "./points";
 import { getBadgeProgress, currentTier } from "./badges";
@@ -148,26 +149,9 @@ export async function updateMyProfile(userId: string, patch: ProfilePatch): Prom
   if (patch.landmarkNotes !== undefined) update.landmark_notes = patch.landmarkNotes;
   if (patch.zoneId !== undefined) update.zone_id = patch.zoneId;
 
-  // upsert — a brand-new signup may have no app_users row yet. If the
-  // live table predates optional columns (area/landmark_notes), retry with
-  // narrower writes so the essential fields (name, phone) always stick.
-  const attempt = (cols: Record<string, string>) =>
-    supabase.from("app_users").upsert({ id: userId, ...cols }, { onConflict: "id" });
-
-  let { error } = await attempt(update);
-  if (error && (update.area !== undefined || update.landmark_notes !== undefined)) {
-    const trimmed: Record<string, string> = { ...update };
-    delete trimmed.area;
-    delete trimmed.landmark_notes;
-    ({ error } = await attempt(trimmed));
-  }
-  if (error) {
-    const core: Record<string, string> = {};
-    if (update.full_name !== undefined) core.full_name = update.full_name;
-    if (update.phone !== undefined) core.phone = update.phone;
-    ({ error } = await attempt(core));
-  }
-  if (error) throw error;
+  // INSERT INTO app_users (…) ON CONFLICT (id) DO UPDATE — db.ts owns the
+  // optional-column fallback so a schema gap never loses name/phone.
+  await db.upsertInto("app_users", { id: userId, ...update });
   return getMyProfile(userId);
 }
 

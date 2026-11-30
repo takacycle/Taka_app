@@ -3,6 +3,7 @@ import * as Notifications from "expo-notifications";
 import Constants from "expo-constants";
 import { Platform } from "react-native";
 import { supabase } from "./supabase";
+import { db } from "./db";
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -38,5 +39,6 @@ export async function registerForPushNotifications(userId: string): Promise<void
   }
 
   const token = await Notifications.getExpoPushTokenAsync({ projectId });
-  await supabase.from("app_users").update({ expo_push_token: token.data }).eq("id", userId);
+  // UPDATE app_users SET expo_push_token = … WHERE id = …
+  await db.updateSet("app_users", { id: userId }, { expo_push_token: token.data });
 }
