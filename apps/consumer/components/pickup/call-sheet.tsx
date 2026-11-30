@@ -45,7 +45,7 @@ export function CallSheet({ visible, agentName, onClose }: CallSheetProps) {
         <View className="flex-1 justify-end bg-scrim/60">
           <Pressable className="flex-1" onPress={onClose} accessibilityLabel="Dismiss call options" />
           <View
-            className="rounded-t-[24px] bg-surface px-[20px] pt-[20px]"
+            className="w-full self-center max-w-[560px] rounded-t-[24px] bg-surface px-[20px] pt-[20px]"
             style={{ paddingBottom: insets.bottom + 24 }}
           >
             <View className="flex-row items-start justify-between">

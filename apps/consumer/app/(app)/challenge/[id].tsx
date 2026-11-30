@@ -110,7 +110,7 @@ export default function ChallengeDetailScreen() {
 
       <ScrollView
         className="flex-1"
-        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 16, paddingBottom: 140 }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 16, paddingBottom: 140, alignSelf: "center", width: "100%", maxWidth: 560 }}
         showsVerticalScrollIndicator={false}
       >
         {/* Photo card */}
@@ -228,29 +228,31 @@ export default function ChallengeDetailScreen() {
 
       {/* Bottom actions */}
       <View
-        className="absolute bottom-0 left-0 right-0 flex-row items-center gap-[12px] bg-surface px-[20px] pt-[12px]"
+        className="absolute bottom-0 left-0 right-0 bg-surface pt-[12px]"
         style={{ paddingBottom: insets.bottom + 16 }}
       >
-        <Pressable
-          onPress={() => void handleJoin()}
-          disabled={joined}
-          className={`h-[48px] flex-1 items-center justify-center rounded-full active:opacity-80 ${
-            joined ? "bg-muted" : "bg-primary"
-          }`}
-          accessibilityRole="button"
-          accessibilityLabel="Join challenge"
-        >
-          <Text className="text-[15px] font-semibold text-surface">{joined ? "Joined ✓" : "Join Challenge"}</Text>
-        </Pressable>
-        <Pressable
-          onPress={handleShare}
-          className="h-[48px] flex-row items-center justify-center gap-[10px] rounded-full bg-surface-alt px-[22px] active:opacity-80"
-          accessibilityRole="button"
-          accessibilityLabel="Share challenge"
-        >
-          <Ionicons name="share-outline" size={18} color={colors.textStrong} />
-          <Text className="text-[15px] font-semibold text-strong">Share</Text>
-        </Pressable>
+        <View className="self-center w-full max-w-[560px] flex-row items-center gap-[12px] px-[20px]">
+          <Pressable
+            onPress={() => void handleJoin()}
+            disabled={joined}
+            className={`h-[48px] flex-1 items-center justify-center rounded-full active:opacity-80 ${
+              joined ? "bg-muted" : "bg-primary"
+            }`}
+            accessibilityRole="button"
+            accessibilityLabel="Join challenge"
+          >
+            <Text className="text-[15px] font-semibold text-surface">{joined ? "Joined ✓" : "Join Challenge"}</Text>
+          </Pressable>
+          <Pressable
+            onPress={handleShare}
+            className="h-[48px] flex-row items-center justify-center gap-[10px] rounded-full bg-surface-alt px-[22px] active:opacity-80"
+            accessibilityRole="button"
+            accessibilityLabel="Share challenge"
+          >
+            <Ionicons name="share-outline" size={18} color={colors.textStrong} />
+            <Text className="text-[15px] font-semibold text-strong">Share</Text>
+          </Pressable>
+        </View>
       </View>
     </View>
   );

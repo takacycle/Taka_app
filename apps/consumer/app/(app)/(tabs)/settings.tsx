@@ -230,7 +230,7 @@ export default function ProfileScreen() {
     <View className="flex-1 bg-surface-alt">
       <CenterHeader title="Profile" back={false} />
 
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerClassName="w-full self-center max-w-[560px]" showsVerticalScrollIndicator={false}>
         <View className="px-[20px] pt-[16px] gap-[16px]" style={{ paddingBottom: 120 }}>
           <PopIn>
             <Pressable

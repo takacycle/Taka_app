@@ -11,7 +11,7 @@
  * reward-detail; a deep link without them gets a fresh demo code.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Pressable,  View } from "react-native";
+import { Pressable, ScrollView,  View } from "react-native";
 import { Text } from "./../../components/ui/app-text";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -50,7 +50,14 @@ export default function RedemptionSuccessScreen() {
 
   return (
     <View className="flex-1 bg-surface" style={{ paddingTop: insets.top + 24, paddingBottom: insets.bottom + 20 }}>
-      <View className="flex-1 items-center px-[20px]">
+      {/* grow keeps the mt-auto CTA pinned on tall screens; scrolls when a
+       * short phone can't fit the rings + code + banner; 560 column on tablets */}
+      <ScrollView
+        className="flex-1"
+        contentContainerClassName="grow items-center self-center w-full max-w-[560px] px-[20px]"
+        alwaysBounceVertical={false}
+        showsVerticalScrollIndicator={false}
+      >
         {/* concentric rings + check */}
         <View
           className="h-[210px] w-[210px] items-center justify-center rounded-full"
@@ -89,11 +96,11 @@ export default function RedemptionSuccessScreen() {
           <Text className="text-[28px] font-bold tracking-[2px] text-primary">{code}</Text>
         </View>
 
-        {/* expiry banner */}
-        <View className="mt-[16px] flex-row items-center gap-[6px] rounded-full bg-danger-soft px-[16px] py-[9px]">
+        {/* expiry banner — wraps instead of spilling off narrow phones */}
+        <View className="mt-[16px] max-w-full flex-row flex-wrap items-center justify-center gap-[6px] rounded-full bg-danger-soft px-[16px] py-[9px]">
           <Ionicons name="time-outline" size={14} color={colors.statusDanger} />
           <Text className="text-[13px] text-muted">Code Expires on</Text>
-          <Text className="text-[13px] font-semibold text-danger">
+          <Text numberOfLines={1} className="shrink text-[13px] font-semibold text-danger">
             {`${formatExpiryDate(expiresAt)} (In ${days} day${days === 1 ? "" : "s"})`}
           </Text>
         </View>
@@ -111,7 +118,7 @@ export default function RedemptionSuccessScreen() {
             <Text className="text-[15px] font-semibold text-strong">Back to home</Text>
           </Pressable>
         </View>
-      </View>
+      </ScrollView>
     </View>
   );
 }

@@ -78,7 +78,7 @@ export default function SignUpPersonalDetails() {
       style={styles.screen}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
-      <View style={[styles.body, { paddingTop: insets.top + spacing(3) }]}>
+      <View className="w-full self-center max-w-[560px]" style={[styles.body, { paddingTop: insets.top + spacing(3) }]}>
         {/* header: big back button beside a big top-left title */}
         <View style={styles.headerRow}>
           <Pressable hitSlop={12} style={styles.backCircle} onPress={() => router.back()}>

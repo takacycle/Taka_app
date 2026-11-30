@@ -59,7 +59,7 @@ export default function SignInScreen() {
       style={styles.container}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
-      <View style={[styles.body, { paddingTop: insets.top + spacing(3) }]}>
+      <View className="w-full self-center max-w-[560px]" style={[styles.body, { paddingTop: insets.top + spacing(3) }]}>
         <PopIn>
           <Text style={styles.title}>Welcome back</Text>
           <Text style={styles.subtitle}>

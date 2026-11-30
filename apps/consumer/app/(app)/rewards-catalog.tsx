@@ -110,7 +110,7 @@ export default function RewardsCatalogScreen() {
           </View>
         ) : (
           <ScrollView
-            contentContainerStyle={{ paddingBottom: 120 }}
+            contentContainerStyle={{ paddingBottom: 40, alignSelf: "center", width: "100%", maxWidth: 560 }}
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
           >

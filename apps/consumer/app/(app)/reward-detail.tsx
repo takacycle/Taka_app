@@ -126,7 +126,7 @@ export default function RewardDetailScreen() {
       <CenterHeader title="Reward details" />
 
       <ScrollView
-        contentContainerStyle={{ paddingHorizontal: spacing(5), paddingBottom: 140 }}
+        contentContainerStyle={{ paddingHorizontal: spacing(5), paddingBottom: 140, alignSelf: "center", width: "100%", maxWidth: 560 }}
         showsVerticalScrollIndicator={false}
       >
         {/* image + identity card */}
@@ -239,9 +239,10 @@ export default function RewardDetailScreen() {
 
       {/* sticky bottom CTA */}
       <View
-        className="absolute bottom-0 left-0 right-0 bg-surface px-[20px] pt-[12px]"
+        className="absolute bottom-0 left-0 right-0 bg-surface pt-[12px]"
         style={{ paddingBottom: insets.bottom + 12, borderTopWidth: 1, borderTopColor: colors.ozoneGray }}
       >
+        <View className="w-full self-center max-w-[560px] px-[20px]">
         {insufficient && (
           <Text className="mb-[8px] text-center text-[12px] font-medium text-danger">
             {`You need ${(cost - balance).toLocaleString("en-US")} more points to redeem this reward.`}
@@ -273,6 +274,7 @@ export default function RewardDetailScreen() {
             </>
           )}
         </Pressable>
+        </View>
       </View>
     </View>
   );

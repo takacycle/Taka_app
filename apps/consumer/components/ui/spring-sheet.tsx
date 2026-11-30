@@ -14,8 +14,8 @@
  *
  * Tokens only — see lib/theme.ts.
  */
-import { Animated, Easing, PanResponder, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
-import { useEffect, useRef } from "react";
+import { Animated, Easing, Keyboard, PanResponder, Platform, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+import { useEffect, useRef, useState } from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { radii, colors } from "../../lib/theme";
 import { SPRING_SHEET } from "../../lib/motion";
@@ -45,6 +45,23 @@ export function SpringSheet({
   const panelHeight = useRef(600);
   const exitingRef = useRef(false);
   const insets = useSafeAreaInsets();
+  /** Keyboard height — content sits above it while an input is focused. */
+  const [kbHeight, setKbHeight] = useState(0);
+
+  useEffect(() => {
+    const show = Keyboard.addListener(
+      Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow",
+      (e) => setKbHeight(e.endCoordinates.height),
+    );
+    const hide = Keyboard.addListener(
+      Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide",
+      () => setKbHeight(0),
+    );
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
 
   useEffect(() => {
     Animated.parallel([
@@ -121,35 +138,49 @@ export function SpringSheet({
     <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
       {/* dims the screen area behind/above the panel */}
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: colors.scrim, opacity: dim.interpolate({ inputRange: [0, 1], outputRange: [0, 0.55] }) }]} />
-      <Animated.View
-        pointerEvents="auto"
-        onLayout={(e) => (panelHeight.current = e.nativeEvent.layout.height)}
-        style={[
-          styles.panel,
-          style,
-          /* white runs edge-to-edge behind the system nav bar, but the
-           * content is padded above it — CTA and inputs always get space
-           * before the bottom navigation bar */
-          { paddingBottom: insets.bottom },
-          {
-            transform: [{ translateY: rise }, { translateY: dragY }],
-          },
-        ]}
-        {...showPanHandlers}
-      >
-        {children}
-      </Animated.View>
+      <View pointerEvents="box-none" style={styles.dock}>
+        <Animated.View
+          pointerEvents="auto"
+          onLayout={(e) => (panelHeight.current = e.nativeEvent.layout.height)}
+          style={[
+            styles.panel,
+            style,
+            /* white runs edge-to-edge behind the system nav bar, but the
+             * content is padded above it — CTA and inputs always get space
+             * before the bottom navigation bar. Keyboard height joins so a
+             * focused input lifts everything above the keys. */
+            { paddingBottom: insets.bottom + kbHeight },
+            {
+              transform: [{ translateY: rise }, { translateY: dragY }],
+            },
+          ]}
+          {...showPanHandlers}
+        >
+          {/* while the keyboard is up, the whole block slides to sit on it —
+           * otherwise the Verify CTA stays buried under the keys */}
+          <View style={{ flex: 1, justifyContent: kbHeight > 0 ? "flex-end" : "flex-start" }}>
+            {children}
+          </View>
+        </Animated.View>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  panel: {
+  /* dock: full-width anchor that centers the panel — phones fill the width,
+   * tablets cap the sheet at 560 and center it */
+  dock: {
     position: "absolute",
     left: 0,
     right: 0,
     bottom: 0,
     top: 96, // design: content chrome stays visible above the sheet
+    alignItems: "center",
+  },
+  panel: {
+    width: "100%",
+    maxWidth: 560,
     // Design's sheet fill — opaque so the dimmed screen never bleeds through
     // (the verify sheet was transparent and rendered the wrong colour).
     backgroundColor: colors.surface,

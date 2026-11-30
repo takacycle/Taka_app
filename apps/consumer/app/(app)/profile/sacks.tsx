@@ -113,7 +113,7 @@ export default function MySacksScreen() {
       <CenterHeader title="My Sacks" />
 
       <ScrollView showsVerticalScrollIndicator={false}>
-        <View className="px-[20px] pt-[16px] gap-[16px]" style={{ paddingBottom: insets.bottom + 24 }}>
+        <View className="w-full self-center max-w-[560px] px-[20px] pt-[16px] gap-[16px]" style={{ paddingBottom: insets.bottom + 24 }}>
           <PopIn>
             {/* soft top-peek lip behind the hero card (points-card family) */}
             <View className="items-center">

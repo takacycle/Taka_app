@@ -3,12 +3,14 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, FlatList, Pressable, StyleSheet,  View } from "react-native";
 import { Text } from "./../../components/ui/app-text";
 import { router } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "../../lib/auth-context";
 import { listZones, type Zone } from "../../lib/zones";
-import { supabase } from "../../lib/supabase";
+import { db } from "../../lib/db";
 
 export default function SelectZoneScreen() {
   const { session, profile, refreshProfile } = useAuth();
+  const insets = useSafeAreaInsets();
   const [zones, setZones] = useState<Zone[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [savingZoneId, setSavingZoneId] = useState<string | null>(null);
@@ -26,15 +28,12 @@ export default function SelectZoneScreen() {
     setError(null);
     setSavingZoneId(zone.id);
 
-    const { error: updateError } = await supabase
-      .from("app_users")
-      .update({ zone_id: zone.id })
-      .eq("id", session.user.id);
-
-    setSavingZoneId(null);
-
-    if (updateError) {
-      setError(updateError.message);
+    // UPDATE app_users SET zone_id = … WHERE id = …
+    try {
+      await db.updateSet("app_users", { id: session.user.id }, { zone_id: zone.id });
+    } catch (e) {
+      setSavingZoneId(null);
+      setError(e instanceof Error ? e.message : "Couldn't save your zone");
       return;
     }
 
@@ -51,7 +50,7 @@ export default function SelectZoneScreen() {
   }
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 }]}>
       <Text style={styles.title}>Select your zone</Text>
       <Text style={styles.subtitle}>Takacycle currently serves these zones. Pick the one you live in.</Text>
 
@@ -84,7 +83,15 @@ export default function SelectZoneScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 24, gap: 12 },
+  /* safe-area insets join at render time; the column caps at 560 on tablets */
+  container: {
+    flex: 1,
+    alignSelf: "center",
+    width: "100%",
+    maxWidth: 560,
+    paddingHorizontal: 24,
+    gap: 12,
+  },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
   title: { fontSize: 22, fontWeight: "700" },
   subtitle: { fontSize: 14, color: colors.textBody, marginBottom: 8 },

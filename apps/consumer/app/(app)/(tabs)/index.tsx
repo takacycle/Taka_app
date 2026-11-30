@@ -176,6 +176,9 @@ export default function HomeScreen() {
           paddingHorizontal: layout.screenPaddingH,
           paddingBottom: spacing(24),
           paddingTop: insets.top + spacing(2),
+          alignSelf: "center",
+          width: "100%",
+          maxWidth: 560,
         }}
         showsVerticalScrollIndicator={false}
       >
@@ -279,12 +282,12 @@ export default function HomeScreen() {
                   </Text>
                   <View style={styles.pickupMeta}>
                     <ClockIcon color={colors.primary} size={13} />
-                    <Text style={styles.pickupMetaText}>
+                    <Text numberOfLines={1} style={styles.pickupMetaText}>
                       {upcoming?.scheduledAt ? formatTime(upcoming.scheduledAt) : "Awaiting schedule"}
                     </Text>
                     <View style={{ width: spacing(2) }} />
                     <SackBagIcon color={colors.primary} size={13} />
-                    <Text style={styles.pickupMetaText}>
+                    <Text numberOfLines={1} style={styles.pickupMetaText}>
                       {`${upcoming ? upcoming.sackCount : 3} sacks`}
                     </Text>
                   </View>
@@ -292,7 +295,7 @@ export default function HomeScreen() {
                 {upcoming && (
                   <View style={[styles.chip, { backgroundColor: CHIP_STYLE[chipFor(upcoming.status)].bg }]}>
                     <View style={[styles.chipDot, { backgroundColor: CHIP_STYLE[chipFor(upcoming.status)].fg }]} />
-                    <Text style={[styles.chipText, { color: CHIP_STYLE[chipFor(upcoming.status)].fg }]}>
+                    <Text numberOfLines={1} style={[styles.chipText, { color: CHIP_STYLE[chipFor(upcoming.status)].fg }]}>
                       {CHIP_LABEL[upcoming.status]}
                     </Text>
                   </View>
@@ -582,7 +585,7 @@ const styles = StyleSheet.create({
   pickupAvatar: { width: 49, height: 49 },
   pickupMiddle: { flex: 1, marginLeft: spacing(2.5) },
   pickupName: { fontSize: 16, fontWeight: "700", color: colors.textStrong },
-  pickupMeta: { flexDirection: "row", alignItems: "center", marginTop: spacing(1) },
+  pickupMeta: { flexDirection: "row", alignItems: "center", marginTop: spacing(1), flexShrink: 1 },
   pickupMetaText: { fontSize: 12.5, fontWeight: "500", color: colors.textBody, marginLeft: 3 },
   chip: {
     flexDirection: "row",
@@ -591,6 +594,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     paddingHorizontal: 8,
     gap: 4,
+    flexShrink: 1,
   },
   chipDot: { width: 6, height: 6, borderRadius: 3 },
   chipText: { fontSize: 11, fontWeight: "700" },

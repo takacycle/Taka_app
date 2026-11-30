@@ -90,7 +90,7 @@ export default function RequestPickupStep2Screen() {
 
       <ScrollView
         className="flex-1"
-        contentContainerClassName="px-[20px] pt-4 pb-8 gap-[14px]"
+        contentContainerClassName="w-full self-center max-w-[560px] px-[20px] pt-4 pb-8 gap-[14px]"
         showsVerticalScrollIndicator={false}
       >
         {/* Step Progress Card (Step 2 Active) */}

@@ -12,7 +12,7 @@
  * Returning users with name + area already set never see this screen.
  */
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, Text as RNText, TextInput, View } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text as RNText, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -116,158 +116,169 @@ export default function CompleteProfileScreen() {
         <View style={styles.headerSpacer} />
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
-        {stage === "profile" ? (
-          <>
-            {/* avatar card — generated from the name, never asked twice */}
-            <View style={styles.card}>
-              <View style={styles.avatarWrap}>
-                <Blobatar name={fullName || "taka"} size={96} animate="none" />
-                <View style={styles.cameraBadge}>
-                  <Ionicons name="camera-outline" size={16} color={colors.primary} />
+      {/* The list lifts above the soft keyboard: padding behavior on iOS
+       * (Android's adjustResize shrinks the window instead), taps still reach
+       * CTAs while the keyboard is up, drag dismisses it, and the extra
+       * contentContainer bottom padding lets the focused field scroll clear. */}
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          contentContainerStyle={styles.content}
+        >
+          {stage === "profile" ? (
+            <>
+              {/* avatar card — generated from the name, never asked twice */}
+              <View style={styles.card}>
+                <View style={styles.avatarWrap}>
+                  <Blobatar name={fullName || "taka"} size={96} animate="none" />
+                  <View style={styles.cameraBadge}>
+                    <Ionicons name="camera-outline" size={16} color={colors.primary} />
+                  </View>
                 </View>
-              </View>
-              <RNText style={styles.avatarCaption}>
-                {fullName.trim()
-                  ? `Hi ${fullName.trim().split(/\s+/)[0]} — your avatar updates with your name`
-                  : "Your avatar updates with your name"}
-              </RNText>
-              {prefilledName.length === 0 && (
-                <TextInput
-                  value={fullName}
-                  onChangeText={setFullName}
-                  placeholder="Full name"
-                  placeholderTextColor={colors.textMuted}
-                  autoCapitalize="words"
-                  style={styles.nameInput}
-                />
-              )}
-            </View>
-
-            {/* fields card */}
-            <View style={styles.card}>
-              <View style={styles.fieldRow}>
-                <RNText style={styles.fieldLabel}>AREA</RNText>
-                <TextInput
-                  value={area}
-                  onChangeText={setArea}
-                  placeholder="e.g. Ring Rd East"
-                  placeholderTextColor={colors.textMuted}
-                  style={styles.fieldValue}
-                />
-              </View>
-
-              <View style={styles.fieldRow}>
-                <RNText style={styles.fieldLabel}>ZONE</RNText>
-                <Pressable
-                  onPress={() => setZonesOpen((v) => !v)}
-                  style={[styles.fieldValue, { flexDirection: "row", alignItems: "center", justifyContent: "flex-end", gap: 6 }]}
-                >
-                  <RNText style={zone ? styles.zoneValue : styles.zonePlaceholder}>
-                    {zone ? `${zone.city} • ${zone.name}` : "Select zone"}
-                  </RNText>
-                  <Ionicons name={zonesOpen ? "chevron-up" : "chevron-down"} size={16} color={colors.textStrong} />
-                </Pressable>
-              </View>
-              {zonesOpen && (
-                <View style={styles.zoneList}>
-                  {zones.map((z) => (
-                    <Pressable
-                      key={z.id}
-                      onPress={() => {
-                        setZone(z);
-                        setZonesOpen(false);
-                      }}
-                      style={styles.zoneRow}
-                    >
-                      <RNText style={styles.zoneRowText}>{`${z.city} • ${z.name}`}</RNText>
-                      {zone?.id === z.id && <Ionicons name="checkmark" size={16} color={colors.primary} />}
-                    </Pressable>
-                  ))}
-                  {zones.length === 0 && <RNText style={styles.zoneEmpty}>No zones available yet.</RNText>}
-                </View>
-              )}
-
-              <View style={[styles.fieldRow, { alignItems: "flex-start" }]}>
-                <RNText style={[styles.fieldLabel, { paddingTop: 16 }]}>HOME ADDRESS OR LANDMARK</RNText>
-                <View style={{ flex: 1, gap: 8 }}>
+                <RNText style={styles.avatarCaption}>
+                  {fullName.trim()
+                    ? `Hi ${fullName.trim().split(/\s+/)[0]} — your avatar updates with your name`
+                    : "Your avatar updates with your name"}
+                </RNText>
+                {prefilledName.length === 0 && (
                   <TextInput
-                    value={address}
-                    onChangeText={setAddress}
-                    placeholder="House 14, Ring Rd East, Cape Coast"
+                    value={fullName}
+                    onChangeText={setFullName}
+                    placeholder="Full name"
                     placeholderTextColor={colors.textMuted}
-                    multiline
-                    style={[styles.fieldValue, { minHeight: 72, textAlignVertical: "top" }]}
+                    autoCapitalize="words"
+                    style={styles.nameInput}
                   />
-                  <Pressable onPress={useLocation} style={styles.locationBtn}>
-                    <Ionicons name="locate-outline" size={14} color={colors.primary} />
-                    <RNText style={styles.locationText}>{isLocating ? "Locating…" : "Use Current Location"}</RNText>
+                )}
+              </View>
+
+              {/* fields card */}
+              <View style={styles.card}>
+                <View style={styles.fieldRow}>
+                  <RNText style={styles.fieldLabel}>AREA</RNText>
+                  <TextInput
+                    value={area}
+                    onChangeText={setArea}
+                    placeholder="e.g. Ring Rd East"
+                    placeholderTextColor={colors.textMuted}
+                    style={styles.fieldValue}
+                  />
+                </View>
+
+                <View style={styles.fieldRow}>
+                  <RNText style={styles.fieldLabel}>ZONE</RNText>
+                  <Pressable
+                    onPress={() => setZonesOpen((v) => !v)}
+                    style={[styles.fieldValue, { flexDirection: "row", alignItems: "center", justifyContent: "flex-end", gap: 6 }]}
+                  >
+                    <RNText style={zone ? styles.zoneValue : styles.zonePlaceholder}>
+                      {zone ? `${zone.city} • ${zone.name}` : "Select zone"}
+                    </RNText>
+                    <Ionicons name={zonesOpen ? "chevron-up" : "chevron-down"} size={16} color={colors.textStrong} />
                   </Pressable>
                 </View>
-              </View>
-            </View>
+                {zonesOpen && (
+                  <View style={styles.zoneList}>
+                    {zones.map((z) => (
+                      <Pressable
+                        key={z.id}
+                        onPress={() => {
+                          setZone(z);
+                          setZonesOpen(false);
+                        }}
+                        style={styles.zoneRow}
+                      >
+                        <RNText style={styles.zoneRowText}>{`${z.city} • ${z.name}`}</RNText>
+                        {zone?.id === z.id && <Ionicons name="checkmark" size={16} color={colors.primary} />}
+                      </Pressable>
+                    ))}
+                    {zones.length === 0 && <RNText style={styles.zoneEmpty}>No zones available yet.</RNText>}
+                  </View>
+                )}
 
-            {error ? <RNText style={styles.error}>{error}</RNText> : null}
-
-            {/* continue CTA */}
-            <Pressable
-              onPress={() => fieldsValid && setStage("sack")}
-              disabled={!fieldsValid}
-              style={[styles.continueBtn, !fieldsValid && { opacity: 0.5 }]}
-            >
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-                <Ionicons name="checkmark" size={20} color={colors.surface} />
-                <RNText style={styles.continueText}>Continue</RNText>
-              </View>
-            </Pressable>
-          </>
-        ) : (
-          <>
-            {/* sack stage — frame-sacks-x */}
-            <View style={styles.card}>
-              <RNText style={styles.sackHeading}>How many collection sacks do you need?</RNText>
-              <RNText style={styles.sackSub}>
-                GH₵{DEPOSIT_PER_SACK} deposit per sack — refunded on your first completed pickup.
-              </RNText>
-              <View style={styles.sackRow}>
-                {SACK_OPTIONS.map((n) => (
-                  <Pressable
-                    key={n}
-                    onPress={() => setSackCount(n)}
-                    style={[styles.sackOption, sackCount === n && styles.sackOptionActive]}
-                  >
-                    <Ionicons
-                      name="archive-outline"
-                      size={28}
-                      color={sackCount === n ? colors.primary : colors.textMuted}
+                <View style={[styles.fieldRow, { alignItems: "flex-start" }]}>
+                  <RNText style={[styles.fieldLabel, { paddingTop: 16 }]}>HOME ADDRESS OR LANDMARK</RNText>
+                  <View style={{ flex: 1, gap: 8 }}>
+                    <TextInput
+                      value={address}
+                      onChangeText={setAddress}
+                      placeholder="House 14, Ring Rd East, Cape Coast"
+                      placeholderTextColor={colors.textMuted}
+                      multiline
+                      style={[styles.fieldValue, { minHeight: 72, textAlignVertical: "top" }]}
                     />
-                    <RNText style={[styles.sackCount, sackCount === n && { color: colors.primary }]}>
-                      {n} {n === 1 ? "sack" : "sacks"}
-                    </RNText>
-                  </Pressable>
-                ))}
+                    <Pressable onPress={useLocation} style={styles.locationBtn}>
+                      <Ionicons name="locate-outline" size={14} color={colors.primary} />
+                      <RNText style={styles.locationText}>{isLocating ? "Locating…" : "Use Current Location"}</RNText>
+                    </Pressable>
+                  </View>
+                </View>
               </View>
-              <View style={styles.sackTotal}>
-                <RNText style={styles.sackTotalLabel}>Deposit total</RNText>
-                <RNText style={styles.sackTotalValue}>GH₵{DEPOSIT_PER_SACK * sackCount}</RNText>
-              </View>
-            </View>
 
-            {error ? <RNText style={styles.error}>{error}</RNText> : null}
+              {error ? <RNText style={styles.error}>{error}</RNText> : null}
 
-            <Pressable onPress={() => void save()} disabled={isSaving} style={styles.continueBtn}>
-              {isSaving ? (
-                <ActivityIndicator color={colors.surface} />
-              ) : (
+              {/* continue CTA */}
+              <Pressable
+                onPress={() => fieldsValid && setStage("sack")}
+                disabled={!fieldsValid}
+                style={[styles.continueBtn, !fieldsValid && { opacity: 0.5 }]}
+              >
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                   <Ionicons name="checkmark" size={20} color={colors.surface} />
-                  <RNText style={styles.continueText}>Confirm & start recycling</RNText>
+                  <RNText style={styles.continueText}>Continue</RNText>
                 </View>
-              )}
-            </Pressable>
-          </>
-        )}
-      </ScrollView>
+              </Pressable>
+            </>
+          ) : (
+            <>
+              {/* sack stage — frame-sacks-x */}
+              <View style={styles.card}>
+                <RNText style={styles.sackHeading}>How many collection sacks do you need?</RNText>
+                <RNText style={styles.sackSub}>
+                  GH₵{DEPOSIT_PER_SACK} deposit per sack — refunded on your first completed pickup.
+                </RNText>
+                <View style={styles.sackRow}>
+                  {SACK_OPTIONS.map((n) => (
+                    <Pressable
+                      key={n}
+                      onPress={() => setSackCount(n)}
+                      style={[styles.sackOption, sackCount === n && styles.sackOptionActive]}
+                    >
+                      <Ionicons
+                        name="archive-outline"
+                        size={28}
+                        color={sackCount === n ? colors.primary : colors.textMuted}
+                      />
+                      <RNText style={[styles.sackCount, sackCount === n && { color: colors.primary }]}>
+                        {n} {n === 1 ? "sack" : "sacks"}
+                      </RNText>
+                    </Pressable>
+                  ))}
+                </View>
+                <View style={styles.sackTotal}>
+                  <RNText style={styles.sackTotalLabel}>Deposit total</RNText>
+                  <RNText style={styles.sackTotalValue}>GH₵{DEPOSIT_PER_SACK * sackCount}</RNText>
+                </View>
+              </View>
+
+              {error ? <RNText style={styles.error}>{error}</RNText> : null}
+
+              <Pressable onPress={() => void save()} disabled={isSaving} style={styles.continueBtn}>
+                {isSaving ? (
+                  <ActivityIndicator color={colors.surface} />
+                ) : (
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                    <Ionicons name="checkmark" size={20} color={colors.surface} />
+                    <RNText style={styles.continueText}>Confirm & start recycling</RNText>
+                  </View>
+                )}
+              </Pressable>
+            </>
+          )}
+        </ScrollView>
+      </KeyboardAvoidingView>
     </View>
   );
 }
@@ -297,12 +308,20 @@ const styles = {
     fontFamily: "DMSans_600SemiBold",
   },
   headerSpacer: { width: 36 },
-  content: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 40, gap: 16 },
+  content: {
+    paddingHorizontal: 20,
+    paddingTop: 16,
+    paddingBottom: 96,
+    gap: 16,
+    alignSelf: "center" as const,
+    width: "100%" as const,
+    maxWidth: 560, // tablet column — no-op on phones
+  },
   card: { backgroundColor: colors.surface, borderRadius: 16, padding: 16 },
-  avatarWrap: { alignItems: "center" as const },
+  avatarWrap: { width: 96, alignSelf: "center" as const, alignItems: "center" as const },
   cameraBadge: {
     position: "absolute" as const,
-    right: "28%" as never,
+    right: -2,
     bottom: -2,
     width: 30,
     height: 30,
@@ -339,7 +358,7 @@ const styles = {
     paddingVertical: 10,
     marginBottom: 10,
   },
-  fieldLabel: { fontSize: 11, fontWeight: "500" as const, color: colors.textMuted, width: 110 },
+  fieldLabel: { fontSize: 11, fontWeight: "500" as const, color: colors.textMuted, maxWidth: 110, flexShrink: 1 },
   fieldValue: {
     flex: 1,
     fontSize: 15,

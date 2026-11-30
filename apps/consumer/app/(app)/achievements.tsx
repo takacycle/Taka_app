@@ -153,7 +153,7 @@ function DetailSheet({
           style={{ backgroundColor: colors.scrim, opacity: 0.6 }}
           onPress={onClose}
         />
-        <View className="bg-surface rounded-t-[24px] px-[20px] pt-[20px]" style={{ paddingBottom: bottomInset + 24 }}>
+        <View className="w-full self-center max-w-[560px] bg-surface rounded-t-[24px] px-[20px] pt-[20px]" style={{ paddingBottom: bottomInset + 24 }}>
           <View className="flex-row items-start justify-between gap-[12px]">
             <View className="flex-row items-center gap-[14px] flex-1">
               <View className={`w-[72px] h-[72px] rounded-full items-center justify-center ${circleClass}`}>
@@ -256,7 +256,7 @@ export default function AchievementsScreen() {
           <ActivityIndicator color={colors.primary} />
         </View>
       ) : (
-        <ScrollView showsVerticalScrollIndicator={false}>
+        <ScrollView contentContainerClassName="w-full self-center max-w-[560px]" showsVerticalScrollIndicator={false}>
           <View className="px-[20px] pt-[16px] gap-[16px]" style={{ paddingBottom: insets.bottom + 24 }}>
             <PopIn>
               <View className="rounded-[24px] p-[5px]" style={{ backgroundColor: colors.bannerGoldBg }}>

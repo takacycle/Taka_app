@@ -93,7 +93,7 @@ export default function EditProfileScreen() {
 
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} className="flex-1">
         <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-          <View className="px-[20px] pt-[16px] gap-[16px]" style={{ paddingBottom: insets.bottom + 24 }}>
+          <View className="w-full self-center max-w-[560px] px-[20px] pt-[16px] gap-[16px]" style={{ paddingBottom: insets.bottom + 24 }}>
             <PopIn>
               <View className="bg-surface rounded-[16px] p-[16px] items-center gap-[10px]">
                 <View>

@@ -68,6 +68,9 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
   },
   row: {
+    alignSelf: "center",
+    width: "100%",
+    maxWidth: 560, // tablets center the tab row instead of stretching full width
     flexDirection: "row",
     alignItems: "flex-start",
     justifyContent: "space-around",

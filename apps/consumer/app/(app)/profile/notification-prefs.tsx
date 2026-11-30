@@ -47,7 +47,7 @@ export default function NotificationPrefsScreen() {
       <CenterHeader title="Notification Preferences" />
 
       <ScrollView showsVerticalScrollIndicator={false}>
-        <View className="px-[20px] pt-[16px] gap-[16px]" style={{ paddingBottom: insets.bottom + 24 }}>
+        <View className="w-full self-center max-w-[560px] px-[20px] pt-[16px] gap-[16px]" style={{ paddingBottom: insets.bottom + 24 }}>
           {ROWS.map((row, i) => (
             <PopIn key={row.key} delay={i * 60}>
               <View className="bg-surface rounded-[16px] p-[16px] flex-row items-center justify-between gap-[12px]">

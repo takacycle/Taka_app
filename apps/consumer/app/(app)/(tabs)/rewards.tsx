@@ -87,6 +87,9 @@ export default function PointsScreen() {
             paddingHorizontal: spacing(5),
             paddingBottom: 120, // clears the tab bar
             paddingTop: spacing(4),
+            alignSelf: "center",
+            width: "100%",
+            maxWidth: 560,
           }}
           showsVerticalScrollIndicator={false}
         >

@@ -55,7 +55,7 @@ export default function AccountType() {
 
   return (
     <View style={styles.screen}>
-      <View style={[styles.body, { paddingTop: insets.top + spacing(3) }]}>
+      <View className="w-full self-center max-w-[560px]" style={[styles.body, { paddingTop: insets.top + spacing(3) }]}>
         <View style={styles.headerRow}>
           <Pressable hitSlop={12} style={styles.backCircle} onPress={() => router.back()}>
             <BackChevronIcon width={22} height={22} color={colors.textStrong} />

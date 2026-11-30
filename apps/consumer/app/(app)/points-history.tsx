@@ -11,6 +11,7 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, FlatList, Pressable,  View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text } from "./../../components/ui/app-text";
 import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "../../lib/auth-context";
@@ -34,6 +35,7 @@ const FILTERS: { key: PointsHistoryFilter; label: string }[] = [
 
 export default function PointsHistoryScreen() {
   const { session } = useAuth();
+  const insets = useSafeAreaInsets();
   const [filter, setFilter] = useState<PointsHistoryFilter>("all");
   /** "YYYY-MM"; null until the first load pins it to the latest activity month. */
   const [monthIso, setMonthIso] = useState<string | null>(null);
@@ -130,7 +132,7 @@ export default function PointsHistoryScreen() {
 
       {/* Redeemed filter → "My Redeemed Rewards" cards with codes (points-history-2) */}
       {filter === "redeemed" ? (
-        <View className="mx-[20px] mb-[24px] mt-[16px] flex-1">
+        <View className="w-full self-center max-w-[560px] mx-[20px] mb-[24px] mt-[16px] flex-1">
           <View className="mb-[12px] flex-row items-center justify-between">
             <Text className="text-[17px] font-bold text-strong">My Redeemed Rewards</Text>
             <View className="flex-row items-center gap-[4px] rounded-full bg-surface px-[12px] py-[8px]">
@@ -148,7 +150,7 @@ export default function PointsHistoryScreen() {
               data={redeemed.filter((r) => redeemedStatus === "Active" || isExpired(r.expiresAt))}
               keyExtractor={(r) => r.id}
               showsVerticalScrollIndicator={false}
-              contentContainerStyle={{ paddingBottom: 24 }}
+              contentContainerStyle={{ alignSelf: "center", width: "100%", maxWidth: 560, paddingBottom: 24 + insets.bottom }}
               renderItem={({ item }) => <RedeemedCard reward={item} />}
               ListEmptyComponent={
                 <View className="items-center rounded-[16px] bg-surface py-[40px]">
@@ -163,7 +165,7 @@ export default function PointsHistoryScreen() {
         </View>
       ) : (
         // ledger card
-        <View className="mx-[20px] mb-[24px] mt-[16px] flex-1 overflow-hidden rounded-[16px] bg-surface">
+        <View className="w-full self-center max-w-[560px] mx-[20px] mb-[24px] mt-[16px] flex-1 overflow-hidden rounded-[16px] bg-surface">
           {isLoading ? (
             <View className="flex-1 items-center justify-center">
               <ActivityIndicator color={colors.primary} />
@@ -175,7 +177,7 @@ export default function PointsHistoryScreen() {
               renderItem={({ item }) => <LedgerRow row={item} />}
               ItemSeparatorComponent={LedgerDivider}
               showsVerticalScrollIndicator={false}
-              contentContainerStyle={{ paddingBottom: 24 }}
+              contentContainerStyle={{ alignSelf: "center", width: "100%", maxWidth: 560, paddingBottom: 24 + insets.bottom }}
               ListEmptyComponent={
                 <View className="items-center py-[40px]">
                   <Ionicons name="calendar-outline" size={32} color={colors.textMuted} />

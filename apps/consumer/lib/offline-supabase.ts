@@ -82,7 +82,21 @@ export function createOfflineSupabaseClient() {
         },
       };
     },
-    signInWithOtp: () => Promise.resolve({ data: {}, error: null }),
+    signInWithOtp: () => {
+      // Mirror the on_auth_user_created trigger (init_schema.sql): a phone-OTP
+      // signup creates the app_users row up front, with an empty name — the
+      // exact gap complete-profile exists to fill. Without this row,
+      // loadProfile resolves null and the demo drifts from prod's guards.
+      profileRow =
+        profileRow ??
+        {
+          id: DEMO_USER_ID,
+          full_name: "",
+          phone: "+233550000000",
+          created_at: new Date().toISOString(),
+        };
+      return Promise.resolve({ data: {}, error: null });
+    },
     verifyOtp: () => {
       signedIn = true;
       broadcast("SIGNED_IN", session());
@@ -97,9 +111,10 @@ export function createOfflineSupabaseClient() {
 
   /* ------------------------------------------------------------------
    * app_users — the one persisted table (in-memory, demo session scope).
-   * Supports the two chains auth-context actually runs:
+   * Supports the chains auth-context and db.ts actually run:
    *   .select("…").eq("id", id).maybeSingle()  → the stored row (or null)
    *   .update({ … }).eq("id", id)              → applies and resolves ok
+   *   .upsert({ … }, { onConflict: "id" })     → create-or-merge, ok
    * ------------------------------------------------------------------ */
   let profileRow: Record<string, unknown> | null = null;
 
@@ -109,6 +124,20 @@ export function createOfflineSupabaseClient() {
       select: (_cols: string) => chain,
       update: (payload: Record<string, unknown>) => {
         pending.update = payload;
+        return chain;
+      },
+      upsert: (payload: Record<string, unknown>) => {
+        // INSERT INTO app_users (…) ON CONFLICT (id) DO UPDATE — what
+        // db.upsertInto runs. Merge now; the awaited `then` below still
+        // resolves an ok result.
+        profileRow = profileRow
+          ? { ...profileRow, ...payload }
+          : {
+              id: DEMO_USER_ID,
+              phone: "+233550000000",
+              created_at: new Date().toISOString(),
+              ...payload,
+            };
         return chain;
       },
       eq: (_col: string, _value: unknown) => chain,

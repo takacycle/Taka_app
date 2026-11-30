@@ -9,12 +9,13 @@ import { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
-  Dimensions,
+  useWindowDimensions,
   Pressable,
   ScrollView,
   
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text } from "./../../../../components/ui/app-text";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -123,6 +124,8 @@ export default function TrackPickupScreen() {
   const [notes, setNotes] = useState<string | null>(null);
   const [zoneName, setZoneName] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const { height: winH } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
 
   const [agentSheetOpen, setAgentSheetOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
@@ -219,7 +222,7 @@ export default function TrackPickupScreen() {
 
   const chip = statusChip(pickup.status);
   const destination = pickup.location;
-  const mapHeight = Math.round(Dimensions.get("window").height * 0.38);
+  const mapHeight = Math.round(winH * 0.38);
   const agentName = agent?.fullName ?? "Your agent";
   const doneCount = stageCountFor(pickup.status);
   const scheduledDateIso = pickup.scheduledAt ?? pickup.requestedAt;
@@ -260,7 +263,7 @@ export default function TrackPickupScreen() {
       {/* Detail sheet — overlaps the map with a rounded top */}
       <ScrollView
         className="-mt-[24px] flex-1 overflow-hidden rounded-t-[24px] bg-surface"
-        contentContainerStyle={{ paddingBottom: 40 }}
+        contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
         showsVerticalScrollIndicator={false}
       >
         <View className="mt-[12px] h-[4px] w-[40px] self-center rounded-full bg-ozone" />
@@ -291,7 +294,7 @@ export default function TrackPickupScreen() {
             <View
               key={tile.label}
               className="rounded-[12px] bg-surface-alt p-[12px]"
-              style={{ width: (Dimensions.get("window").width - 50) / 2 }}
+              style={{ width: "47%" }}
             >
               <Text className="text-[11px] font-medium tracking-widest text-muted">{tile.label}</Text>
               <Text className="mt-[4px] text-[15px] font-semibold text-strong">{tile.value}</Text>

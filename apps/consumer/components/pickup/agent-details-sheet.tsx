@@ -37,7 +37,7 @@ export function AgentDetailsSheet({ visible, agentName, onClose, onMessage, onCa
       <View className="flex-1 justify-end bg-scrim/60">
         <Pressable className="flex-1" onPress={onClose} accessibilityLabel="Dismiss agent details" />
         <View
-          className="rounded-t-[24px] bg-surface px-[20px] pt-[16px]"
+          className="w-full self-center max-w-[560px] rounded-t-[24px] bg-surface px-[20px] pt-[16px]"
           style={{ paddingBottom: insets.bottom + 24 }}
         >
           <View className="flex-row justify-end">

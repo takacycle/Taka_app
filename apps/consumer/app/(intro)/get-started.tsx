@@ -34,13 +34,13 @@ export default function GetStarted() {
 
         <View className="flex-1" />
 
-        <Text className="text-center text-[28px] leading-[36px] font-bold text-on-photo mb-[32px]">
+        <Text className="w-full self-center max-w-[560px] text-center text-[28px] leading-[36px] font-bold text-on-photo mb-[32px]">
           {"Turn your plastic into points,\nand points into power."}
         </Text>
 
         <Pressable
           onPress={() => router.push("/(auth)/account-type")}
-          className="h-[52px] rounded-full bg-surface flex-row items-center justify-center gap-[10px] mb-[16px] active:opacity-80"
+          className="w-full self-center max-w-[560px] h-[52px] rounded-full bg-surface flex-row items-center justify-center gap-[10px] mb-[16px] active:opacity-80"
           accessibilityRole="button"
           accessibilityLabel="Get started"
         >
@@ -48,7 +48,7 @@ export default function GetStarted() {
           <Ionicons name="chevron-forward" size={20} color={colors.primary} />
         </Pressable>
 
-        <Text className="text-center text-[16px] text-on-photo">
+        <Text className="w-full self-center max-w-[560px] text-center text-[16px] text-on-photo">
           Already have an account?{" "}
           <RNText
             style={{ color: colors.accentHighlight, fontWeight: "600" }}

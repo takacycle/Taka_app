@@ -2,7 +2,7 @@ import { colors } from "../../lib/theme";
 import React, { useState } from "react";
 import { View,  Pressable, ScrollView, Modal } from "react-native";
 import { Text } from "./../../components/ui/app-text";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons, Feather } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { createPickup } from "../../lib/my-pickups";
@@ -18,6 +18,7 @@ type PickupSummary = {
 
 export default function RequestPickupStep3Screen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{
     address?: string;
     dateLabel?: string;
@@ -90,7 +91,7 @@ export default function RequestPickupStep3Screen() {
 
       <ScrollView
         className="flex-1"
-        contentContainerClassName="px-[20px] pt-4 pb-8 gap-[20px]"
+        contentContainerClassName="w-full self-center max-w-[560px] px-[20px] pt-4 pb-8 gap-[20px]"
         showsVerticalScrollIndicator={false}
       >
         {/* Step Progress Card (Step 3 Active) */}
@@ -272,7 +273,7 @@ export default function RequestPickupStep3Screen() {
         navigationBarTranslucent
       >
         <View className="flex-1 bg-scrim/50 justify-end">
-          <View className="bg-surface rounded-t-[28px] px-6 pt-8 pb-10 items-center gap-5">
+          <View className="w-full self-center max-w-[560px] bg-surface rounded-t-[28px] px-6 pt-8 items-center gap-5" style={{ paddingBottom: insets.bottom + 24 }}>
             <View className="w-[72px] h-[72px] rounded-full bg-primary-soft items-center justify-center">
               <View className="w-[54px] h-[54px] rounded-full bg-primary items-center justify-center">
                 <Ionicons name="checkmark" size={30} color={colors.surface} />

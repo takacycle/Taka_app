@@ -124,6 +124,14 @@ export async function getMyProfile(userId: string): Promise<MyProfile> {
 }
 
 export async function updateMyProfile(userId: string, patch: ProfilePatch): Promise<MyProfile> {
+  // snake_case column map — shared by both backends below.
+  const update: Record<string, string> = {};
+  if (patch.fullName !== undefined) update.full_name = patch.fullName;
+  if (patch.phone !== undefined) update.phone = patch.phone;
+  if (patch.area !== undefined) update.area = patch.area;
+  if (patch.landmarkNotes !== undefined) update.landmark_notes = patch.landmarkNotes;
+  if (patch.zoneId !== undefined) update.zone_id = patch.zoneId;
+
   if (isOfflineMode) {
     const current = await loadDemoProfile();
     const merged: MyProfile = {
@@ -139,15 +147,14 @@ export async function updateMyProfile(userId: string, patch: ProfilePatch): Prom
     } catch {
       // storage unavailable — the edit just won't survive a relaunch
     }
+    // Also write the offline emulator's app_users row: auth-context's
+    // loadProfile reads THAT row, and the root (app) route guard opens on
+    // its full_name. Skipping this write is what stranded the demo on
+    // complete-profile — save succeeded, the guard never saw the name,
+    // and router.replace("/(app)") kept hitting a blocked route.
+    await db.upsertInto("app_users", { id: userId, ...update });
     return merged;
   }
-
-  const update: Record<string, string> = {};
-  if (patch.fullName !== undefined) update.full_name = patch.fullName;
-  if (patch.phone !== undefined) update.phone = patch.phone;
-  if (patch.area !== undefined) update.area = patch.area;
-  if (patch.landmarkNotes !== undefined) update.landmark_notes = patch.landmarkNotes;
-  if (patch.zoneId !== undefined) update.zone_id = patch.zoneId;
 
   // INSERT INTO app_users (…) ON CONFLICT (id) DO UPDATE — db.ts owns the
   // optional-column fallback so a schema gap never loses name/phone.

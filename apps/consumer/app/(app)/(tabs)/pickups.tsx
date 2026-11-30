@@ -80,7 +80,7 @@ export default function PickupsScreen() {
 
       <ScrollView
         className="flex-1"
-        contentContainerClassName="pt-4 pb-[120px]"
+        contentContainerClassName="pt-4 pb-[120px] w-full self-center max-w-[560px]"
         showsVerticalScrollIndicator={false}
       >
         {/* Sub-header row */}

@@ -68,7 +68,7 @@ export default function RequestPickupScreen() {
       >
         <ScrollView
           className="flex-1"
-          contentContainerClassName="px-[20px] pt-4 pb-8 gap-[14px]"
+          contentContainerClassName="w-full self-center max-w-[560px] px-[20px] pt-4 pb-8 gap-[14px]"
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
@@ -260,7 +260,7 @@ export default function RequestPickupScreen() {
         </ScrollView>
 
         {/* Bottom CTA */}
-        <View className="px-[20px] pt-2 pb-4 bg-surface-alt">
+        <View className="w-full self-center max-w-[560px] px-[20px] pt-2 pb-4 bg-surface-alt">
           <Pressable
             onPress={handleNext}
             className="flex-row items-center justify-center bg-primary h-[50px] rounded-full gap-1.5 active:opacity-85"

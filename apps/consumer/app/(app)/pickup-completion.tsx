@@ -5,7 +5,7 @@
  * the verification flow; demo defaults match the render.
  */
 import { colors } from "../../lib/theme";
-import { Pressable, Share,  View } from "react-native";
+import { Pressable, ScrollView, Share,  View } from "react-native";
 import { Text } from "./../../components/ui/app-text";
 import { router, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -44,7 +44,15 @@ export default function PickupCompletionScreen() {
       className="flex-1 bg-surface px-[20px]"
       style={{ paddingTop: insets.top + 32, paddingBottom: insets.bottom + 24 }}
     >
-      <View className="flex-1 items-center justify-center">
+      {/* justify-center lives on the scroll content container (never the
+       * ScrollView itself); grow keeps it centered on tall screens while a
+       * short one scrolls instead of clipping both ends */}
+      <ScrollView
+        className="flex-1"
+        contentContainerClassName="grow items-center justify-center self-center w-full max-w-[560px]"
+        alwaysBounceVertical={false}
+        showsVerticalScrollIndicator={false}
+      >
         {/* Hero */}
         <View className="h-[200px] w-[200px] items-center justify-center rounded-full bg-primary-soft">
           <View className="h-[150px] w-[150px] items-center justify-center rounded-full bg-primary-soft">
@@ -90,21 +98,23 @@ export default function PickupCompletionScreen() {
             <Text className="mt-[2px] text-[16px] font-semibold text-strong">{`You now have ${total} Taka Points`}</Text>
           </View>
         </View>
-      </View>
+      </ScrollView>
 
       {/* Actions */}
-      <Pressable
-        onPress={handleShare}
-        className="h-[48px] w-full flex-row items-center justify-center gap-[10px] rounded-full bg-primary active:opacity-80"
-        accessibilityRole="button"
-        accessibilityLabel="Share my recycling win"
-      >
-        <Ionicons name="share-outline" size={18} color={colors.surface} />
-        <Text className="text-[15px] font-semibold text-surface">Share my recycling win</Text>
-      </Pressable>
-      <Pressable onPress={() => router.replace("/(app)")} hitSlop={12} className="mt-[16px] self-center active:opacity-70">
-        <Text className="text-[15px] font-semibold text-muted">Back to home</Text>
-      </Pressable>
+      <View className="self-center w-full max-w-[560px]">
+        <Pressable
+          onPress={handleShare}
+          className="h-[48px] w-full flex-row items-center justify-center gap-[10px] rounded-full bg-primary active:opacity-80"
+          accessibilityRole="button"
+          accessibilityLabel="Share my recycling win"
+        >
+          <Ionicons name="share-outline" size={18} color={colors.surface} />
+          <Text className="text-[15px] font-semibold text-surface">Share my recycling win</Text>
+        </Pressable>
+        <Pressable onPress={() => router.replace("/(app)")} hitSlop={12} className="mt-[16px] self-center active:opacity-70">
+          <Text className="text-[15px] font-semibold text-muted">Back to home</Text>
+        </Pressable>
+      </View>
     </View>
   );
 }

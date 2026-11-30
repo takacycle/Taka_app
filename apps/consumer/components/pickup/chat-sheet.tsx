@@ -79,7 +79,7 @@ export function ChatSheet({ visible, pickupId, agentName, onClose }: ChatSheetPr
         <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} className="flex-1 justify-end">
           <Pressable className="flex-1" onPress={onClose} accessibilityLabel="Dismiss chat" />
           <View
-            className="h-[88%] overflow-hidden rounded-t-[24px] bg-surface"
+            className="h-[88%] w-full self-center max-w-[560px] overflow-hidden rounded-t-[24px] bg-surface"
             style={{ paddingBottom: insets.bottom }}
           >
             {/* Header */}

@@ -8,7 +8,7 @@
  * Continue to the sack.
  */
 import { useMemo, useState } from "react";
-import { Pressable, StyleSheet,  View } from "react-native";
+import { Pressable, ScrollView, StyleSheet,  View } from "react-native";
 import { Text } from "./../../components/ui/app-text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
@@ -45,7 +45,11 @@ export default function PickAvatar({ fullName, phone, accountType, onComplete }:
 
   return (
     <View style={styles.screen}>
-      <View style={[styles.body, { paddingTop: insets.top + spacing(3) }]}>
+      <ScrollView
+        style={styles.flex}
+        contentContainerStyle={[styles.body, styles.column, { paddingTop: insets.top + spacing(3) }]}
+        alwaysBounceVertical={false}
+      >
         <View style={styles.headerRow}>
           <Pressable hitSlop={12} style={styles.backCircle} onPress={() => router.back()}>
             <BackChevronIcon width={22} height={22} color={colors.textStrong} />
@@ -108,7 +112,7 @@ export default function PickAvatar({ fullName, phone, accountType, onComplete }:
             <Text style={styles.ctaText}>Continue</Text>
           </Pressable>
         </PopIn>
-      </View>
+      </ScrollView>
     </View>
   );
 }
@@ -118,9 +122,19 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.surface,
   },
-  body: {
+  flex: {
     flex: 1,
+  },
+  /* scroll content: grows to fill tall screens (the flex-1 spacer still
+   * pins the CTA down), scrolls on short ones, caps at 560 on tablets */
+  body: {
+    flexGrow: 1,
     paddingHorizontal: layout.screenPaddingH,
+  },
+  column: {
+    alignSelf: "center",
+    width: "100%",
+    maxWidth: 560,
   },
   headerRow: {
     flexDirection: "row",

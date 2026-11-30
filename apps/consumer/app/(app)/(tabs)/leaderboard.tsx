@@ -14,7 +14,7 @@ import { Image, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import {
   ActivityIndicator,
-  Dimensions,
+  useWindowDimensions,
   ImageBackground,
   Pressable,
   ScrollView,
@@ -123,15 +123,15 @@ export default function CommunityScreen() {
   }, [entries]);
   const rows = useMemo(() => entries.filter((e) => e.rank >= 4), [entries]);
 
-  const screenW = Dimensions.get("window").width;
-  const cardW = Math.round(screenW - 76);
+  const { width: screenW } = useWindowDimensions();
+  const cardW = Math.min(Math.round(screenW - 76), 560);
 
   return (
     <View className="flex-1 bg-surface-alt">
       <CenterHeader title="Community" back={false} />
 
       {/* Segmented control */}
-      <View className="mx-[20px] mt-[12px] flex-row rounded-full border border-ozone bg-surface p-[4px]">
+      <View className="mx-[20px] mt-[12px] flex-row self-center w-full max-w-[560px] rounded-full border border-ozone bg-surface p-[4px]">
         {(
           [
             { key: "challenges", label: "Challenges" },
@@ -162,7 +162,7 @@ export default function CommunityScreen() {
           <ActivityIndicator color={colors.primary} />
         </View>
       ) : segment === "challenges" ? (
-        <ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 120 }} showsVerticalScrollIndicator={false}>
+        <ScrollView className="flex-1" contentContainerStyle={{ alignSelf: "center", width: "100%", maxWidth: 560, paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
           {/* Impact card — chevron opens My Impact */}
           <PopIn style={{ marginHorizontal: 20, marginTop: 16 }} delay={0}>
             <Pressable
@@ -265,7 +265,7 @@ export default function CommunityScreen() {
           )}
         </ScrollView>
       ) : (
-        <ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 120 }} showsVerticalScrollIndicator={false}>
+        <ScrollView className="flex-1" contentContainerStyle={{ alignSelf: "center", width: "100%", maxWidth: 560, paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
           {/* Achievements banner */}
           <PopIn style={{ marginHorizontal: 20, marginTop: 16 }} delay={0}>
             <Pressable
@@ -339,7 +339,7 @@ export default function CommunityScreen() {
                         ? "border-medal-silver bg-surface-alt"
                         : "border-medal-bronze bg-warn-soft";
                   return (
-                    <View key={entry.userId} className="items-center" style={{ width: 108 }}>
+                    <View key={entry.userId} className="flex-1 items-center" style={{ maxWidth: 108 }}>
                       <View className="relative items-center justify-center" style={{ width: ringSize, height: ringSize }}>
                         <View
                           className={`items-center justify-center rounded-full border-2 ${ringClass}`}

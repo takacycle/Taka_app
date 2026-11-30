@@ -142,7 +142,7 @@ export default function Onboarding() {
 
         <Pressable
           onPress={goNext}
-          className="h-[52px] rounded-full bg-surface flex-row items-center justify-center gap-[10px] active:opacity-80"
+          className="w-full self-center max-w-[560px] h-[52px] rounded-full bg-surface flex-row items-center justify-center gap-[10px] active:opacity-80"
           accessibilityRole="button"
           accessibilityLabel={index >= SLIDES.length - 1 ? "Get started" : "Next slide"}
         >
@@ -211,7 +211,7 @@ function AnimatedSlide({
  * as the tab bar content): rises + pops on every slide change. */
 function SlideCopy({ headline, body }: { headline: string; body: string }) {
   return (
-    <PopIn>
+    <PopIn style={{ width: "100%", maxWidth: 560, alignSelf: "center" }}>
       <Text style={styles.headline}>{headline}</Text>
       <Text style={styles.body}>{body}</Text>
     </PopIn>

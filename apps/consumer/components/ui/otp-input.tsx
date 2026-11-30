@@ -235,10 +235,12 @@ const styles = StyleSheet.create({
   row: {
     width: "100%",
   },
-  /* flex:1 — Pressable fills the entire row so any tap focuses the input */
+  /* flex:1 — Pressable fills the entire row so any tap focuses the input;
+   * boxes center themselves once they hit their 64pt cap on wide screens */
   slots: {
     flex: 1,
     flexDirection: "row",
+    justifyContent: "center",
     gap: 10,
   },
   /* flex:1 — boxes always sum exactly to row width, can never overflow */

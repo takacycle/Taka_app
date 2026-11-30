@@ -7,7 +7,7 @@
 import { useState } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView,  TextInput, View } from "react-native";
 import { Text } from "./../../../components/ui/app-text";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { colors } from "../../../lib/theme";
@@ -20,6 +20,7 @@ export default function RequestSacksScreen() {
   const [notes, setNotes] = useState("");
   const [isSending, setIsSending] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
+  const insets = useSafeAreaInsets();
 
   const total = count * DEPOSIT_PER_SACK;
 
@@ -58,7 +59,8 @@ export default function RequestSacksScreen() {
       <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView
           className="flex-1 bg-surface-alt"
-          contentContainerClassName="px-[20px] pt-4 pb-[40px]"
+          contentContainerClassName="w-full self-center max-w-[560px] px-[20px] pt-4"
+          contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
@@ -183,7 +185,7 @@ export default function RequestSacksScreen() {
       {/* ---- "Requested sent!" success sheet (my-sacks-3) ---- */}
       {showSuccess && (
         <View className="absolute inset-0 justify-end" style={{ backgroundColor: "rgba(12, 42, 64, 0.5)" }}>
-          <View className="items-center rounded-t-[28px] bg-surface px-[24px] pb-[40px] pt-[28px]">
+          <View className="w-full self-center max-w-[560px] items-center rounded-t-[28px] bg-surface px-[24px] pt-[28px]" style={{ paddingBottom: insets.bottom + 24 }}>
             {/* concentric check rings */}
             <View className="h-[160px] w-[160px] items-center justify-center rounded-full bg-primary-soft">
               <View className="h-[118px] w-[118px] items-center justify-center rounded-full bg-primary-soft">

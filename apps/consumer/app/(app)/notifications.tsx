@@ -6,7 +6,7 @@
 import React, { useCallback, useState } from "react";
 import { Pressable, ScrollView,  View } from "react-native";
 import { Text } from "./../../components/ui/app-text";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useFocusEffect } from "expo-router";
 import { colors } from "../../lib/theme";
@@ -18,6 +18,7 @@ import {
 type NotifRow = Notif & { unread: boolean };
 
 export default function NotificationsScreen() {
+  const insets = useSafeAreaInsets();
   const [notifications, setNotifications] = useState<NotifRow[]>([]);
 
   const refresh = useCallback(() => {
@@ -55,7 +56,8 @@ export default function NotificationsScreen() {
       {/* Feed: unread cards get the surface-alt fill, hairline dividers between */}
       <ScrollView
         className="flex-1"
-        contentContainerClassName="px-[20px] pb-8"
+        contentContainerClassName="w-full self-center max-w-[560px] px-[20px]"
+        contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
         showsVerticalScrollIndicator={false}
       >
         {notifications.length === 0 && (

@@ -10,6 +10,7 @@ import { ActivityIndicator, Pressable, ScrollView, Share, StyleSheet, View } fro
 import { Text } from "./../../components/ui/app-text";
 import { useFocusEffect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { CenterHeader } from "../../components/ui/center-header";
 import { PopIn } from "../../components/ui/pop-in";
@@ -29,6 +30,7 @@ function formatKg(n: number): string {
 
 export default function ImpactScreen() {
   const [impact, setImpact] = useState<ImpactSummary | null>(null);
+  const insets = useSafeAreaInsets();
 
   useFocusEffect(
     useCallback(() => {
@@ -64,7 +66,8 @@ export default function ImpactScreen() {
       ) : (
         <ScrollView
           className="flex-1 bg-surface-alt"
-          contentContainerClassName="px-[20px] pt-4 pb-[40px]"
+          contentContainerClassName="px-[20px] pt-4 w-full self-center max-w-[560px]"
+          contentContainerStyle={{ paddingBottom: 24 + insets.bottom }}
           showsVerticalScrollIndicator={false}
         >
           {/* ---- Blue impact card ---- */}

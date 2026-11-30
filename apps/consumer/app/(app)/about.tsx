@@ -29,7 +29,7 @@ export default function AboutScreen() {
       <CenterHeader title="About Takacycle" />
 
       <ScrollView showsVerticalScrollIndicator={false}>
-        <View className="px-[20px] pt-[16px] gap-[16px]" style={{ paddingBottom: insets.bottom + 24 }}>
+        <View className="w-full self-center max-w-[560px] px-[20px] pt-[16px] gap-[16px]" style={{ paddingBottom: insets.bottom + 24 }}>
           <PopIn>
             <View className="bg-surface-alt rounded-[16px] p-[24px] items-center gap-[8px]">
               <Image source={LOGO} style={{ width: 72, height: 72 }} resizeMode="contain" />

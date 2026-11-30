@@ -38,7 +38,7 @@ export function CenterHeader({ title, back = true, right = null }: CenterHeaderP
           <View className="h-[36px] w-[36px]" />
         )}
 
-        <Text className="text-[18px] font-semibold text-strong">{title}</Text>
+        <Text numberOfLines={1} className="flex-1 text-center text-[18px] font-semibold text-strong">{title}</Text>
 
         <View className="h-[36px] w-[36px] items-center justify-center">{right}</View>
       </View>

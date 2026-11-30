@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet,  View } from "react-native";
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet,  View } from "react-native";
 import { Text } from "./../../components/ui/app-text";
 import { router, useFocusEffect } from "expo-router";
 import { CenterHeader } from "../../components/ui/center-header";
@@ -58,85 +58,83 @@ export default function SupportScreen() {
     <View style={styles.screen}>
       <CenterHeader title="Support" />
 
-      <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.card}>
-          <Text style={styles.sectionLabel}>What's this about?</Text>
-          <View style={styles.filterRow}>
-            {CATEGORIES.map((c) => (
-              <Pressable
-                key={c.value}
-                style={[styles.filterChip, category === c.value && styles.filterChipActive]}
-                onPress={() => setCategory(c.value)}
-              >
-                <Text style={[styles.filterChipText, category === c.value && styles.filterChipTextActive]}>
-                  {c.label}
-                </Text>
-              </Pressable>
-            ))}
-          </View>
-          <AppTextField
-            value={description}
-            onChangeText={setDescription}
-            placeholder="Describe your issue"
-            multiline
-            numberOfLines={4}
-            style={styles.input}
-          />
-          <Pressable
-            style={[styles.submitButton, (!description.trim() || isSubmitting) && styles.submitButtonDisabled]}
-            onPress={handleSubmit}
-            disabled={!description.trim() || isSubmitting}
+      {/* Same keyboard contract as the rest of the app: the list lifts above
+       * the soft keyboard so the focused field stays visible while typing. */}
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+        <ScrollView
+            contentContainerStyle={[styles.content, { alignSelf: "center", width: "100%", maxWidth: 560 }]}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
           >
-            {isSubmitting ? <ActivityIndicator color={colors.surface} /> : <Text style={styles.submitButtonText}>Submit</Text>}
-          </Pressable>
-        </View>
-
-        <Text style={styles.sectionTitle}>Your tickets</Text>
-        {isLoading ? (
-          <ActivityIndicator style={{ marginTop: 20 }} />
-        ) : tickets.length === 0 ? (
-          <Text style={styles.emptyText}>No tickets yet.</Text>
-        ) : (
-          tickets.map((ticket) => (
-            <View key={ticket.id} style={styles.ticketCard}>
-              <View style={styles.ticketHeaderRow}>
-                <Text style={styles.ticketCategory}>
-                  {CATEGORIES.find((c) => c.value === ticket.category)?.label ?? ticket.category}
-                </Text>
-                <View style={[styles.statusBadge, ticket.resolvedAt ? styles.statusResolved : styles.statusOpen]}>
-                  <Text style={[styles.statusBadgeText, ticket.resolvedAt ? styles.statusResolvedText : styles.statusOpenText]}>
-                    {ticket.resolvedAt ? "Resolved" : "Open"}
+          <View style={styles.card}>
+            <Text style={styles.sectionLabel}>What's this about?</Text>
+            <View style={styles.filterRow}>
+              {CATEGORIES.map((c) => (
+                <Pressable
+                  key={c.value}
+                  style={[styles.filterChip, category === c.value && styles.filterChipActive]}
+                  onPress={() => setCategory(c.value)}
+                >
+                  <Text style={[styles.filterChipText, category === c.value && styles.filterChipTextActive]}>
+                    {c.label}
                   </Text>
-                </View>
-              </View>
-              <Text style={styles.ticketDescription}>{ticket.description}</Text>
-              {ticket.resolutionNote && (
-                <View style={styles.resolutionBox}>
-                  <Text style={styles.resolutionLabel}>Response</Text>
-                  <Text style={styles.resolutionText}>{ticket.resolutionNote}</Text>
-                </View>
-              )}
+                </Pressable>
+              ))}
             </View>
-          ))
-        )}
-      </ScrollView>
+            <AppTextField
+              value={description}
+              onChangeText={setDescription}
+              placeholder="Describe your issue"
+              multiline
+              numberOfLines={4}
+              style={styles.input}
+            />
+            <Pressable
+              style={[styles.submitButton, (!description.trim() || isSubmitting) && styles.submitButtonDisabled]}
+              onPress={handleSubmit}
+              disabled={!description.trim() || isSubmitting}
+            >
+              {isSubmitting ? <ActivityIndicator color={colors.surface} /> : <Text style={styles.submitButtonText}>Submit</Text>}
+            </Pressable>
+          </View>
+
+          <Text style={styles.sectionTitle}>Your tickets</Text>
+          {isLoading ? (
+            <ActivityIndicator style={{ marginTop: 20 }} />
+          ) : tickets.length === 0 ? (
+            <Text style={styles.emptyText}>No tickets yet.</Text>
+          ) : (
+            tickets.map((ticket) => (
+              <View key={ticket.id} style={styles.ticketCard}>
+                <View style={styles.ticketHeaderRow}>
+                  <Text style={styles.ticketCategory}>
+                    {CATEGORIES.find((c) => c.value === ticket.category)?.label ?? ticket.category}
+                  </Text>
+                  <View style={[styles.statusBadge, ticket.resolvedAt ? styles.statusResolved : styles.statusOpen]}>
+                    <Text style={[styles.statusBadgeText, ticket.resolvedAt ? styles.statusResolvedText : styles.statusOpenText]}>
+                      {ticket.resolvedAt ? "Resolved" : "Open"}
+                    </Text>
+                  </View>
+                </View>
+                <Text style={styles.ticketDescription}>{ticket.description}</Text>
+                {ticket.resolutionNote && (
+                  <View style={styles.resolutionBox}>
+                    <Text style={styles.resolutionLabel}>Response</Text>
+                    <Text style={styles.resolutionText}>{ticket.resolutionNote}</Text>
+                  </View>
+                )}
+              </View>
+            ))
+          )}
+        </ScrollView>
+      </KeyboardAvoidingView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.surfaceAlt },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    backgroundColor: colors.surface,
-    paddingHorizontal: layout.screenPaddingH,
-    paddingTop: 50,
-    paddingBottom: 16,
-  },
-  headerTitle: { fontSize: 16, fontWeight: "600", color: colors.textStrong },
-  content: { paddingHorizontal: layout.screenPaddingH, paddingVertical: spacing(5), gap: 16 },
+  content: { paddingHorizontal: layout.screenPaddingH, paddingTop: spacing(5), paddingBottom: 96, gap: 16 },
   card: { backgroundColor: colors.surface, borderRadius: 20, padding: 16, gap: 12 },
   sectionLabel: { fontSize: 10, color: colors.textMuted, fontWeight: "600", textTransform: "uppercase" },
   sectionTitle: { fontSize: 14, fontWeight: "600", color: colors.textStrong },
