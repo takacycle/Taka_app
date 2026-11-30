@@ -16,7 +16,7 @@ export type AchievementGroup = "milestones" | "streaks" | "special";
 
 export interface Achievement {
   id: string;
-  emoji: string;
+  icon: string;
   name: string;
   description: string;
   howToEarn: string;
@@ -50,7 +50,7 @@ function milestone(tier: BadgeTier, targetKg: number, earned: boolean, earnedAt:
   };
   return {
     id: `weight-${tier}`,
-    emoji: "👑",
+    icon: "crown",
     name: names[tier],
     description: `You've kept ${targetKg} kg of PET out of landfill.`,
     howToEarn: `Recycle ${targetKg} kg of verified PET`,
@@ -68,7 +68,7 @@ function streakAchievement(target: number, streak: number): Achievement {
   const weeksLeft = Math.max(1, Math.ceil((target - streak) / 2));
   return {
     id: `streak-${target}`,
-    emoji: "🔥",
+    icon: "fire",
     name: `Streak x${target}`,
     description: `${target} verified pickups in a row — without missing a window.`,
     howToEarn: `Complete ${target} pickups without missing your pickup window`,
@@ -104,7 +104,7 @@ async function buildLive(userId: string, lifetimeKg: number, pickupStreak?: numb
   const hasSack = await firstSackEarned(userId);
   items.push({
     id: "first-sack",
-    emoji: "💰",
+    icon: "cash",
     name: "First Sack",
     description: "Your first collection sack, assigned and ready to fill.",
     howToEarn: "Receive your first collection sack",
@@ -114,7 +114,7 @@ async function buildLive(userId: string, lifetimeKg: number, pickupStreak?: numb
   });
   items.push({
     id: "early-adopter",
-    emoji: "🚀",
+    icon: "rocket-launch",
     name: "Early Adopter",
     description: "You joined Takacycle in its very first season.",
     howToEarn: "Join during the Cape Coast pilot season",
@@ -124,7 +124,7 @@ async function buildLive(userId: string, lifetimeKg: number, pickupStreak?: numb
   });
   items.push({
     id: "referral-champion",
-    emoji: "🤝",
+    icon: "handshake",
     name: "Referral Champion",
     description: "Bring the neighbourhood on board.",
     howToEarn: "Refer 3 friends who complete their first pickup",
@@ -141,7 +141,7 @@ function demoSummary(): AchievementsSummary {
   const items: Achievement[] = [
     {
       id: "weight-bronze",
-      emoji: "👑",
+      icon: "crown",
       name: "50 kg Hero",
       description: "You've kept 50 kg of PET out of landfill.",
       howToEarn: "Recycle 50 kg of verified PET",
@@ -153,7 +153,7 @@ function demoSummary(): AchievementsSummary {
     },
     {
       id: "weight-silver",
-      emoji: "👑",
+      icon: "crown",
       name: "200 kg Champion",
       description: "You've kept 200 kg of PET out of landfill.",
       howToEarn: "Recycle 200 kg of verified PET",
@@ -165,7 +165,7 @@ function demoSummary(): AchievementsSummary {
     },
     {
       id: "weight-gold",
-      emoji: "👑",
+      icon: "crown",
       name: "500 kg Club",
       description: "You've kept 500 kg of PET out of landfill.",
       howToEarn: "Recycle 500 kg of verified PET",
@@ -177,7 +177,7 @@ function demoSummary(): AchievementsSummary {
     },
     {
       id: "streak-3",
-      emoji: "🔥",
+      icon: "fire",
       name: "Streak x3",
       description: "3 verified pickups in a row — that's a habit.",
       howToEarn: "Complete 3 pickups without missing your pickup window",
@@ -188,7 +188,7 @@ function demoSummary(): AchievementsSummary {
     },
     {
       id: "streak-10",
-      emoji: "🔥",
+      icon: "fire",
       name: "Streak x10",
       description: "10 verified pickups in a row. Zone legend status.",
       howToEarn: "Complete 10 pickups without missing your pickup window",
@@ -199,7 +199,7 @@ function demoSummary(): AchievementsSummary {
     },
     {
       id: "first-sack",
-      emoji: "💰",
+      icon: "cash",
       name: "First Sack",
       description: "Your first collection sack, assigned and ready to fill.",
       howToEarn: "Receive your first collection sack",
@@ -210,7 +210,7 @@ function demoSummary(): AchievementsSummary {
     },
     {
       id: "early-adopter",
-      emoji: "🚀",
+      icon: "rocket-launch",
       name: "Early Adopter",
       description: "You joined Takacycle in its very first season.",
       howToEarn: "Join during the Cape Coast pilot season",
@@ -221,7 +221,7 @@ function demoSummary(): AchievementsSummary {
     },
     {
       id: "referral-champion",
-      emoji: "🤝",
+      icon: "handshake",
       name: "Referral Champion",
       description: "Bring the neighbourhood on board.",
       howToEarn: "Refer 3 friends who complete their first pickup",

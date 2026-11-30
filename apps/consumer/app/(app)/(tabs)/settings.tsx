@@ -8,7 +8,7 @@ import React, { useCallback, useState } from "react";
 import { ActivityIndicator, Alert, Image, Pressable, ScrollView, Share,  View } from "react-native";
 import { Text } from "./../../../components/ui/app-text";
 import { router, useFocusEffect } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import type { BadgeTier } from "@takacycle/types";
 import { useAuth } from "../../../lib/auth-context";
 import { colors } from "../../../lib/theme";
@@ -81,7 +81,7 @@ function TierPill({ tier }: { tier: BadgeTier | null }) {
     tier === "gold" ? "text-gold" : tier === "bronze" ? "text-warn" : "text-muted";
   return (
     <View className="flex-row items-center gap-[6px] self-start bg-surface-alt rounded-full px-[12px] py-[5px]">
-      <Text style={{ fontSize: 13 }}>👑</Text>
+      <MaterialCommunityIcons name="crown" size={13} color={colors.bannerGoldFg} />
       <Text className={`text-[12px] font-semibold tracking-wide ${labelClass}`}>{tier.toUpperCase()}</Text>
     </View>
   );

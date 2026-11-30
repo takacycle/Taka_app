@@ -72,7 +72,7 @@ export default function RequestPickupStep3Screen() {
   return (
     <SafeAreaView className="flex-1 bg-surface-alt" edges={["top", "bottom"]}>
       {/* Header */}
-      <View className="flex-row items-center justify-between bg-white px-5 pt-3 pb-4">
+      <View className="flex-row items-center justify-between bg-surface px-5 pt-3 pb-4">
         <Pressable
           onPress={() => router.back()}
           hitSlop={12}
@@ -94,7 +94,7 @@ export default function RequestPickupStep3Screen() {
         showsVerticalScrollIndicator={false}
       >
         {/* Step Progress Card (Step 3 Active) */}
-        <View className="bg-white rounded-[16px] p-4 gap-3">
+        <View className="bg-surface rounded-[16px] p-4 gap-3">
           <Text className="text-[11px] font-semibold tracking-wider text-primary text-right">
             REVIEW & CONFIRM
           </Text>
@@ -122,7 +122,7 @@ export default function RequestPickupStep3Screen() {
         </View>
 
         {/* Review Summary Card */}
-        <View className="bg-white rounded-[16px] p-4 gap-4">
+        <View className="bg-surface rounded-[16px] p-4 gap-4">
           <View className="gap-2">
             <View className="flex-row items-center gap-1.5">
               <Ionicons
@@ -268,9 +268,11 @@ export default function RequestPickupStep3Screen() {
         transparent
         animationType="slide"
         onRequestClose={() => setShowSuccessModal(false)}
+        statusBarTranslucent
+        navigationBarTranslucent
       >
-        <View className="flex-1 bg-black/40 justify-end">
-          <View className="bg-white rounded-t-[28px] px-6 pt-8 pb-10 items-center gap-5">
+        <View className="flex-1 bg-scrim/50 justify-end">
+          <View className="bg-surface rounded-t-[28px] px-6 pt-8 pb-10 items-center gap-5">
             <View className="w-[72px] h-[72px] rounded-full bg-primary-soft items-center justify-center">
               <View className="w-[54px] h-[54px] rounded-full bg-primary items-center justify-center">
                 <Ionicons name="checkmark" size={30} color={colors.surface} />

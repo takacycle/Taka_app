@@ -23,7 +23,7 @@ import {
   type ImageSourcePropType,
 } from "react-native";
 import { router, useFocusEffect } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { CenterHeader } from "../../../components/ui/center-header";
 import { Blobatar } from "../../../components/ui/blobatar";
 import { SackBagIcon } from "../../../components/ui/simple-icons";
@@ -291,7 +291,7 @@ export default function CommunityScreen() {
               </View>
               <View className="items-end justify-between self-stretch">
                 <Ionicons name="chevron-forward" size={18} color={colors.surface} />
-                <Text className="text-[32px]">🏆</Text>
+                <MaterialCommunityIcons name="trophy" size={32} color={colors.surface} />
               </View>
             </Pressable>
           </PopIn>

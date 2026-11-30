@@ -72,7 +72,7 @@ export default function RequestPickupStep2Screen() {
   return (
     <SafeAreaView className="flex-1 bg-surface-alt" edges={["top", "bottom"]}>
       {/* Header */}
-      <View className="flex-row items-center justify-between bg-white px-5 pt-3 pb-4">
+      <View className="flex-row items-center justify-between bg-surface px-5 pt-3 pb-4">
         <Pressable
           onPress={() => router.back()}
           hitSlop={12}
@@ -94,7 +94,7 @@ export default function RequestPickupStep2Screen() {
         showsVerticalScrollIndicator={false}
       >
         {/* Step Progress Card (Step 2 Active) */}
-        <View className="bg-white rounded-[16px] p-4 gap-3">
+        <View className="bg-surface rounded-[16px] p-4 gap-3">
           <Text className="text-[11px] font-semibold tracking-wider text-primary text-center">
             SACK CONFIRMATION
           </Text>
@@ -124,7 +124,7 @@ export default function RequestPickupStep2Screen() {
         </View>
 
         {/* Accepted Plastics Card (Radius 14px, Padding 15px, Gap 10px) */}
-        <View className="bg-white rounded-[16px] p-[16px] gap-[10px]">
+        <View className="bg-surface rounded-[16px] p-[16px] gap-[10px]">
           <View className="flex-row items-center gap-1.5 mb-1">
             <Ionicons name="sync-circle-outline" size={16} color={colors.textMuted} />
             <Text className="text-[11px] font-semibold tracking-wider text-muted">
@@ -138,7 +138,7 @@ export default function RequestPickupStep2Screen() {
               className="flex-row bg-surface-alt rounded-[10px] p-[10px] gap-[10px]"
             >
               {/* Image Container (120x100, Radius 10px, Fill #FFFFFF) */}
-              <View className="w-[120px] h-[100px] bg-white rounded-[10px] items-center justify-center overflow-hidden">
+              <View className="w-[120px] h-[100px] bg-surface rounded-[10px] items-center justify-center overflow-hidden">
                 {item.image ? (
                   <Image
                     source={item.image}
@@ -174,7 +174,7 @@ export default function RequestPickupStep2Screen() {
         </View>
 
         {/* Sack Counter & Quality Multiplier Card (Radius 14px) */}
-        <View className="bg-white rounded-[16px] p-[16px] gap-4">
+        <View className="bg-surface rounded-[16px] p-[16px] gap-4">
           <View className="gap-1">
             <View className="flex-row items-center gap-1.5">
               <MaterialCommunityIcons
@@ -262,7 +262,7 @@ export default function RequestPickupStep2Screen() {
         </View>
 
         {/* Quality Reminders Card (Padding 16px, Gap 11px) */}
-        <View className="bg-white rounded-[16px] p-[16px] gap-[11px]">
+        <View className="bg-surface rounded-[16px] p-[16px] gap-[11px]">
           <Text className="text-[11px] font-semibold tracking-wider text-muted">
             QUALITY REMINDERS
           </Text>
@@ -279,7 +279,7 @@ export default function RequestPickupStep2Screen() {
               className={`w-6 h-6 rounded-full items-center justify-center ${
                 qualityConfirmed
                   ? "bg-primary"
-                  : "border border-ozone bg-white"
+                  : "border border-ozone bg-surface"
               }`}
             >
               {qualityConfirmed && (

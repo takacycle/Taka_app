@@ -31,8 +31,10 @@ import { Ionicons } from "@expo/vector-icons";
 import { getAvatarSeed } from "../../../lib/avatar-settings";
 import { getUnreadCount, subscribeNotifs } from "../../../lib/notifications";
 import { Blobatar } from "../../../components/ui/blobatar";
+import BellIcon from "../../../assets/icons/home/bell.svg";
+import ChatIcon from "../../../assets/icons/home/chat.svg";
 import {
-  BellIcon, ChatBubbleIcon, ChevronRightIcon, ClockIcon,
+  ChevronRightIcon, ClockIcon,
   CrownIcon, FlameIcon, MapPinIcon, PlusIcon, SackBagIcon,
 } from "../../../components/ui/simple-icons";
 
@@ -186,11 +188,11 @@ export default function HomeScreen() {
             ) : (
               <Image source={avatarUser} style={styles.headerAvatar} />
             )}
-            <View>
-              <Text style={styles.headerGreeting} numberOfLines={1}>
+            <View style={styles.headerName}>
+              <Text style={styles.headerGreeting} numberOfLines={1} ellipsizeMode="tail">
                 Hello {(profile?.fullName ?? "there").split(" ")[0]},
               </Text>
-              <Text style={styles.headerSub} numberOfLines={1}>
+              <Text style={styles.headerSub} numberOfLines={1} ellipsizeMode="tail">
                 {zoneLabel || (profile?.zoneId ? "Your zone" : "Set up your zone")}
               </Text>
             </View>
@@ -198,10 +200,10 @@ export default function HomeScreen() {
           {/* Right: message + notification icons */}
           <View style={styles.headerRight}>
             <Pressable style={styles.headerIcon} onPress={() => router.push("/(app)/support")} accessibilityLabel="Messages">
-              <ChatBubbleIcon color={colors.textStrong} size={24} />
+              <ChatIcon width={22} height={22} style={{ color: colors.textStrong } as never} />
             </Pressable>
             <Pressable style={styles.headerIcon} onPress={() => router.push("/(app)/notifications")} accessibilityLabel="Notifications">
-              <BellIcon color={colors.textStrong} size={24} />
+              <BellIcon width={22} height={22} style={{ color: colors.textStrong } as never} />
               {bellDot && <View style={styles.bellDot} />}
             </Pressable>
           </View>
@@ -427,7 +429,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: layout.screenPaddingH,
     paddingTop: spacing(3),
     paddingBottom: spacing(3.5),
   },
@@ -437,6 +438,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: spacing(3),
     marginRight: spacing(2),
+  },
+  headerName: {
+    flex: 1,
   },
   headerRight: {
     flexDirection: "row",

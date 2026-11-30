@@ -70,7 +70,7 @@ export default function NotificationsScreen() {
             <View key={item.id} className="gap-[14px]">
               <Pressable
                 onPress={() => void markRead(item.id)}
-                className={`flex-row items-start p-[10px] rounded-[16px] gap-3 ${
+                className={`flex-row items-start rounded-[16px] border border-ozone p-[14px] gap-3 ${
                   item.unread ? "bg-surface-alt" : "bg-surface"
                 }`}
               >
@@ -91,10 +91,6 @@ export default function NotificationsScreen() {
                   <Text className="text-[13px] leading-[18px] text-body">{item.body}</Text>
                 </View>
               </Pressable>
-
-              {index < notifications.length - 1 && (
-                <View className="h-[1px] bg-surface-alt w-full" />
-              )}
             </View>
           );
         })}

@@ -26,7 +26,6 @@ import { getMyProfile, updateMyProfile, DEMO_PROFILE, type MyProfile } from "../
 import { getAvatarSeed, saveAvatarSeed } from "../../../lib/avatar-settings";
 import { Blobatar } from "../../../components/ui/blobatar";
 import { CenterHeader } from "../../../components/ui/center-header";
-import { OtpCodeInput } from "../../../components/ui/otp-input";
 import { PopIn } from "../../../components/ui/pop-in";
 
 function FieldRow({ label, children }: { label: string; children: React.ReactNode }) {
@@ -48,11 +47,6 @@ export default function EditProfileScreen() {
   const [seed, setSeed] = useState("ama");
   const [isSaving, setIsSaving] = useState(false);
   const [showSaved, setShowSaved] = useState(false);
-  const [phoneSheetOpen, setPhoneSheetOpen] = useState(false);
-  const [phoneStage, setPhoneStage] = useState<"phone" | "otp">("phone");
-  const [phoneDraft, setPhoneDraft] = useState("");
-  const [otpDraft, setOtpDraft] = useState("");
-  const [isSendingCode, setIsSendingCode] = useState(false);
 
   const userId = session?.user.id ?? DEMO_PROFILE.id;
 
@@ -74,17 +68,6 @@ export default function EditProfileScreen() {
     }, [userId]),
   );
 
-  function handleChangeAvatar() {
-    const next = `taka-${Math.floor(Math.random() * 9000 + 1000)}`;
-    setSeed(next);
-    void saveAvatarSeed(next);
-  }
-
-  function handleRemoveAvatar() {
-    setSeed("ama");
-    void saveAvatarSeed("ama");
-  }
-
   async function handleSave() {
     setIsSaving(true);
     try {
@@ -93,6 +76,8 @@ export default function EditProfileScreen() {
         area: area.trim(),
         landmarkNotes: landmarkNotes.trim(),
       });
+      // avatar regenerates from the name
+      if (fullName.trim()) await saveAvatarSeed(`${fullName.trim().toLowerCase().split(/\s+/)[0]}-1`);
       setIsSaving(false);
       setShowSaved(true);
       setTimeout(() => router.back(), 900);
@@ -110,27 +95,14 @@ export default function EditProfileScreen() {
         <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
           <View className="px-[20px] pt-[16px] gap-[16px]" style={{ paddingBottom: insets.bottom + 24 }}>
             <PopIn>
-              <View className="bg-surface rounded-[16px] p-[16px] items-center gap-[14px]">
+              <View className="bg-surface rounded-[16px] p-[16px] items-center gap-[10px]">
                 <View>
-                  <Blobatar name={seed} size={96} animate="none" accessibilityLabel="Profile avatar" />
-                  <View className="absolute -bottom-[2px] -right-[4px] w-[32px] h-[32px] rounded-full bg-primary-soft items-center justify-center">
-                    <Text style={{ fontSize: 14 }}>📷</Text>
+                  <Blobatar name={fullName.trim() || "taka"} size={96} animate="none" accessibilityLabel="Profile avatar" />
+                  <View className="absolute -bottom-[2px] -right-[4px] w-[30px] h-[30px] rounded-full bg-primary-soft items-center justify-center">
+                    <Ionicons name="camera-outline" size={15} color={colors.primary} />
                   </View>
                 </View>
-                <View className="flex-row gap-[12px]">
-                  <Pressable
-                    onPress={handleChangeAvatar}
-                    className="h-[48px] rounded-full bg-primary px-[24px] items-center justify-center active:opacity-80"
-                  >
-                    <Text className="text-[15px] font-semibold text-surface">Change</Text>
-                  </Pressable>
-                  <Pressable
-                    onPress={handleRemoveAvatar}
-                    className="h-[48px] rounded-full bg-surface-alt px-[24px] items-center justify-center active:opacity-80"
-                  >
-                    <Text className="text-[15px] font-semibold text-strong">Remove</Text>
-                  </Pressable>
-                </View>
+                <Text className="text-[12px] text-muted">Your avatar updates as you type your name</Text>
               </View>
             </PopIn>
 
@@ -150,13 +122,8 @@ export default function EditProfileScreen() {
                 </FieldRow>
 
                 <FieldRow label="PHONE NUMBER">
-                  <Pressable
-                    onPress={() => setPhoneSheetOpen(true)}
-                    className="flex-row items-center gap-[6px] active:opacity-70"
-                  >
-                    <Text className="text-[16px] text-muted">{my?.phone || "—"}</Text>
-                    <Ionicons name="create-outline" size={16} color={colors.primary} />
-                  </Pressable>
+                  {/* phone is verified once at sign-up — read-only here */}
+                  <Text className="flex-1 text-right text-[16px] text-muted">{my?.phone || "—"}</Text>
                 </FieldRow>
 
                 <FieldRow label="ZONE">
@@ -219,111 +186,6 @@ export default function EditProfileScreen() {
         </ScrollView>
       </KeyboardAvoidingView>
 
-      {/* ---- Phone verification sheet, two stages (edit-profile-3 / edit-profile-4) ---- */}
-      <Modal visible={phoneSheetOpen} transparent animationType="slide" onRequestClose={() => setPhoneSheetOpen(false)}>
-        <View className="flex-1 justify-end" style={{ backgroundColor: "rgba(12, 42, 64, 0.5)" }}>
-          <View className="rounded-t-[28px] bg-surface px-[24px] pb-[40px] pt-[10px]">
-            {/* drag handle + close */}
-            <View className="items-center">
-              <View className="h-[4px] w-[40px] rounded-full bg-ozone" />
-            </View>
-            <View className="absolute right-[16px] top-[16px]">
-              <Pressable
-                onPress={() => {
-                  setPhoneSheetOpen(false);
-                  setPhoneStage("phone");
-                  setOtpDraft("");
-                }}
-                hitSlop={10}
-                className="h-[32px] w-[32px] items-center justify-center rounded-full bg-surface-alt"
-              >
-                <Ionicons name="close" size={18} color={colors.textStrong} />
-              </Pressable>
-            </View>
-
-            <View className="mt-[28px] h-[64px] w-[64px] items-center justify-center rounded-full bg-primary-soft">
-              <Ionicons name="phone-portrait-outline" size={26} color={colors.primary} />
-            </View>
-
-            {phoneStage === "phone" ? (
-              <>
-                <Text className="mt-[18px] text-[20px] font-semibold text-strong">Enter your phone number</Text>
-                <Text className="mt-[4px] text-[14px] text-muted">We will send you a code to verify.</Text>
-
-                <TextInput
-                  value={phoneDraft}
-                  onChangeText={setPhoneDraft}
-                  placeholder="0241234567"
-                  placeholderTextColor={colors.textMuted}
-                  keyboardType="phone-pad"
-                  className="mt-[20px] rounded-[12px] bg-surface-alt px-[16px] py-[16px] text-[16px] text-strong"
-                />
-
-                <Pressable
-                  onPress={async () => {
-                    setIsSendingCode(true);
-                    // Demo mode: OTP lands instantly; live mode sends via SMS when the backend lands.
-                    await new Promise((r) => setTimeout(r, 600));
-                    setIsSendingCode(false);
-                    setPhoneStage("otp");
-                  }}
-                  disabled={phoneDraft.trim().length < 9 || isSendingCode}
-                  className={`mt-[24px] h-[48px] flex-row items-center justify-center rounded-full bg-primary ${
-                    phoneDraft.trim().length < 9 || isSendingCode ? "opacity-60" : "active:opacity-85"
-                  }`}
-                >
-                  {isSendingCode ? (
-                    <ActivityIndicator color={colors.surface} />
-                  ) : (
-                    <Text className="text-[16px] font-semibold text-surface">Send Verification Code</Text>
-                  )}
-                </Pressable>
-              </>
-            ) : (
-              <>
-                <Text className="mt-[18px] text-[20px] font-semibold text-strong">Enter OTP Code</Text>
-                <Text className="mt-[4px] text-[14px] leading-[20px] text-muted">
-                  We've sent you a 6-digit code to +233 {phoneDraft.replace(/^0/, "").trim()}. Enter it below.
-                </Text>
-
-                <View className="mt-[20px]">
-                  <OtpCodeInput value={otpDraft} onChange={setOtpDraft} length={6} />
-                </View>
-
-                <Text className="mt-[16px] text-center text-[14px]">
-                  <Text className="font-medium text-primary">Resend code in </Text>
-                  <Text className="text-muted">0:59</Text>
-                </Text>
-
-                <Pressable
-                  onPress={async () => {
-                    setIsSendingCode(true);
-                    // Demo mode: any 6 digits verify; live mode verifies via Supabase OTP.
-                    await new Promise((r) => setTimeout(r, 600));
-                    await updateMyProfile(userId, { phone: phoneDraft.trim() });
-                    const updated = await getMyProfile(userId);
-                    setMy(updated);
-                    setIsSendingCode(false);
-                    setPhoneSheetOpen(false);
-                    setPhoneStage("phone");
-                    setOtpDraft("");
-                  }}
-                  disabled={otpDraft.length < 6 || isSendingCode}
-                  className={`mt-[20px] h-[48px] flex-row items-center justify-center rounded-full bg-primary ${
-                    otpDraft.length < 6 || isSendingCode ? "opacity-60" : "active:opacity-85"
-                  }`}
-                >
-                  {isSendingCode ? (
-                    <ActivityIndicator color={colors.surface} />
-                  ) : (
-                    <Text className="text-[16px] font-semibold text-surface">Verify</Text>
-                  )}
-                </Pressable>
-              </>
-            )}
-          </View>
-        </View>
-      </Modal>
     </View>
   );
 }

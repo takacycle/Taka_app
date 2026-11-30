@@ -13,6 +13,7 @@
  */
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet,  View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { Text } from "./../ui/app-text";
 import { useAuth } from "../../lib/auth-context";
 import { colors, layout, radii, spacing, type } from "../../lib/theme";
@@ -45,6 +46,7 @@ export function OtpVerifySheet({
   const [resendIn, setResendIn] = useState(RESEND_SECONDS);
 
   useEffect(() => {
+    setResendIn(RESEND_SECONDS);
     const t = setInterval(() => setResendIn((s) => (s > 0 ? s - 1 : 0)), 1000);
     return () => clearInterval(t);
   }, []);
@@ -76,9 +78,18 @@ export function OtpVerifySheet({
 
   return (
     <SpringSheet onDismissed={onDismiss}>
-      {/* drag handle only — no close button; fling it down to dismiss */}
+      {/* drag handle + close button */}
       <View style={styles.sheetTopRow}>
         <View style={styles.dragHandle} />
+        <Pressable
+          onPress={onDismiss}
+          hitSlop={10}
+          style={styles.closeBtn}
+          accessibilityRole="button"
+          accessibilityLabel="Close"
+        >
+          <Ionicons name="close" size={18} color={colors.textStrong} />
+        </Pressable>
       </View>
 
       <View style={styles.iconCircle}>
@@ -101,9 +112,6 @@ export function OtpVerifySheet({
         style={styles.otpRow}
       />
 
-      {/* guaranteed space between digit boxes and resend text */}
-      <View style={styles.gap} />
-
       <Pressable onPress={() => void resend()} hitSlop={8}>
         <Text style={styles.resendLine}>
           {resendIn > 0 ? (
@@ -117,13 +125,7 @@ export function OtpVerifySheet({
         </Text>
       </Pressable>
 
-      {/* guaranteed space between resend text and error/verify */}
-      <View style={styles.gap} />
-
       {error ? <Text style={styles.error}>{error}</Text> : null}
-
-      {/* guaranteed space between error and verify button */}
-      <View style={styles.gap} />
 
       <Pressable
         style={styles.cta}
@@ -159,6 +161,17 @@ const styles = StyleSheet.create({
     borderRadius: radii.pill,
     backgroundColor: colors.ozoneGray,
   },
+  closeBtn: {
+    position: "absolute" as const,
+    right: layout.screenPaddingH,
+    top: spacing(3),
+    width: 32,
+    height: 32,
+    borderRadius: radii.pill,
+    backgroundColor: colors.surfaceAlt,
+    alignItems: "center" as const,
+    justifyContent: "center" as const,
+  },
   iconCircle: {
     width: 56,
     height: 56,
@@ -184,12 +197,8 @@ const styles = StyleSheet.create({
   },
   otpRow: {
     paddingHorizontal: layout.screenPaddingH,
-    marginBottom: spacing(6),
+    marginBottom: spacing(4),
     minHeight: 72,
-  },
-  gap: {
-    height: spacing(4),
-    width: "100%",
   },
   resendLine: {
     textAlign: "center" as const,
@@ -208,7 +217,7 @@ const styles = StyleSheet.create({
   error: {
     color: colors.statusDanger,
     textAlign: "center" as const,
-    marginBottom: spacing(4),
+    marginBottom: spacing(3),
   },
   /* standard button height per the app-wide token (42pt);
      verify CTAs no longer override to 56/58pt unless a specific screen needs it */
@@ -218,13 +227,13 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
     alignItems: "center" as const,
     justifyContent: "center" as const,
-    marginTop: spacing(4),
+    marginTop: spacing(2),
     marginBottom: spacing(6),
     marginHorizontal: layout.screenPaddingH,
   },
   ctaText: {
     color: colors.surface,
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: "600" as const,
   },
 });

@@ -5,8 +5,8 @@
  * surface-alt area — the design renders ship no photography for airtime,
  * caps or bottles.
  */
-import { StyleSheet,  View, type StyleProp, type ViewStyle } from "react-native";
-import { Text } from "./../ui/app-text";
+import { Ionicons } from "@expo/vector-icons";
+import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { RewardImage } from "../reward-image";
 import { colors } from "../../lib/theme";
 
@@ -30,7 +30,7 @@ export function RewardArt({
       {hasImage ? (
         <RewardImage imageKey={imageKey} style={styles.image} />
       ) : (
-        <Text style={{ fontSize: emojiSize }}>{emoji ?? "🎁"}</Text>
+        <Ionicons name="gift-outline" size={emojiSize} color={colors.textMuted} />
       )}
     </View>
   );

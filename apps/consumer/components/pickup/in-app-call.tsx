@@ -35,7 +35,7 @@ export function InAppCall({ visible, agentName, onClose }: InAppCallProps) {
   }, [visible]);
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
       <View
         className="flex-1 items-center bg-primary-dark/95"
         style={{ paddingTop: insets.top + 24, paddingBottom: insets.bottom + 48 }}
@@ -45,7 +45,7 @@ export function InAppCall({ visible, agentName, onClose }: InAppCallProps) {
         <Text className="mt-8 text-[28px] font-normal text-white">{formatDuration(seconds)}</Text>
 
         <View
-          className="mt-14 h-[128px] w-[128px] items-center justify-center rounded-full bg-white/10"
+          className="mt-14 h-[128px] w-[128px] items-center justify-center rounded-full bg-surface/10"
           accessibilityLabel={`Calling ${agentName}`}
         >
           <Blobatar name={agentName} size={80} animate="none" />

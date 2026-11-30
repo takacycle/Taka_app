@@ -40,13 +40,13 @@ function PartnerMark({ reward }: { reward: Reward }) {
   if (reward.imageKey === "mtn" || reward.imageKey === "shoprite") {
     return <RewardImage imageKey={reward.imageKey} style={{ width: 16, height: 16 }} />;
   }
-  return <Text className="text-[12px]">{reward.partnerName === "Takacycle" ? "♻️" : "📶"}</Text>;
+  return <Ionicons name="leaf-outline" size={12} color={colors.primary} />;
 }
 
 function CostPill({ cost }: { cost: number }) {
   return (
     <View className="flex-row items-center gap-[4px] self-start rounded-full bg-gold-soft px-[10px] py-[5px]">
-      <Text className="text-[12px]">⭐</Text>
+      <Ionicons name="star" size={12} color={colors.bannerGoldFg} />
       <Text className="text-[12px] font-semibold text-strong">{cost.toLocaleString("en-US")}</Text>
     </View>
   );
@@ -141,7 +141,7 @@ export default function RewardsCatalogScreen() {
                 <Text className="mt-[2px] text-[13px] text-muted">Turn plastic into perks</Text>
               </View>
               <View className="flex-row items-center gap-[5px] rounded-full bg-surface px-[12px] py-[8px]">
-                <Text className="text-[13px]">⭐</Text>
+                <Ionicons name="star" size={13} color={colors.bannerGoldFg} />
                 <Text className="text-[13px] font-semibold text-strong">{`${balance.toLocaleString("en-US")} pts`}</Text>
               </View>
             </View>

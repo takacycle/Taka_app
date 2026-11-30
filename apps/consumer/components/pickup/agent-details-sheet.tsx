@@ -33,7 +33,7 @@ export function AgentDetailsSheet({ visible, agentName, onClose, onMessage, onCa
   const insets = useSafeAreaInsets();
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
       <View className="flex-1 justify-end bg-scrim/60">
         <Pressable className="flex-1" onPress={onClose} accessibilityLabel="Dismiss agent details" />
         <View
@@ -57,7 +57,7 @@ export function AgentDetailsSheet({ visible, agentName, onClose, onMessage, onCa
               <Blobatar name={agentName} size={96} animate="none" />
             </View>
             <Text className="mt-[12px] text-[20px] font-bold text-strong">{agentName}</Text>
-            <Text className="mt-[4px] text-[14px] text-muted">{"GT-4821-22 • ⭐ 4.5 average rating"}</Text>
+            <Text className="mt-[4px] text-[14px] text-muted">"GT-4821-22 • 4.5 average rating"</Text>
             {/* Verified agent badge (frame-agent-x render) */}
             <View className="mt-[8px] flex-row items-center gap-[6px] self-center rounded-full bg-success-soft px-[12px] py-[5px]">
               <Ionicons name="checkmark-circle" size={14} color={colors.primary} />

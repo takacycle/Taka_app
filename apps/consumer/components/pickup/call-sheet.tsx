@@ -41,7 +41,7 @@ export function CallSheet({ visible, agentName, onClose }: CallSheetProps) {
 
   return (
     <>
-      <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+      <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
         <View className="flex-1 justify-end bg-scrim/60">
           <Pressable className="flex-1" onPress={onClose} accessibilityLabel="Dismiss call options" />
           <View

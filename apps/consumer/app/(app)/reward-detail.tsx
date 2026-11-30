@@ -33,7 +33,7 @@ function PartnerMark({ reward }: { reward: Reward }) {
   if (reward.imageKey === "mtn" || reward.imageKey === "shoprite") {
     return <RewardImage imageKey={reward.imageKey} style={{ width: 16, height: 16 }} />;
   }
-  return <Text className="text-[13px]">{reward.partnerName === "Takacycle" ? "♻️" : "📶"}</Text>;
+  return <Ionicons name="leaf-outline" size={13} color={colors.primary} />;
 }
 
 export default function RewardDetailScreen() {
@@ -112,7 +112,7 @@ export default function RewardDetailScreen() {
       <View className="flex-1 bg-surface-alt">
         <CenterHeader title="Reward details" />
         <View className="flex-1 items-center justify-center px-[32px]">
-          <Text className="text-[32px]">🎁</Text>
+          <Ionicons name="gift-outline" size={32} color={colors.textMuted} />
           <Text className="mt-[10px] text-center text-[13px] text-muted">
             This reward isn&apos;t available anymore — browse the catalogue for more perks.
           </Text>

@@ -12,7 +12,7 @@
  * inline with your name pre-filled; it is never asked again.
  */
 import { useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, StyleSheet,  View } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from "react-native";
 import { Text } from "./../../components/ui/app-text";
 import { router, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -23,7 +23,6 @@ import BackChevronIcon from "../../assets/request-pickup/back-chevron.svg";
 import { PopIn } from "../../components/ui/pop-in";
 import { AppTextField } from "../../components/ui/text-field";
 import { OtpVerifySheet } from "../../components/auth/otp-verify-sheet";
-import PickAvatar from "./pick-avatar";
 
 export default function SignUpPersonalDetails() {
   const insets = useSafeAreaInsets();
@@ -34,7 +33,6 @@ export default function SignUpPersonalDetails() {
   const [error, setError] = useState<string | null>(null);
   const [otpOpen, setOtpOpen] = useState(false);
   const [sending, setSending] = useState(false);
-  const [showAvatarPicker, setShowAvatarPicker] = useState(false);
 
   const createAccount = async () => {
     if (fullName.trim().length < 2) {
@@ -60,14 +58,13 @@ export default function SignUpPersonalDetails() {
 
   const handleVerified = async () => {
     setOtpOpen(false);
-    // Persist the chosen avatar seed + name to the profile, then go home.
+    // Avatar generates from the name; next step is area/zone/address setup.
     await saveAvatarSeed(`${fullName.toLowerCase().split(/\s+/)[0] || "taka"}-1`);
     await completeProfile(fullName);
-    setShowAvatarPicker(true);
-  };
-
-  const handleAvatarComplete = () => {
-    router.replace("/(app)");
+    router.replace({
+      pathname: "/(auth)/setup-profile",
+      params: { fullName: fullName.trim(), phone: phone.trim(), accountType: params.accountType ?? "individual" },
+    });
   };
 
   return (
@@ -139,16 +136,6 @@ export default function SignUpPersonalDetails() {
           accountType={params.accountType ?? "individual"}
           onDismiss={() => setOtpOpen(false)}
           onVerified={handleVerified}
-        />
-      ) : null}
-
-      {/* Pick Avatar renders inline after verify — name pre-filled, never asked again */}
-      {showAvatarPicker ? (
-        <PickAvatar
-          fullName={fullName.trim()}
-          phone={phone.trim()}
-          accountType={params.accountType ?? "individual"}
-          onComplete={handleAvatarComplete}
         />
       ) : null}
     </KeyboardAvoidingView>

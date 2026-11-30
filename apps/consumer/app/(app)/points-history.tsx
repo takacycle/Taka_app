@@ -112,7 +112,7 @@ export default function PointsHistoryScreen() {
           </Pressable>
 
           <Pressable onPress={() => monthIso && setMonthIso(currentMonth())} className="flex-row items-center gap-[8px]">
-            <Text className="text-[15px]">📅</Text>
+            <Ionicons name="calendar-outline" size={16} color={colors.textMuted} />
             <Text className="text-[15px] font-semibold text-strong">{monthLabel}</Text>
             <Ionicons name="chevron-down" size={16} color={colors.textMuted} />
           </Pressable>
@@ -152,7 +152,7 @@ export default function PointsHistoryScreen() {
               renderItem={({ item }) => <RedeemedCard reward={item} />}
               ListEmptyComponent={
                 <View className="items-center rounded-[16px] bg-surface py-[40px]">
-                  <Text className="text-[32px]">🎁</Text>
+                  <Ionicons name="gift-outline" size={32} color={colors.textMuted} />
                   <Text className="mt-[10px] px-[24px] text-center text-[13px] text-muted">
                     No redeemed rewards yet — spend points in the Rewards catalog.
                   </Text>
@@ -178,7 +178,7 @@ export default function PointsHistoryScreen() {
               contentContainerStyle={{ paddingBottom: 24 }}
               ListEmptyComponent={
                 <View className="items-center py-[40px]">
-                  <Text className="text-[32px]">🗓️</Text>
+                  <Ionicons name="calendar-outline" size={32} color={colors.textMuted} />
                   <Text className="mt-[10px] px-[24px] text-center text-[13px] text-muted">
                     {monthIso ? `No points activity in ${monthLabel}.` : "No points activity yet."}
                   </Text>

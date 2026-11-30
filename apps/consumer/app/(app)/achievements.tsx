@@ -9,7 +9,7 @@ import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, View } fro
 import { LinearGradient } from "expo-linear-gradient";
 import { Text } from "./../../components/ui/app-text";
 import { useFocusEffect } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "../../lib/auth-context";
 import { colors } from "../../lib/theme";
@@ -85,17 +85,27 @@ function AchievementCard({
           <View
             className={`w-[56px] h-[56px] rounded-full items-center justify-center ${locked ? "bg-surface-alt" : TIER_CIRCLE_CLASS[a.tier ?? "silver"]}`}
           >
-            <Text style={{ fontSize: 26, opacity: locked ? 0.35 : 1 }}>{a.emoji}</Text>
+            <MaterialCommunityIcons
+              name={a.icon as never}
+              size={26}
+              color={colors.textStrong}
+              style={locked ? { opacity: 0.35 } : null}
+            />
           </View>
         ) : (
           <View className="h-[56px] items-center justify-center">
-            <Text style={{ fontSize: 32, opacity: locked ? 0.35 : 1 }}>{a.emoji}</Text>
+            <MaterialCommunityIcons
+              name={a.icon as never}
+              size={32}
+              color={colors.textStrong}
+              style={locked ? { opacity: 0.35 } : null}
+            />
           </View>
         )}
         {locked && (
-          <Text className="absolute -bottom-[2px] -right-[8px]" style={{ fontSize: 12 }}>
-            🔒
-          </Text>
+          <View className="absolute -bottom-[2px] -right-[8px]">
+            <Ionicons name="lock-closed" size={12} color={colors.textMuted} />
+          </View>
         )}
       </View>
 
@@ -136,7 +146,7 @@ function DetailSheet({
       : "bg-primary-soft";
 
   return (
-    <Modal visible transparent animationType="slide" onRequestClose={onClose}>
+    <Modal visible transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
       <View className="flex-1 justify-end">
         <Pressable
           className="flex-1"
@@ -147,7 +157,12 @@ function DetailSheet({
           <View className="flex-row items-start justify-between gap-[12px]">
             <View className="flex-row items-center gap-[14px] flex-1">
               <View className={`w-[72px] h-[72px] rounded-full items-center justify-center ${circleClass}`}>
-                <Text style={{ fontSize: 34, opacity: locked ? 0.35 : 1 }}>{a.emoji}</Text>
+                <MaterialCommunityIcons
+                  name={a.icon as never}
+                  size={34}
+                  color={colors.textStrong}
+                  style={locked ? { opacity: 0.35 } : null}
+                />
               </View>
               <View className="flex-1">
                 <Text className="text-[22px] font-bold text-strong">{a.name}</Text>
@@ -262,7 +277,7 @@ export default function AchievementsScreen() {
                         <Text className="text-[20px] font-semibold text-surface opacity-90">/{total}</Text>
                       </View>
                     </View>
-                    <Text style={{ fontSize: 44 }}>🏆</Text>
+                    <MaterialCommunityIcons name="trophy" size={44} color={colors.surface} />
                   </View>
                   <View className="h-[8px] rounded-full bg-surface/30 mt-[10px] overflow-hidden">
                     <View

@@ -1,8 +1,3 @@
-/**
- * Sign In — phone → OTP. The OTP sheet now rises over this page (no
- * separate verify route). Restyled to tokens (was littered with raw hexes)
- * with the big full-pill CTA used across the auth flow.
- */
 import { useState } from "react";
 import {
   ActivityIndicator,
@@ -10,7 +5,6 @@ import {
   Platform,
   Pressable,
   StyleSheet,
-  
   View,
 } from "react-native";
 import { Text } from "./../../components/ui/app-text";
@@ -25,17 +19,26 @@ import { AppTextField } from "../../components/ui/text-field";
 export default function SignInScreen() {
   const { signInWithOtp } = useAuth();
   const insets = useSafeAreaInsets();
-  const [phone, setPhone] = useState("+233");
+  const [phone, setPhone] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [otpOpen, setOtpOpen] = useState(false);
 
+  /** 0241234567 → +233241234567 (already-international input passes through). */
+  function normalizePhone(raw: string): string | null {
+    const digits = raw.replace(/\D/g, "");
+    if (digits.length < 9 || digits.length > 12) return null;
+    if (digits.startsWith("0")) return `+233${digits.slice(1)}`;
+    if (digits.startsWith("233")) return `+${digits}`;
+    return `+${digits}`;
+  }
+
   async function handleSendCode() {
     setError(null);
 
-    const normalized = phone.trim();
-    if (!/^\+\d{9,15}$/.test(normalized)) {
-      setError("Enter a full phone number in international format, e.g. +233241234567");
+    const normalized = normalizePhone(phone);
+    if (!normalized) {
+      setError("Enter a valid phone number, e.g. 0241234567");
       return;
     }
 
@@ -48,7 +51,6 @@ export default function SignInScreen() {
       return;
     }
 
-    // OTP sheet rises over THIS page — there is no separate verify route.
     setOtpOpen(true);
   }
 
@@ -59,25 +61,31 @@ export default function SignInScreen() {
     >
       <View style={[styles.body, { paddingTop: insets.top + spacing(3) }]}>
         <PopIn>
-          <Text style={styles.title}>Takacycle</Text>
+          <Text style={styles.title}>Welcome back</Text>
           <Text style={styles.subtitle}>
             Enter your phone number to request pickups and earn Taka Points.
           </Text>
+        </PopIn>
 
-          <AppTextField
-            value={phone}
-            onChangeText={setPhone}
-            placeholder="+233241234567"
-            keyboardType="phone-pad"
-            autoComplete="tel"
-            style={styles.input}
-            autoFocus
-          />
+        <PopIn delay={80}>
+          <View style={styles.fieldGroup}>
+            <Text style={styles.fieldLabel}>Phone number</Text>
+            <AppTextField
+              value={phone}
+              onChangeText={setPhone}
+              placeholder="0241234567"
+              keyboardType="phone-pad"
+              autoComplete="tel"
+              style={styles.input}
+            />
+          </View>
 
           {error ? <Text style={styles.error}>{error}</Text> : null}
+        </PopIn>
 
+        <PopIn delay={150}>
           <Pressable
-            style={[styles.button, { marginBottom: spacing(6) + insets.bottom }]}
+            style={[styles.button, { marginTop: spacing(6), marginBottom: spacing(6) + insets.bottom }]}
             onPress={() => void handleSendCode()}
             disabled={isSubmitting}
           >
@@ -108,38 +116,46 @@ const styles = StyleSheet.create({
   },
   body: {
     flex: 1,
-    justifyContent: "center" as const,
     paddingHorizontal: layout.screenPaddingH,
-    gap: spacing(3),
   },
   title: {
-    ...type.screenTitle,
     fontSize: 28,
-    fontWeight: "700" as const,
+    lineHeight: 34,
+    fontWeight: "700",
+    color: colors.textStrong,
+    marginBottom: spacing(2),
   },
   subtitle: {
     ...type.body,
-    marginBottom: spacing(3),
+    marginBottom: spacing(6),
+  },
+  fieldGroup: {
+    gap: spacing(2),
+  },
+  fieldLabel: {
+    fontSize: 16,
+    color: colors.textBody,
+    fontFamily: "DMSans_500Medium",
   },
   input: {
-    ...textField, // app-wide input standard (min height, border, focus)
+    ...textField,
   },
   error: {
     color: colors.statusDanger,
+    fontSize: 13,
+    fontFamily: "DMSans_400Regular",
   },
-  /* standard button height per the app-wide token (42pt);
-     auth CTAs no longer override to 58pt unless a specific screen needs it */
   button: {
-    minHeight: layout.buttonHeight,
+    minHeight: layout.buttonHeight + 6,
     borderRadius: radii.pill,
     backgroundColor: colors.primary,
-    alignItems: "center" as const,
-    justifyContent: "center" as const,
-    marginBottom: spacing(6),
+    alignItems: "center",
+    justifyContent: "center",
   },
   buttonText: {
     color: colors.surface,
-    fontSize: 18,
-    fontWeight: "600" as const,
+    fontSize: 16,
+    fontWeight: "600",
+    fontFamily: "DMSans_600SemiBold",
   },
 });

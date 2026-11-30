@@ -17,10 +17,10 @@ import { colors } from "../../lib/theme";
 import { getImpactSummary, type ImpactSummary } from "../../lib/impact";
 
 const SDGS = [
-  { n: 11, label: "Sustainable Cities", emoji: "🏙️", bg: "bg-warn" },
-  { n: 13, label: "Climate Action", emoji: "🌍", bg: "bg-primary-dark" },
-  { n: 12, label: "Responsible Consumption", emoji: "♻️", bg: "bg-gold" },
-  { n: 14, label: "Life Below Water", emoji: "🐟", bg: "bg-info" },
+  { n: 11, label: "Sustainable Cities", icon: "business-outline", bg: "bg-warn" },
+  { n: 13, label: "Climate Action", icon: "earth-outline", bg: "bg-primary-dark" },
+  { n: 12, label: "Responsible Consumption", icon: "repeat-outline", bg: "bg-gold" },
+  { n: 14, label: "Life Below Water", icon: "water-outline", bg: "bg-info" },
 ] as const;
 
 function formatKg(n: number): string {
@@ -182,7 +182,7 @@ export default function ImpactScreen() {
                       <Text className="absolute left-[5px] top-[3px] text-[16px] font-bold text-surface">
                         {sdg.n}
                       </Text>
-                      <Text className="text-[24px]">{sdg.emoji}</Text>
+                      <Ionicons name={sdg.icon as never} size={24} color={colors.surface} />
                     </View>
                     <Text className="text-center text-[10px] font-medium leading-[13px] text-body">
                       {sdg.label}

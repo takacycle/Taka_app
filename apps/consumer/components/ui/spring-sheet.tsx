@@ -120,7 +120,7 @@ export function SpringSheet({
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
       {/* dims the screen area behind/above the panel */}
-      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: colors.scrim, opacity: dim.interpolate({ inputRange: [0, 1], outputRange: [0, 0.16] }) }]} />
+      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: colors.scrim, opacity: dim.interpolate({ inputRange: [0, 1], outputRange: [0, 0.55] }) }]} />
       <Animated.View
         pointerEvents="auto"
         onLayout={(e) => (panelHeight.current = e.nativeEvent.layout.height)}
