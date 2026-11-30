@@ -136,7 +136,8 @@ export async function updateMyProfile(userId: string, patch: ProfilePatch): Prom
   if (patch.landmarkNotes !== undefined) update.landmark_notes = patch.landmarkNotes;
   if (patch.zoneId !== undefined) update.zone_id = patch.zoneId;
 
-  const { error } = await supabase.from("app_users").update(update).eq("id", userId);
+  // upsert — a brand-new signup may have no app_users row yet
+  const { error } = await supabase.from("app_users").upsert({ id: userId, ...update }, { onConflict: "id" });
   if (error) throw error;
   return getMyProfile(userId);
 }

@@ -26,7 +26,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
   async function loadProfile(userId: string) {
     const { data } = await supabase
       .from("app_users")
-      .select("id, full_name, phone, organization_id, zone_id, created_at")
+      .select("id, full_name, phone, organization_id, zone_id, area, created_at")
       .eq("id", userId)
       .maybeSingle();
 
@@ -38,6 +38,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
             phone: data.phone,
             organizationId: data.organization_id,
             zoneId: data.zone_id,
+            area: data.area ?? null,
             createdAt: data.created_at,
           }
         : null,
@@ -83,7 +84,10 @@ export function AuthProvider({ children }: PropsWithChildren) {
       },
       async completeProfile(fullName: string) {
         if (!session) return { error: "Not signed in" };
-        const { error } = await supabase.from("app_users").update({ full_name: fullName }).eq("id", session.user.id);
+        // upsert — creates the app_users row when a trigger didn't
+        const { error } = await supabase
+          .from("app_users")
+          .upsert({ id: session.user.id, full_name: fullName }, { onConflict: "id" });
         if (!error) await loadProfile(session.user.id);
         return { error: error?.message ?? null };
       },

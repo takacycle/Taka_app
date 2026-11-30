@@ -27,7 +27,7 @@ import { OtpVerifySheet } from "../../components/auth/otp-verify-sheet";
 export default function SignUpPersonalDetails() {
   const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ accountType?: string }>();
-  const { signInWithOtp, completeProfile } = useAuth();
+  const { signInWithOtp } = useAuth();
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -57,13 +57,19 @@ export default function SignUpPersonalDetails() {
   };
 
   const handleVerified = async () => {
+    // Avatar generates from the name; next step is the guarded top-level
+    // setup screen (area/zone/address → sack → home). Never navigate into
+    // the (auth) group after verify — the session guards block that group
+    // the moment the session lands.
     setOtpOpen(false);
-    // Avatar generates from the name; next step is area/zone/address setup.
     await saveAvatarSeed(`${fullName.toLowerCase().split(/\s+/)[0] || "taka"}-1`);
-    await completeProfile(fullName);
     router.replace({
-      pathname: "/(auth)/setup-profile",
-      params: { fullName: fullName.trim(), phone: phone.trim(), accountType: params.accountType ?? "individual" },
+      pathname: "/complete-profile",
+      params: {
+        fullName: fullName.trim(),
+        phone: phone.trim(),
+        accountType: params.accountType ?? "individual",
+      },
     });
   };
 

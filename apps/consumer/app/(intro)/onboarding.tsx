@@ -35,17 +35,17 @@ const SLIDES: Array<{ headline: string; body: string; photo: ImageSourcePropType
   {
     headline: "Collect your plastics",
     body: "Gather clean PET plastic bottles in your TakaCycle sack. Every bottle counts towards a cleaner Ghana.",
-    photo: require("../../assets/intro/onboarding-collect.jpg"),
+    photo: require("../../assets/intro/onboarding-s1.jpg"),
   },
   {
     headline: "Earn rewards for every kilogram",
     body: "Get Taka Points for verified plastic weight. Redeem for airtime, data bundles, and more!",
-    photo: require("../../assets/intro/onboarding-rewards.jpg"),
+    photo: require("../../assets/intro/onboarding-s2.jpg"),
   },
   {
     headline: "We come to your doorstep",
     body: "Schedule a pickup and our verified agents will collect your plastics right from your doorstep.",
-    photo: require("../../assets/intro/onboarding-doorstep.jpg"),
+    photo: require("../../assets/intro/onboarding-s3.jpg"),
   },
 ];
 
@@ -142,9 +142,13 @@ export default function Onboarding() {
 
         <Pressable
           onPress={goNext}
-          style={({ pressed }) => [styles.cta, pressed && styles.ctaPressed]}
+          className="h-[52px] rounded-full bg-surface flex-row items-center justify-center gap-[10px] active:opacity-80"
+          accessibilityRole="button"
+          accessibilityLabel={index >= SLIDES.length - 1 ? "Get started" : "Next slide"}
         >
-          <Text style={styles.ctaLabel}>{index >= SLIDES.length - 1 ? "Get Started" : "Next"}</Text>
+          <Text className="text-[17px] font-semibold text-primary">
+            {index >= SLIDES.length - 1 ? "Get Started" : "Next"}
+          </Text>
           {index < SLIDES.length - 1 && (
             <Ionicons name="chevron-forward" size={20} color={colors.primary} />
           )}
@@ -233,28 +237,5 @@ const styles = StyleSheet.create({
     ...type.bodyOnPhoto,
     textAlign: "center",
     marginBottom: spacing(5),
-  },
-  cta: {
-    height: 52,
-    borderRadius: 999,
-    backgroundColor: colors.surface,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    columnGap: 10,
-    shadowColor: colors.scrim,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.22,
-    shadowRadius: 14,
-    elevation: 8,
-  },
-  ctaPressed: {
-    opacity: 0.85,
-  },
-  ctaLabel: {
-    color: colors.primary,
-    fontSize: 17,
-    fontWeight: "600",
-    fontFamily: "DMSans_600SemiBold",
   },
 });

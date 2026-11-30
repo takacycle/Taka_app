@@ -6,8 +6,6 @@ export default function AuthLayout() {
       <Stack.Screen name="sign-in" />
       <Stack.Screen name="account-type" />
       <Stack.Screen name="sign-up" />
-      <Stack.Screen name="setup-profile" />
-      <Stack.Screen name="collection-sack" />
     </Stack>
   );
 }

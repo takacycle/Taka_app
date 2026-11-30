@@ -39,6 +39,7 @@ export interface AppUser {
   phone: string;
   organizationId: UUID | null;
   zoneId: UUID | null;
+  area: string | null;
   createdAt: ISODateString;
 }
 

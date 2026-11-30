@@ -1,106 +1,63 @@
 /**
  * Get Started (Figma: "Get Started") — full-bleed tinted photo, centered
  * headline, white pill CTA, login link.
+ *
+ * Styled with NativeWind classes on purpose: the previous external
+ * StyleSheet + PopIn + style-function combination silently failed on
+ * device twice, so the CTA is deliberately plain className styling.
  */
-import { Pressable, StyleSheet, Text as RNText, View } from "react-native";
+import { Pressable, Text as RNText, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { colors, spacing, type } from "../../lib/theme";
+import { colors } from "../../lib/theme";
 import { PhotoBackdrop } from "../../components/intro/photo-backdrop";
 import { IntroTopBar } from "../../components/intro/intro-top-bar";
-import { PopIn } from "../../components/ui/pop-in";
+import { Text } from "../../components/ui/app-text";
 
 export default function GetStarted() {
   const insets = useSafeAreaInsets();
 
   return (
-    <PhotoBackdrop source={require("../../assets/intro/get-started.jpg")}>
+    <PhotoBackdrop source={require("../../assets/intro/get-started-photo.jpg")}>
       <View
-        style={[
-          styles.chrome,
-          {
-            position: "absolute",
-            top: insets.top,
-            bottom: insets.bottom + spacing(6),
-            left: 0,
-            right: 0,
-          },
-        ]}
+        className="flex-1 px-[24px]"
+        style={{
+          position: "absolute",
+          top: insets.top,
+          bottom: insets.bottom + 24,
+          left: 0,
+          right: 0,
+        }}
       >
         <IntroTopBar />
 
-        <View style={{ flex: 1 }} />
+        <View className="flex-1" />
 
-        <PopIn>
-          <RNText style={styles.headline}>{"Turn your plastic into points,\nand points into power."}</RNText>
-        </PopIn>
+        <Text className="text-center text-[28px] leading-[36px] font-bold text-on-photo mb-[32px]">
+          {"Turn your plastic into points,\nand points into power."}
+        </Text>
 
-        <PopIn delay={90}>
-          <Pressable
-            onPress={() => router.push("/(auth)/account-type")}
-            style={({ pressed }) => [styles.cta, pressed && styles.ctaPressed]}
+        <Pressable
+          onPress={() => router.push("/(auth)/account-type")}
+          className="h-[52px] rounded-full bg-surface flex-row items-center justify-center gap-[10px] mb-[16px] active:opacity-80"
+          accessibilityRole="button"
+          accessibilityLabel="Get started"
+        >
+          <Text className="text-[17px] font-semibold text-primary">Get Started</Text>
+          <Ionicons name="chevron-forward" size={20} color={colors.primary} />
+        </Pressable>
+
+        <Text className="text-center text-[16px] text-on-photo">
+          Already have an account?{" "}
+          <RNText
+            style={{ color: colors.accentHighlight, fontWeight: "600" }}
+            onPress={() => router.push("/(auth)/sign-in")}
           >
-            <RNText style={styles.ctaLabel}>Get Started</RNText>
-            <Ionicons name="chevron-forward" size={20} color={colors.primary} />
-          </Pressable>
-        </PopIn>
-
-        <PopIn delay={160}>
-          <RNText style={styles.loginLine}>
-            Already have an account?{" "}
-            <RNText style={styles.loginLink} onPress={() => router.push("/(auth)/sign-in")}>
-              Login
-            </RNText>
+            Login
           </RNText>
-        </PopIn>
+        </Text>
       </View>
     </PhotoBackdrop>
   );
 }
-
-const styles = StyleSheet.create({
-  chrome: {
-    flex: 1,
-    paddingHorizontal: 24,
-  },
-  headline: {
-    ...type.heroOnPhoto,
-    fontSize: 28,
-    lineHeight: 36,
-    textAlign: "center",
-    marginBottom: spacing(8),
-  },
-  cta: {
-    height: 52,
-    borderRadius: 999,
-    backgroundColor: colors.surface,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    columnGap: 10,
-    marginBottom: spacing(4),
-    shadowColor: colors.scrim,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.25,
-    shadowRadius: 14,
-    elevation: 8,
-  },
-  ctaPressed: {
-    opacity: 0.85,
-  },
-  ctaLabel: {
-    color: colors.primary,
-    fontSize: 17,
-    fontWeight: "600",
-    fontFamily: "DMSans_600SemiBold",
-  },
-  loginLine: {
-    ...type.bodyOnPhoto,
-    textAlign: "center",
-  },
-  loginLink: {
-    color: colors.accentHighlight,
-    fontWeight: "600",
-  },
-});

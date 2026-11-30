@@ -102,7 +102,8 @@ export default function SignInScreen() {
         <OtpVerifySheet
           phone={phone.trim()}
           onDismiss={() => setOtpOpen(false)}
-          onVerified={() => router.replace("/(app)")}
+          // no manual navigation — the root session guards route onward
+          onVerified={() => setOtpOpen(false)}
         />
       ) : null}
     </KeyboardAvoidingView>
